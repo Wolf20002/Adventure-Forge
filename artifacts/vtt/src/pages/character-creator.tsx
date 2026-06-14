@@ -212,9 +212,26 @@ export function CharacterCreatorPage() {
     { id: "class", title: "Class", valid: () => !!build.className },
     { id: "background", title: "Background", valid: () => !!build.background },
     { id: "abilities", title: "Abilities", valid: () => true },
-    { id: "skills", title: "Skills", valid: () => true },
+    {
+      id: "skills",
+      title: "Skills",
+      valid: () => build.selectedSkills.length === classSkillCount,
+    },
     ...(caster
-      ? [{ id: "spells", title: "Spells", valid: () => true } as StepDef]
+      ? [
+          {
+            id: "spells",
+            title: "Spells",
+            valid: () => {
+              if (!spellLimits) return true;
+              if (build.cantrips.length !== spellLimits.cantripsKnown)
+                return false;
+              return spellLimits.preparesSpells
+                ? build.spells.length <= (spellLimits.spellsPrepared ?? 0)
+                : build.spells.length === (spellLimits.spellsKnown ?? 0);
+            },
+          } as StepDef,
+        ]
       : []),
     { id: "equipment", title: "Equipment", valid: () => true },
     { id: "review", title: "Review", valid: () => true },

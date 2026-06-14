@@ -183,9 +183,20 @@ export function LevelUpDialog({
     onApply(patch);
   };
 
+  // Casters must satisfy the new level's exact cantrips-known (and exact
+  // spells-known for fixed-known casters; prepared casters stay within limit).
+  const spellsSatisfied =
+    !caster || !newLimits
+      ? true
+      : cantrips.length === newLimits.cantripsKnown &&
+        (newLimits.preparesSpells
+          ? spells.length <= (newLimits.spellsPrepared ?? 0)
+          : spells.length === (newLimits.spellsKnown ?? 0));
+
   const canApply =
     (!needsSubclass || !!subclass) &&
-    (!isAsiLevel || asiMode === "asi" || !!feat);
+    (!isAsiLevel || asiMode === "asi" || !!feat) &&
+    spellsSatisfied;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

@@ -227,9 +227,9 @@ function validateSkills(
       );
     }
   }
-  if (chosenFromClass.length > classRef.skillChoiceCount) {
+  if (chosenFromClass.length !== classRef.skillChoiceCount) {
     errors.push(
-      `A ${classRef.name} may choose at most ${classRef.skillChoiceCount} class skills (chose ${chosenFromClass.length}).`,
+      `A ${classRef.name} must choose exactly ${classRef.skillChoiceCount} class skill(s) (chose ${chosenFromClass.length}).`,
     );
   }
 }
@@ -361,15 +361,24 @@ function validateSpells(
   for (const c of cantrips) checkSpell(c, true);
   for (const s of spells) checkSpell(s, false);
 
-  if (cantrips.length > sc.cantripsKnown) {
+  // Cantrips known is a fixed number for every caster at a given level.
+  if (cantrips.length !== sc.cantripsKnown) {
     errors.push(
-      `Too many cantrips: ${cantrips.length} chosen, limit ${sc.cantripsKnown}.`,
+      `A level ${build.level} ${build.className} knows exactly ${sc.cantripsKnown} cantrip(s) (chose ${cantrips.length}).`,
     );
   }
-  const spellLimit = sc.preparesSpells ? sc.spellsPrepared : sc.spellsKnown;
-  if (spellLimit != null && spells.length > spellLimit) {
+  if (sc.preparesSpells) {
+    // Prepared casters may prepare up to (not necessarily all of) their limit.
+    const limit = sc.spellsPrepared ?? 0;
+    if (spells.length > limit) {
+      errors.push(
+        `Too many spells prepared: ${spells.length} chosen, limit ${limit}.`,
+      );
+    }
+  } else if (sc.spellsKnown != null && spells.length !== sc.spellsKnown) {
+    // Fixed-known casters know an exact number of spells at a given level.
     errors.push(
-      `Too many spells ${sc.preparesSpells ? "prepared" : "known"}: ${spells.length} chosen, limit ${spellLimit}.`,
+      `A level ${build.level} ${build.className} knows exactly ${sc.spellsKnown} spell(s) (chose ${spells.length}).`,
     );
   }
 }
@@ -444,14 +453,14 @@ export function validateBuild(
   const warnings: string[] = [];
 
   if (!RACES.some((r) => r.name.toLowerCase() === build.race.trim().toLowerCase())) {
-    warnings.push(`Race "${build.race}" is not a standard SRD race.`);
+    errors.push(`Unknown race "${build.race}".`);
   }
   if (
     !BACKGROUNDS.some(
       (b) => b.name.toLowerCase() === build.background.trim().toLowerCase(),
     )
   ) {
-    warnings.push(`Background "${build.background}" is not a standard SRD background.`);
+    errors.push(`Unknown background "${build.background}".`);
   }
   if (build.level < 1 || build.level > 20) {
     errors.push(`Level must be between 1 and 20 (got ${build.level}).`);

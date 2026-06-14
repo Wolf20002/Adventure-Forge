@@ -30,6 +30,24 @@ compendium rows and passes them in on both create and update. Lookups use a
   level (`asiLevels(class).filter(l => l <= level).length`), and require each feat
   to be a known SRD/homebrew feat.
 
+# Minimum/exact counts, not just upper bounds
+
+Rules-accurate validation must enforce *exact* counts where the rules fix them,
+not only upper bounds:
+- Class skill choices: exactly `skillChoiceCount` non-background skills.
+- Cantrips known: exactly `cantripsKnown` for the level (every caster).
+- Fixed-known casters (Bard/Sorcerer/Warlock/Ranger): exactly `spellsKnown`.
+- Prepared casters (Wizard/Cleric/Druid/Paladin): `<= spellsPrepared` (preparing
+  fewer, including zero, is allowed).
+- Race/background: reject unknown values as errors (the builder only offers SRD
+  reference races/backgrounds), not warnings.
+
+**How to apply:** The builder must gate each step's "Next"/confirm on the same
+exact counts (skills step, spells step, and the level-up dialog) so the legal
+flow stays completable while the server stays authoritative. Keep client gating
+and server `validateBuild` in lockstep — if you tighten one, tighten the other or
+the UI will let users assemble builds the server then rejects.
+
 # Feat mechanical effects (scope note)
 
 The SRD contains only one feat (Grappler), which has no numeric stat effect, and
