@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { Plus, Users, ChevronRight } from "lucide-react";
+import { Plus, Users, ChevronRight, Trash2 } from "lucide-react";
 import { D20Icon } from "@/components/icons/d20-icon";
 import { format } from "date-fns";
 
@@ -10,7 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { useGetDashboard, useCreateSession, useJoinSession, getGetDashboardQueryKey } from "@workspace/api-client-react";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { useGetDashboard, useCreateSession, useJoinSession, useDeleteSession, getGetDashboardQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 
@@ -22,6 +23,7 @@ export function AppPortal() {
 
   const createSession = useCreateSession();
   const joinSession = useJoinSession();
+  const deleteSession = useDeleteSession();
 
   const [createName, setCreateName] = useState("");
   const [createDesc, setCreateDesc] = useState("");
@@ -29,6 +31,8 @@ export function AppPortal() {
 
   const [inviteCode, setInviteCode] = useState("");
   const [isJoinOpen, setIsJoinOpen] = useState(false);
+
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
 
   const handleCreate = async () => {
     if (!createName) return;
@@ -56,6 +60,20 @@ export function AppPortal() {
       },
       onError: (err) => {
         toast({ variant: "destructive", title: "Failed to join", description: err.message });
+      }
+    });
+  };
+
+  const handleDelete = () => {
+    if (!deleteTarget) return;
+    deleteSession.mutate({ sessionId: deleteTarget.id }, {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: getGetDashboardQueryKey() });
+        toast({ title: "Session Deleted", description: `"${deleteTarget.name}" has been permanently removed.` });
+        setDeleteTarget(null);
+      },
+      onError: (err) => {
+        toast({ variant: "destructive", title: "Failed to delete", description: err.message });
       }
     });
   };
@@ -184,9 +202,26 @@ export function AppPortal() {
                 <Link key={session.id} href={`/sessions/${session.id}`}>
                   <Card className="hover-elevate cursor-pointer transition-colors hover:border-primary/50 group h-full flex flex-col">
                     <CardHeader>
-                      <CardTitle className="flex justify-between items-start group-hover:text-primary transition-colors">
+                      <CardTitle className="flex justify-between items-start gap-2 group-hover:text-primary transition-colors">
                         <span className="truncate">{session.name}</span>
-                        <ChevronRight className="w-5 h-5 opacity-0 group-hover:opacity-100 transition-opacity translate-x-[-10px] group-hover:translate-x-0" />
+                        <div className="flex items-center gap-1 shrink-0">
+                          {session.role === 'dm' && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              aria-label={`Delete ${session.name}`}
+                              className="w-7 h-7 -mt-1 text-muted-foreground hover:text-destructive"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                setDeleteTarget({ id: session.id, name: session.name });
+                              }}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          )}
+                          <ChevronRight className="w-5 h-5 opacity-0 group-hover:opacity-100 transition-opacity translate-x-[-10px] group-hover:translate-x-0" />
+                        </div>
                       </CardTitle>
                       <CardDescription className="line-clamp-1">{session.description || "No description"}</CardDescription>
                     </CardHeader>
@@ -251,6 +286,36 @@ export function AppPortal() {
           )}
         </TabsContent>
       </Tabs>
+
+      <AlertDialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => {
+          if (!open && !deleteSession.isPending) setDeleteTarget(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this session?</AlertDialogTitle>
+            <AlertDialogDescription>
+              "{deleteTarget?.name}" and all of its chat history, initiative order, and
+              member list will be permanently deleted. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleteSession.isPending}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                handleDelete();
+              }}
+              disabled={deleteSession.isPending}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deleteSession.isPending ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
