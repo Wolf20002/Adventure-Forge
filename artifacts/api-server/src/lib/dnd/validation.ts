@@ -303,7 +303,9 @@ function validateSpells(
 ): void {
   const cantrips = build.cantrips ?? [];
   const spells = build.spells ?? [];
-  if (!cantrips.length && !spells.length) return;
+  // Note: do NOT early-return on empty lists. A caster with zero selections must
+  // still fail exact-count enforcement below; only non-casters legitimately have
+  // empty lists (handled by the "cannot cast spells" branch).
 
   const abilityMods = {
     strength: abilityModifier(build.strength),
