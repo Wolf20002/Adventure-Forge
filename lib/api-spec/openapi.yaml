@@ -2660,9 +2660,25 @@ components:
           type: integer
         charisma:
           type: integer
+    NpcWare:
+      type: object
+      required: [item, price]
+      properties:
+        item:
+          type: string
+        price:
+          type: string
+    NpcService:
+      type: object
+      required: [service, cost]
+      properties:
+        service:
+          type: string
+        cost:
+          type: string
     GeneratedNpc:
       type: object
-      required: [name, race, role, challengeRating, abilityScores, inventory, personality, background]
+      required: [name, race, role, challengeRating, abilityScores, inventory, personality, background, wares, services]
       properties:
         name:
           type: string
@@ -2682,9 +2698,17 @@ components:
           type: string
         background:
           type: string
+        wares:
+          type: array
+          items:
+            $ref: "#/components/schemas/NpcWare"
+        services:
+          type: array
+          items:
+            $ref: "#/components/schemas/NpcService"
     Npc:
       type: object
-      required: [id, sessionId, name, race, role, challengeRating, abilityScores, inventory, personality, background, source, createdAt]
+      required: [id, sessionId, name, race, role, challengeRating, abilityScores, inventory, personality, background, wares, services, source, createdAt]
       properties:
         id:
           type: string
@@ -2708,6 +2732,14 @@ components:
           type: string
         background:
           type: string
+        wares:
+          type: array
+          items:
+            $ref: "#/components/schemas/NpcWare"
+        services:
+          type: array
+          items:
+            $ref: "#/components/schemas/NpcService"
         source:
           type: string
           enum: [manual, chat]
@@ -2751,6 +2783,14 @@ components:
           type: string
         background:
           type: string
+        wares:
+          type: array
+          items:
+            $ref: "#/components/schemas/NpcWare"
+        services:
+          type: array
+          items:
+            $ref: "#/components/schemas/NpcService"
         source:
           type: string
           enum: [manual, chat]

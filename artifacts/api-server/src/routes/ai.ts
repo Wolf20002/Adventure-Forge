@@ -326,6 +326,8 @@ router.post("/sessions/:sessionId/npcs", async (req, res): Promise<void> => {
       inventory: d.inventory,
       personality: d.personality,
       background: d.background,
+      wares: d.wares ?? [],
+      services: d.services ?? [],
       source: d.source ?? "manual",
       locationKeyword: d.locationKeyword ?? null,
     })

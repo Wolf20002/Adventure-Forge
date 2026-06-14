@@ -726,6 +726,16 @@ export interface NpcAbilityScores {
   charisma: number;
 }
 
+export interface NpcWare {
+  item: string;
+  price: string;
+}
+
+export interface NpcService {
+  service: string;
+  cost: string;
+}
+
 export interface GeneratedNpc {
   name: string;
   race: string;
@@ -735,6 +745,8 @@ export interface GeneratedNpc {
   inventory: string[];
   personality: string;
   background: string;
+  wares: NpcWare[];
+  services: NpcService[];
 }
 
 export type NpcSource = typeof NpcSource[keyof typeof NpcSource];
@@ -756,6 +768,8 @@ export interface Npc {
   inventory: string[];
   personality: string;
   background: string;
+  wares: NpcWare[];
+  services: NpcService[];
   source: NpcSource;
   /** @nullable */
   locationKeyword?: string | null;
@@ -788,6 +802,8 @@ export interface NpcSaveInput {
   inventory: string[];
   personality: string;
   background: string;
+  wares?: NpcWare[];
+  services?: NpcService[];
   source?: NpcSaveInputSource;
   locationKeyword?: string;
 }

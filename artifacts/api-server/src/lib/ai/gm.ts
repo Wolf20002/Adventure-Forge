@@ -10,6 +10,8 @@ export type GeneratedNpc = {
   inventory: string[];
   personality: string;
   background: string;
+  wares: { item: string; price: string }[];
+  services: { service: string; cost: string }[];
 };
 
 export type GeneratedRecap = {
@@ -39,8 +41,9 @@ export type GeneratedHook = {
 };
 
 const NPC_SYSTEM = `You are a Dungeons & Dragons 5th Edition game master assistant. Generate a single non-player character. Respond ONLY with a JSON object of the exact shape:
-{"name":string,"race":string,"role":string,"challengeRating":string,"abilityScores":{"strength":number,"dexterity":number,"constitution":number,"intelligence":number,"wisdom":number,"charisma":number},"inventory":string[],"personality":string,"background":string}
-Ability scores are integers 1-20. challengeRating is a 5E CR string such as "0", "1/4", "2". role is the NPC occupation or class. inventory is 3-6 short item names. personality is 1-2 sentences. background is a single paragraph. Do not use emoji.`;
+{"name":string,"race":string,"role":string,"challengeRating":string,"abilityScores":{"strength":number,"dexterity":number,"constitution":number,"intelligence":number,"wisdom":number,"charisma":number},"inventory":string[],"personality":string,"background":string,"wares":[{"item":string,"price":string}],"services":[{"service":string,"cost":string}]}
+Ability scores are integers 1-20. challengeRating is a 5E CR string such as "0", "1/4", "2". role is the NPC occupation or class. inventory is 3-6 short item names (the NPC's personal possessions). personality is 1-2 sentences. background is a single paragraph.
+wares is the goods this NPC sells to customers; services is the paid services they offer. Fill them ONLY when the NPC is a vendor or service provider, with entries appropriate to their role and location: a tavern keeper sells drinks/meals and offers a room for the night; a blacksmith sells weapons/armor and offers repairs; a healer offers healing/cures. Each price and cost is a realistic 5E coin value such as "5 sp", "2 gp", or "50 gp". If the NPC is not a merchant or service provider (e.g. a wandering hermit, a guard, a noble), return empty arrays for both wares and services rather than inventing any. Do not use emoji.`;
 
 export function generateNpc(prompt: string, context?: string) {
   const user = context

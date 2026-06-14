@@ -6,6 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { NpcAbilityScores } from './npcAbilityScores';
+import type { NpcService } from './npcService';
+import type { NpcWare } from './npcWare';
 
 export interface GeneratedNpc {
   name: string;
@@ -16,4 +18,6 @@ export interface GeneratedNpc {
   inventory: string[];
   personality: string;
   background: string;
+  wares: NpcWare[];
+  services: NpcService[];
 }

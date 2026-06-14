@@ -7,6 +7,8 @@
  */
 import type { NpcAbilityScores } from './npcAbilityScores';
 import type { NpcSaveInputSource } from './npcSaveInputSource';
+import type { NpcService } from './npcService';
+import type { NpcWare } from './npcWare';
 
 export interface NpcSaveInput {
   /** @minLength 1 */
@@ -18,6 +20,8 @@ export interface NpcSaveInput {
   inventory: string[];
   personality: string;
   background: string;
+  wares?: NpcWare[];
+  services?: NpcService[];
   source?: NpcSaveInputSource;
   locationKeyword?: string;
 }

@@ -1644,6 +1644,14 @@ export const ListNpcsResponseItem = zod.object({
   "inventory": zod.array(zod.string()),
   "personality": zod.string(),
   "background": zod.string(),
+  "wares": zod.array(zod.object({
+  "item": zod.string(),
+  "price": zod.string()
+})),
+  "services": zod.array(zod.object({
+  "service": zod.string(),
+  "cost": zod.string()
+})),
   "source": zod.enum(['manual', 'chat']),
   "locationKeyword": zod.string().nullish(),
   "createdAt": zod.string()
@@ -1677,6 +1685,14 @@ export const SaveNpcBody = zod.object({
   "inventory": zod.array(zod.string()),
   "personality": zod.string(),
   "background": zod.string(),
+  "wares": zod.array(zod.object({
+  "item": zod.string(),
+  "price": zod.string()
+})).optional(),
+  "services": zod.array(zod.object({
+  "service": zod.string(),
+  "cost": zod.string()
+})).optional(),
   "source": zod.enum(['manual', 'chat']).optional(),
   "locationKeyword": zod.string().optional()
 })
@@ -1714,7 +1730,15 @@ export const GenerateNpcResponse = zod.object({
 }),
   "inventory": zod.array(zod.string()),
   "personality": zod.string(),
-  "background": zod.string()
+  "background": zod.string(),
+  "wares": zod.array(zod.object({
+  "item": zod.string(),
+  "price": zod.string()
+})),
+  "services": zod.array(zod.object({
+  "service": zod.string(),
+  "cost": zod.string()
+}))
 })
 
 

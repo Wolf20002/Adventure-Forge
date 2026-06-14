@@ -10,6 +10,16 @@ export type NpcAbilityScores = {
   charisma: number;
 };
 
+export type NpcWare = {
+  item: string;
+  price: string;
+};
+
+export type NpcService = {
+  service: string;
+  cost: string;
+};
+
 export const npcsTable = pgTable("npcs", {
   id: text("id")
     .primaryKey()
@@ -25,6 +35,8 @@ export const npcsTable = pgTable("npcs", {
   inventory: jsonb("inventory").$type<string[]>().notNull().default([]),
   personality: text("personality").notNull(),
   background: text("background").notNull(),
+  wares: jsonb("wares").$type<NpcWare[]>().notNull().default([]),
+  services: jsonb("services").$type<NpcService[]>().notNull().default([]),
   source: text("source").notNull().default("manual"),
   locationKeyword: text("location_keyword"),
   createdAt: timestamp("created_at", { withTimezone: true })

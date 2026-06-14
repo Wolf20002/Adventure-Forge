@@ -6,7 +6,9 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { NpcAbilityScores } from './npcAbilityScores';
+import type { NpcService } from './npcService';
 import type { NpcSource } from './npcSource';
+import type { NpcWare } from './npcWare';
 
 export interface Npc {
   id: string;
@@ -19,6 +21,8 @@ export interface Npc {
   inventory: string[];
   personality: string;
   background: string;
+  wares: NpcWare[];
+  services: NpcService[];
   source: NpcSource;
   /** @nullable */
   locationKeyword?: string | null;

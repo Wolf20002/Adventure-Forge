@@ -188,6 +188,8 @@ export function toApiNpc(row: NpcRow) {
     inventory: row.inventory ?? [],
     personality: row.personality,
     background: row.background,
+    wares: row.wares ?? [],
+    services: row.services ?? [],
     source: row.source as "manual" | "chat",
     locationKeyword: row.locationKeyword,
     createdAt: row.createdAt.toISOString(),

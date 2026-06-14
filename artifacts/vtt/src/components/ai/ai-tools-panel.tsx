@@ -298,6 +298,8 @@ type GeneratedNpc = {
   inventory: string[];
   personality: string;
   background: string;
+  wares: { item: string; price: string }[];
+  services: { service: string; cost: string }[];
 };
 
 function NpcGenerator({ sessionId }: { sessionId: string }) {
@@ -495,6 +497,36 @@ function NpcDetails({
           <span className="font-semibold">Inventory: </span>
           {npc.inventory.join(", ")}
         </p>
+      )}
+      {npc.wares?.length > 0 && (
+        <div className="text-sm">
+          <span className="font-semibold">For sale:</span>
+          <ul className="mt-0.5 space-y-0.5">
+            {npc.wares.map((w, i) => (
+              <li key={i} className="flex justify-between gap-2">
+                <span>{w.item}</span>
+                <span className="font-mono text-muted-foreground shrink-0">
+                  {w.price}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {npc.services?.length > 0 && (
+        <div className="text-sm">
+          <span className="font-semibold">Services:</span>
+          <ul className="mt-0.5 space-y-0.5">
+            {npc.services.map((s, i) => (
+              <li key={i} className="flex justify-between gap-2">
+                <span>{s.service}</span>
+                <span className="font-mono text-muted-foreground shrink-0">
+                  {s.cost}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
       <p className="text-sm">
         <span className="font-semibold">Personality: </span>
