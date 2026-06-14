@@ -250,17 +250,49 @@ function validateSubclass(
   const entry = mergedEntries("subclasses", pools).find(
     (e) => e.name.toLowerCase() === build.subclass?.trim().toLowerCase(),
   );
-  if (entry) {
-    const classes = (entry.classes ?? []).map((c) => c.toLowerCase());
-    const parent =
-      typeof entry.data?.class === "string"
-        ? (entry.data.class as string).toLowerCase()
-        : null;
-    if (classes.length && !classes.includes(key) && parent !== key) {
-      errors.push(
-        `Subclass "${build.subclass}" does not belong to the ${build.className} class.`,
-      );
-    }
+  if (!entry) {
+    errors.push(`Unknown subclass "${build.subclass}".`);
+    return;
+  }
+  const classes = (entry.classes ?? []).map((c) => c.toLowerCase());
+  const parent =
+    typeof entry.data?.class === "string"
+      ? (entry.data.class as string).toLowerCase()
+      : null;
+  // Only fail when the entry declares a parent class and it doesn't match;
+  // entries with no declared class are treated as class-agnostic.
+  if ((classes.length || parent) && !classes.includes(key) && parent !== key) {
+    errors.push(
+      `Subclass "${build.subclass}" does not belong to the ${build.className} class.`,
+    );
+  }
+}
+
+/**
+ * Subrace must be a known SRD/homebrew subrace whose parent race matches the
+ * selected race. Unknown subraces are rejected outright.
+ */
+function validateSubrace(
+  build: CharacterBuild,
+  errors: string[],
+  pools?: EntryPools,
+): void {
+  if (!build.subrace) return;
+  const entry = mergedEntries("subraces", pools).find(
+    (e) => e.name.toLowerCase() === build.subrace?.trim().toLowerCase(),
+  );
+  if (!entry) {
+    errors.push(`Unknown subrace "${build.subrace}".`);
+    return;
+  }
+  const parent =
+    typeof entry.data?.race === "string"
+      ? (entry.data.race as string).toLowerCase()
+      : null;
+  if (parent && parent !== build.race.trim().toLowerCase()) {
+    errors.push(
+      `Subrace "${build.subrace}" belongs to the ${entry.data?.race} race, not ${build.race}.`,
+    );
   }
 }
 
@@ -355,17 +387,15 @@ function validateSavingThrows(build: CharacterBuild, errors: string[]): void {
   const expected = new Set(
     classRef.savingThrowProficiencies.map((s) => s.trim().toLowerCase()),
   );
-  const got = build.savingThrowProficiencies.map((s) => s.trim().toLowerCase());
-  for (const save of got) {
-    if (!expected.has(save)) {
-      errors.push(
-        `Saving throw proficiency "${save}" is not granted by the ${classRef.name} class.`,
-      );
-    }
-  }
-  if (got.length !== expected.size && got.length > 0) {
+  const got = new Set(
+    build.savingThrowProficiencies.map((s) => s.trim().toLowerCase()),
+  );
+  // Require exact set equality in both directions: no extras, none missing.
+  const extras = [...got].filter((s) => !expected.has(s));
+  const missing = [...expected].filter((s) => !got.has(s));
+  if (extras.length || missing.length) {
     errors.push(
-      `A ${classRef.name} has saving throw proficiency in ${classRef.savingThrowProficiencies.join(", ")}.`,
+      `A ${classRef.name} has saving throw proficiency in exactly ${classRef.savingThrowProficiencies.join(", ")}.`,
     );
   }
 }
@@ -430,6 +460,7 @@ export function validateBuild(
   validateAbilityScores(build, errors, warnings, pools);
   validateSkills(build, errors);
   validateSavingThrows(build, errors);
+  validateSubrace(build, errors, pools);
   validateSubclass(build, errors, pools);
   validateSpells(build, errors, pools);
   validateFeats(build, errors, pools);
