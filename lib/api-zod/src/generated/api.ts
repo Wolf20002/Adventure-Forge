@@ -1851,6 +1851,131 @@ export const DeleteHookParams = zod.object({
 
 
 /**
+ * @summary List saved settlements (DM only)
+ */
+export const ListSettlementsParams = zod.object({
+  "sessionId": zod.coerce.string()
+})
+
+export const ListSettlementsResponseItem = zod.object({
+  "id": zod.string(),
+  "sessionId": zod.string(),
+  "name": zod.string(),
+  "size": zod.string(),
+  "statistics": zod.object({
+  "population": zod.string(),
+  "government": zod.string(),
+  "economy": zod.string(),
+  "defenses": zod.string(),
+  "demographics": zod.string(),
+  "notableFeature": zod.string(),
+  "dangers": zod.string()
+}),
+  "npcs": zod.array(zod.object({
+  "name": zod.string(),
+  "race": zod.string(),
+  "role": zod.string(),
+  "description": zod.string()
+})),
+  "locations": zod.array(zod.object({
+  "name": zod.string(),
+  "type": zod.string(),
+  "description": zod.string()
+})),
+  "hooks": zod.array(zod.string()),
+  "createdAt": zod.string()
+})
+export const ListSettlementsResponse = zod.array(ListSettlementsResponseItem)
+
+
+/**
+ * @summary Save a settlement to the session library (DM only)
+ */
+export const SaveSettlementParams = zod.object({
+  "sessionId": zod.coerce.string()
+})
+
+
+
+
+export const SaveSettlementBody = zod.object({
+  "name": zod.string().min(1),
+  "size": zod.enum(['hamlet', 'village', 'town', 'city', 'metropolis']),
+  "statistics": zod.object({
+  "population": zod.string(),
+  "government": zod.string(),
+  "economy": zod.string(),
+  "defenses": zod.string(),
+  "demographics": zod.string(),
+  "notableFeature": zod.string(),
+  "dangers": zod.string()
+}),
+  "npcs": zod.array(zod.object({
+  "name": zod.string(),
+  "race": zod.string(),
+  "role": zod.string(),
+  "description": zod.string()
+})),
+  "locations": zod.array(zod.object({
+  "name": zod.string(),
+  "type": zod.string(),
+  "description": zod.string()
+})),
+  "hooks": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Generate a settlement scaled to size (DM only)
+ */
+export const GenerateSettlementParams = zod.object({
+  "sessionId": zod.coerce.string()
+})
+
+
+
+
+export const GenerateSettlementBody = zod.object({
+  "description": zod.string().min(1),
+  "size": zod.enum(['hamlet', 'village', 'town', 'city', 'metropolis'])
+})
+
+export const GenerateSettlementResponse = zod.object({
+  "name": zod.string(),
+  "size": zod.string(),
+  "statistics": zod.object({
+  "population": zod.string(),
+  "government": zod.string(),
+  "economy": zod.string(),
+  "defenses": zod.string(),
+  "demographics": zod.string(),
+  "notableFeature": zod.string(),
+  "dangers": zod.string()
+}),
+  "npcs": zod.array(zod.object({
+  "name": zod.string(),
+  "race": zod.string(),
+  "role": zod.string(),
+  "description": zod.string()
+})),
+  "locations": zod.array(zod.object({
+  "name": zod.string(),
+  "type": zod.string(),
+  "description": zod.string()
+})),
+  "hooks": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Remove a settlement from the library (DM only)
+ */
+export const DeleteSettlementParams = zod.object({
+  "settlementId": zod.coerce.string()
+})
+
+
+/**
  * @summary Generate a character backstory
  */
 export const GenerateBackgroundBody = zod.object({

@@ -9,6 +9,7 @@ import type {
   NpcRow,
   SessionRecapRow,
   AdventureHookRow,
+  SettlementRow,
 } from "@workspace/db";
 import { computeDerived, type EquippedItem } from "./rules";
 
@@ -215,6 +216,20 @@ export function toApiHook(row: AdventureHookRow) {
     premise: row.premise,
     keyNpcs: row.keyNpcs ?? [],
     consequence: row.consequence,
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+export function toApiSettlement(row: SettlementRow) {
+  return {
+    id: row.id,
+    sessionId: row.sessionId,
+    name: row.name,
+    size: row.size,
+    statistics: row.statistics,
+    npcs: row.npcs ?? [],
+    locations: row.locations ?? [],
+    hooks: row.hooks ?? [],
     createdAt: row.createdAt.toISOString(),
   };
 }

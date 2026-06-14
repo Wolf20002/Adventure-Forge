@@ -895,6 +895,88 @@ export interface HookSaveInput {
   consequence: string;
 }
 
+export interface SettlementStatistics {
+  population: string;
+  government: string;
+  economy: string;
+  defenses: string;
+  demographics: string;
+  notableFeature: string;
+  dangers: string;
+}
+
+export interface SettlementNpc {
+  name: string;
+  race: string;
+  role: string;
+  description: string;
+}
+
+export interface SettlementLocation {
+  name: string;
+  type: string;
+  description: string;
+}
+
+export interface GeneratedSettlement {
+  name: string;
+  size: string;
+  statistics: SettlementStatistics;
+  npcs: SettlementNpc[];
+  locations: SettlementLocation[];
+  hooks: string[];
+}
+
+export interface Settlement {
+  id: string;
+  sessionId: string;
+  name: string;
+  size: string;
+  statistics: SettlementStatistics;
+  npcs: SettlementNpc[];
+  locations: SettlementLocation[];
+  hooks: string[];
+  createdAt: string;
+}
+
+export type SettlementGenerateInputSize = typeof SettlementGenerateInputSize[keyof typeof SettlementGenerateInputSize];
+
+
+export const SettlementGenerateInputSize = {
+  hamlet: 'hamlet',
+  village: 'village',
+  town: 'town',
+  city: 'city',
+  metropolis: 'metropolis',
+} as const;
+
+export interface SettlementGenerateInput {
+  /** @minLength 1 */
+  description: string;
+  size: SettlementGenerateInputSize;
+}
+
+export type SettlementSaveInputSize = typeof SettlementSaveInputSize[keyof typeof SettlementSaveInputSize];
+
+
+export const SettlementSaveInputSize = {
+  hamlet: 'hamlet',
+  village: 'village',
+  town: 'town',
+  city: 'city',
+  metropolis: 'metropolis',
+} as const;
+
+export interface SettlementSaveInput {
+  /** @minLength 1 */
+  name: string;
+  size: SettlementSaveInputSize;
+  statistics: SettlementStatistics;
+  npcs: SettlementNpc[];
+  locations: SettlementLocation[];
+  hooks: string[];
+}
+
 export interface BackgroundGenerateInput {
   race: string;
   className: string;

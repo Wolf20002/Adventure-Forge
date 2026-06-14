@@ -13,11 +13,16 @@ import {
   useGenerateHooks,
   useSaveHook,
   useDeleteHook,
+  useListSettlements,
+  useGenerateSettlement,
+  useSaveSettlement,
+  useDeleteSettlement,
   useAddInitiativeEntry,
   useGenerateMap,
   getListRecapsQueryKey,
   getListNpcsQueryKey,
   getListHooksQueryKey,
+  getListSettlementsQueryKey,
   getListInitiativeQueryKey,
   getListMapsQueryKey,
 } from "@workspace/api-client-react";
@@ -45,9 +50,16 @@ import {
   Sparkles,
   Loader2,
   Map as MapIcon,
+  Castle,
 } from "lucide-react";
 
-type Section = "scribe" | "npc" | "encounter" | "hooks" | "map";
+type Section =
+  | "scribe"
+  | "npc"
+  | "encounter"
+  | "hooks"
+  | "settlement"
+  | "map";
 
 const ABILITY_KEYS = [
   "strength",
@@ -75,6 +87,7 @@ export function AiToolsPanel({ sessionId }: { sessionId: string }) {
     { key: "npc", label: "NPCs", icon: UserPlus },
     { key: "encounter", label: "Encounter", icon: Swords },
     { key: "hooks", label: "Hooks", icon: Lightbulb },
+    { key: "settlement", label: "Settlement", icon: Castle },
     { key: "map", label: "Map", icon: MapIcon },
   ];
 
@@ -103,6 +116,9 @@ export function AiToolsPanel({ sessionId }: { sessionId: string }) {
             <EncounterGenerator sessionId={sessionId} />
           )}
           {section === "hooks" && <HookBoard sessionId={sessionId} />}
+          {section === "settlement" && (
+            <SettlementGenerator sessionId={sessionId} />
+          )}
           {section === "map" && <MapGenerator sessionId={sessionId} />}
         </div>
       </ScrollArea>
@@ -888,6 +904,290 @@ function HookCard({
         <span className="font-semibold">If ignored: </span>
         {hook.consequence}
       </p>
+    </div>
+  );
+}
+
+// --- Settlement generator + library --------------------------------------
+
+const SETTLEMENT_SIZES = [
+  "hamlet",
+  "village",
+  "town",
+  "city",
+  "metropolis",
+] as const;
+
+type SettlementSize = (typeof SETTLEMENT_SIZES)[number];
+
+type SettlementStatistics = {
+  population: string;
+  government: string;
+  economy: string;
+  defenses: string;
+  demographics: string;
+  notableFeature: string;
+  dangers: string;
+};
+
+type GeneratedSettlement = {
+  name: string;
+  size: string;
+  statistics: SettlementStatistics;
+  npcs: { name: string; race: string; role: string; description: string }[];
+  locations: { name: string; type: string; description: string }[];
+  hooks: string[];
+};
+
+function SettlementGenerator({ sessionId }: { sessionId: string }) {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const { data: settlements } = useListSettlements(sessionId, {
+    query: { queryKey: getListSettlementsQueryKey(sessionId) },
+  });
+  const generate = useGenerateSettlement();
+  const save = useSaveSettlement();
+  const remove = useDeleteSettlement();
+
+  const [description, setDescription] = useState("");
+  const [size, setSize] = useState<SettlementSize>("village");
+  const [draft, setDraft] = useState<GeneratedSettlement | null>(null);
+
+  const invalidate = () =>
+    queryClient.invalidateQueries({
+      queryKey: getListSettlementsQueryKey(sessionId),
+    });
+
+  const handleGenerate = () => {
+    if (!description.trim()) return;
+    generate.mutate(
+      { sessionId, data: { description, size } },
+      {
+        onSuccess: (s) => setDraft(s as GeneratedSettlement),
+        onError: (err) =>
+          toast({
+            title: "Could not generate settlement",
+            description: aiErrorMessage(err),
+            variant: "destructive",
+          }),
+      },
+    );
+  };
+
+  const handleSaveDraft = () => {
+    if (!draft) return;
+    save.mutate(
+      { sessionId, data: { ...draft, size } },
+      {
+        onSuccess: () => {
+          toast({ title: `${draft.name} saved to library` });
+          setDraft(null);
+          invalidate();
+        },
+      },
+    );
+  };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-xl font-serif font-semibold flex items-center gap-2">
+          <Castle className="w-5 h-5 text-primary" /> Settlement Generator
+        </h2>
+        <p className="text-sm text-muted-foreground mt-1">
+          Conjure a complete settlement scaled to its size.
+        </p>
+      </div>
+
+      <div className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-4">
+        <div className="space-y-2">
+          <Label>Description</Label>
+          <Input
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="e.g. A frosty fishing village on a northern fjord"
+          />
+        </div>
+        <div className="space-y-2">
+          <Label>Size</Label>
+          <Select
+            value={size}
+            onValueChange={(v) => setSize(v as SettlementSize)}
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {SETTLEMENT_SIZES.map((s) => (
+                <SelectItem key={s} value={s} className="capitalize">
+                  {s.charAt(0).toUpperCase() + s.slice(1)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <Button
+          onClick={handleGenerate}
+          disabled={generate.isPending || !description.trim()}
+          className="gap-2"
+        >
+          {generate.isPending ? (
+            <Loader2 className="w-4 h-4 animate-spin" />
+          ) : (
+            <Sparkles className="w-4 h-4" />
+          )}
+          Generate Settlement
+        </Button>
+      </div>
+
+      {draft && (
+        <div className="bg-primary/5 border border-primary/30 rounded-xl p-5 shadow-sm space-y-4">
+          <div className="flex items-start justify-between gap-2">
+            <h3 className="font-serif font-bold text-lg">
+              {draft.name}{" "}
+              <span className="text-sm font-normal text-muted-foreground capitalize">
+                ({draft.size})
+              </span>
+            </h3>
+            <div className="flex flex-col gap-2 shrink-0">
+              <Button
+                size="sm"
+                onClick={handleSaveDraft}
+                disabled={save.isPending}
+                className="gap-1"
+              >
+                <Save className="w-3.5 h-3.5" /> Save
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setDraft(null)}
+              >
+                Discard
+              </Button>
+            </div>
+          </div>
+          <SettlementDetails settlement={draft} />
+        </div>
+      )}
+
+      <div className="space-y-3">
+        <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+          Settlement Library
+        </h3>
+        {settlements?.length === 0 && (
+          <p className="text-sm text-muted-foreground text-center py-6">
+            No saved settlements yet.
+          </p>
+        )}
+        {settlements?.map((settlement) => (
+          <div
+            key={settlement.id}
+            className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-4"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <h3 className="font-serif font-bold text-lg">
+                {settlement.name}{" "}
+                <span className="text-sm font-normal text-muted-foreground capitalize">
+                  ({settlement.size})
+                </span>
+              </h3>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="w-8 h-8 text-muted-foreground hover:text-destructive shrink-0"
+                onClick={() =>
+                  remove.mutate(
+                    { settlementId: settlement.id },
+                    { onSuccess: invalidate },
+                  )
+                }
+              >
+                <Trash className="w-4 h-4" />
+              </Button>
+            </div>
+            <SettlementDetails settlement={settlement as GeneratedSettlement} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function SettlementDetails({
+  settlement,
+}: {
+  settlement: GeneratedSettlement;
+}) {
+  const stats: { label: string; value: string }[] = [
+    { label: "Population", value: settlement.statistics.population },
+    { label: "Government", value: settlement.statistics.government },
+    { label: "Economy", value: settlement.statistics.economy },
+    { label: "Defenses", value: settlement.statistics.defenses },
+    { label: "Demographics", value: settlement.statistics.demographics },
+    { label: "Notable Feature", value: settlement.statistics.notableFeature },
+    { label: "Dangers", value: settlement.statistics.dangers },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
+        {stats.map((s) => (
+          <div key={s.label} className="text-sm">
+            <span className="font-semibold">{s.label}: </span>
+            <span className="text-muted-foreground">{s.value}</span>
+          </div>
+        ))}
+      </div>
+
+      {settlement.npcs.length > 0 && (
+        <div className="space-y-1">
+          <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Key NPCs
+          </h4>
+          <ul className="space-y-1">
+            {settlement.npcs.map((npc, i) => (
+              <li key={`${npc.name}-${i}`} className="text-sm">
+                <span className="font-semibold">{npc.name}</span>{" "}
+                <span className="text-muted-foreground">
+                  ({npc.race} {npc.role})
+                </span>{" "}
+                — {npc.description}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {settlement.locations.length > 0 && (
+        <div className="space-y-1">
+          <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Notable Locations
+          </h4>
+          <ul className="space-y-1">
+            {settlement.locations.map((loc, i) => (
+              <li key={`${loc.name}-${i}`} className="text-sm">
+                <span className="font-semibold">{loc.name}</span>{" "}
+                <span className="text-muted-foreground">({loc.type})</span> —{" "}
+                {loc.description}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {settlement.hooks.length > 0 && (
+        <div className="space-y-1">
+          <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Story Hooks
+          </h4>
+          <ul className="list-disc list-inside text-sm space-y-0.5">
+            {settlement.hooks.map((hook, i) => (
+              <li key={i}>{hook}</li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }

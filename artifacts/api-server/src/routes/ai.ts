@@ -8,6 +8,7 @@ import {
   npcsTable,
   sessionRecapsTable,
   adventureHooksTable,
+  settlementsTable,
   gameMapsTable,
   mapTokensTable,
 } from "@workspace/db";
@@ -42,6 +43,15 @@ import {
   GenerateHooksBody,
   GenerateHooksResponse,
   DeleteHookParams,
+  ListSettlementsParams,
+  ListSettlementsResponse,
+  ListSettlementsResponseItem,
+  SaveSettlementParams,
+  SaveSettlementBody,
+  GenerateSettlementParams,
+  GenerateSettlementBody,
+  GenerateSettlementResponse,
+  DeleteSettlementParams,
   GenerateBackgroundBody,
   GenerateBackgroundResponse,
   GeneratePortraitParams,
@@ -52,7 +62,13 @@ import {
 } from "@workspace/api-zod";
 import { generateImageBuffer } from "@workspace/integrations-openai-ai-server";
 import { currentUserId } from "../lib/auth";
-import { toApiNpc, toApiRecap, toApiHook, toApiMap } from "../lib/dnd/mappers";
+import {
+  toApiNpc,
+  toApiRecap,
+  toApiHook,
+  toApiSettlement,
+  toApiMap,
+} from "../lib/dnd/mappers";
 import { ObjectStorageService } from "../lib/objectStorage";
 import { AiError } from "../lib/ai";
 import { emitToSession } from "../lib/socket";
@@ -61,6 +77,7 @@ import {
   generateRecap,
   generateEncounter,
   generateHooks,
+  generateSettlement,
   generateBackground,
   buildPortraitPrompt,
   generateMapPlan,
@@ -523,6 +540,145 @@ router.delete("/hooks/:hookId", async (req, res): Promise<void> => {
     .where(eq(adventureHooksTable.id, hook.id));
   res.sendStatus(204);
 });
+
+// --- Settlement generator ------------------------------------------------
+
+router.get(
+  "/sessions/:sessionId/settlements",
+  async (req, res): Promise<void> => {
+    const userId = currentUserId(req);
+    const params = ListSettlementsParams.safeParse(req.params);
+    if (!params.success) {
+      res.status(400).json({ error: params.error.message });
+      return;
+    }
+    const { session, isDm } = await loadDmSession(
+      params.data.sessionId,
+      userId,
+    );
+    if (!session || !isDm) {
+      res.status(404).json({ error: "Session not found" });
+      return;
+    }
+    const rows = await db
+      .select()
+      .from(settlementsTable)
+      .where(eq(settlementsTable.sessionId, session.id))
+      .orderBy(desc(settlementsTable.createdAt));
+    res.json(ListSettlementsResponse.parse(rows.map(toApiSettlement)));
+  },
+);
+
+router.post(
+  "/sessions/:sessionId/settlements/generate",
+  async (req, res): Promise<void> => {
+    const userId = currentUserId(req);
+    const params = GenerateSettlementParams.safeParse(req.params);
+    if (!params.success) {
+      res.status(400).json({ error: params.error.message });
+      return;
+    }
+    const parsed = GenerateSettlementBody.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+    const { session, isDm } = await loadDmSession(
+      params.data.sessionId,
+      userId,
+    );
+    if (!session) {
+      res.status(404).json({ error: "Session not found" });
+      return;
+    }
+    if (!isDm) {
+      res.status(403).json({ error: "Only the DM can generate settlements" });
+      return;
+    }
+    try {
+      const settlement = await generateSettlement({
+        description: parsed.data.description,
+        size: parsed.data.size,
+      });
+      res.json(GenerateSettlementResponse.parse(settlement));
+    } catch (err) {
+      const { status, message } = aiErrorResponse(err);
+      res.status(status).json({ error: message });
+    }
+  },
+);
+
+router.post(
+  "/sessions/:sessionId/settlements",
+  async (req, res): Promise<void> => {
+    const userId = currentUserId(req);
+    const params = SaveSettlementParams.safeParse(req.params);
+    if (!params.success) {
+      res.status(400).json({ error: params.error.message });
+      return;
+    }
+    const parsed = SaveSettlementBody.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+    const { session, isDm } = await loadDmSession(
+      params.data.sessionId,
+      userId,
+    );
+    if (!session) {
+      res.status(404).json({ error: "Session not found" });
+      return;
+    }
+    if (!isDm) {
+      res.status(403).json({ error: "Only the DM can save settlements" });
+      return;
+    }
+    const d = parsed.data;
+    const [row] = await db
+      .insert(settlementsTable)
+      .values({
+        sessionId: session.id,
+        name: d.name,
+        size: d.size,
+        statistics: d.statistics,
+        npcs: d.npcs,
+        locations: d.locations,
+        hooks: d.hooks,
+      })
+      .returning();
+    res.status(201).json(ListSettlementsResponseItem.parse(toApiSettlement(row)));
+  },
+);
+
+router.delete(
+  "/settlements/:settlementId",
+  async (req, res): Promise<void> => {
+    const userId = currentUserId(req);
+    const params = DeleteSettlementParams.safeParse(req.params);
+    if (!params.success) {
+      res.status(400).json({ error: params.error.message });
+      return;
+    }
+    const [settlement] = await db
+      .select()
+      .from(settlementsTable)
+      .where(eq(settlementsTable.id, params.data.settlementId));
+    if (!settlement) {
+      res.status(404).json({ error: "Settlement not found" });
+      return;
+    }
+    const { isDm } = await loadDmSession(settlement.sessionId, userId);
+    if (!isDm) {
+      res.status(404).json({ error: "Settlement not found" });
+      return;
+    }
+    await db
+      .delete(settlementsTable)
+      .where(eq(settlementsTable.id, settlement.id));
+    res.sendStatus(204);
+  },
+);
 
 // --- Character background + portrait --------------------------------------
 

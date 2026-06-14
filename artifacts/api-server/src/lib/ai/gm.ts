@@ -1,5 +1,11 @@
 import { generateJson } from "./index";
-import type { NpcAbilityScores, RecapContent } from "@workspace/db";
+import type {
+  NpcAbilityScores,
+  RecapContent,
+  SettlementStatistics,
+  SettlementNpc,
+  SettlementLocation,
+} from "@workspace/db";
 
 export type GeneratedNpc = {
   name: string;
@@ -89,6 +95,47 @@ export function generateHooks(theme: string, recentEvents?: string) {
     ? `Campaign theme: ${theme}\nRecent events: ${recentEvents}`
     : `Campaign theme: ${theme}`;
   return generateJson<{ hooks: GeneratedHook[] }>(HOOKS_SYSTEM, user);
+}
+
+export type GeneratedSettlement = {
+  name: string;
+  size: string;
+  statistics: SettlementStatistics;
+  npcs: SettlementNpc[];
+  locations: SettlementLocation[];
+  hooks: string[];
+};
+
+export const SETTLEMENT_SIZES = [
+  "hamlet",
+  "village",
+  "town",
+  "city",
+  "metropolis",
+] as const;
+
+export type SettlementSize = (typeof SETTLEMENT_SIZES)[number];
+
+const SETTLEMENT_SYSTEM = `You are a Dungeons & Dragons 5th Edition worldbuilding assistant. Generate a complete settlement scaled to the requested size. Respond ONLY with a JSON object of the exact shape:
+{"name":string,"size":string,"statistics":{"population":string,"government":string,"economy":string,"defenses":string,"demographics":string,"notableFeature":string,"dangers":string},"npcs":[{"name":string,"race":string,"role":string,"description":string}],"locations":[{"name":string,"type":string,"description":string}],"hooks":string[]}
+"size" must echo the requested size exactly (one of: hamlet, village, town, city, metropolis).
+statistics fields: population is an approximate count with a short qualifier (e.g. "~80 (a frostbitten fishing hamlet)"); government describes the ruler or governing body and its complexity; economy lists the primary trades and goods; defenses describes the garrison, militia, or fortifications (or their absence); demographics gives the dominant races and makeup; notableFeature is one striking landmark or characteristic; dangers describes current tensions, threats, or intrigue.
+Scale EVERYTHING to the size category:
+- hamlet: population ~20-100, ~2 NPCs, ~2 locations, an informal leader (elder/headman), little to no organized defense, simple subsistence economy, "everyone knows everyone".
+- village: population ~100-1,000, ~3 NPCs, ~3-4 locations, a reeve or council, a small militia.
+- town: population ~1,000-6,000, ~4-5 NPCs, ~5 locations, a mayor/lord and guards, established guilds and trade.
+- city: population ~6,000-25,000, ~6-7 NPCs, ~6-7 locations, formal government with officials and districts, a standing watch, multiple guilds and factions.
+- metropolis: population ~25,000+, ~8 NPCs, ~8 locations, complex layered government and districts, professional guard, powerful guilds, organized crime and political intrigue. Never describe it as a place where "everyone knows everyone".
+npcs are named figures with race, role, and a one-line description. locations are establishments and landmarks (taverns, temples, shops, guildhalls, districts) with a type and a one-line description. hooks is 2-4 short plot hooks rooted in this settlement, each one sentence. Use real 5E-flavored content appropriate to the size; do not give a hamlet a thieves' guild or many districts. Do not use emoji.`;
+
+export function generateSettlement(input: {
+  description: string;
+  size: string;
+}) {
+  return generateJson<GeneratedSettlement>(
+    SETTLEMENT_SYSTEM,
+    `Size: ${input.size}\nDescription: ${input.description}`,
+  );
 }
 
 const BACKGROUND_SYSTEM = `You are a Dungeons & Dragons character writer. Write an evocative character backstory. Respond ONLY with a JSON object of the exact shape:

@@ -43,6 +43,7 @@ import type {
   GeneratedEncounter,
   GeneratedHook,
   GeneratedNpc,
+  GeneratedSettlement,
   HealthStatus,
   HookGenerateInput,
   HookSaveInput,
@@ -75,6 +76,9 @@ import type {
   SessionMember,
   SessionRecap,
   SessionUpdate,
+  Settlement,
+  SettlementGenerateInput,
+  SettlementSaveInput,
   SkillRef,
   UnauthorizedResponse,
   UploadUrlRequest,
@@ -4373,6 +4377,297 @@ export const useDeleteHook = <TError = ErrorType<UnauthorizedResponse | NotFound
         TContext
       > => {
       return useMutation(getDeleteHookMutationOptions(options));
+    }
+
+export const getListSettlementsUrl = (sessionId: string,) => {
+
+
+
+
+  return `/api/sessions/${sessionId}/settlements`
+}
+
+/**
+ * @summary List saved settlements (DM only)
+ */
+export const listSettlements = async (sessionId: string, options?: RequestInit): Promise<Settlement[]> => {
+
+  return customFetch<Settlement[]>(getListSettlementsUrl(sessionId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListSettlementsQueryKey = (sessionId: string,) => {
+    return [
+    `/api/sessions/${sessionId}/settlements`
+    ] as const;
+    }
+
+
+export const getListSettlementsQueryOptions = <TData = Awaited<ReturnType<typeof listSettlements>>, TError = ErrorType<UnauthorizedResponse>>(sessionId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listSettlements>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListSettlementsQueryKey(sessionId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listSettlements>>> = ({ signal }) => listSettlements(sessionId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(sessionId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listSettlements>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListSettlementsQueryResult = NonNullable<Awaited<ReturnType<typeof listSettlements>>>
+export type ListSettlementsQueryError = ErrorType<UnauthorizedResponse>
+
+
+/**
+ * @summary List saved settlements (DM only)
+ */
+
+export function useListSettlements<TData = Awaited<ReturnType<typeof listSettlements>>, TError = ErrorType<UnauthorizedResponse>>(
+ sessionId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listSettlements>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListSettlementsQueryOptions(sessionId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getSaveSettlementUrl = (sessionId: string,) => {
+
+
+
+
+  return `/api/sessions/${sessionId}/settlements`
+}
+
+/**
+ * @summary Save a settlement to the session library (DM only)
+ */
+export const saveSettlement = async (sessionId: string,
+    settlementSaveInput: SettlementSaveInput, options?: RequestInit): Promise<Settlement> => {
+
+  return customFetch<Settlement>(getSaveSettlementUrl(sessionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      settlementSaveInput,)
+  }
+);}
+
+
+
+
+export const getSaveSettlementMutationOptions = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveSettlement>>, TError,{sessionId: string;data: BodyType<SettlementSaveInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveSettlement>>, TError,{sessionId: string;data: BodyType<SettlementSaveInput>}, TContext> => {
+
+const mutationKey = ['saveSettlement'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveSettlement>>, {sessionId: string;data: BodyType<SettlementSaveInput>}> = (props) => {
+          const {sessionId,data} = props ?? {};
+
+          return  saveSettlement(sessionId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveSettlementMutationResult = NonNullable<Awaited<ReturnType<typeof saveSettlement>>>
+    export type SaveSettlementMutationBody = BodyType<SettlementSaveInput>
+    export type SaveSettlementMutationError = ErrorType<UnauthorizedResponse>
+
+    /**
+ * @summary Save a settlement to the session library (DM only)
+ */
+export const useSaveSettlement = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveSettlement>>, TError,{sessionId: string;data: BodyType<SettlementSaveInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveSettlement>>,
+        TError,
+        {sessionId: string;data: BodyType<SettlementSaveInput>},
+        TContext
+      > => {
+      return useMutation(getSaveSettlementMutationOptions(options));
+    }
+
+export const getGenerateSettlementUrl = (sessionId: string,) => {
+
+
+
+
+  return `/api/sessions/${sessionId}/settlements/generate`
+}
+
+/**
+ * @summary Generate a settlement scaled to size (DM only)
+ */
+export const generateSettlement = async (sessionId: string,
+    settlementGenerateInput: SettlementGenerateInput, options?: RequestInit): Promise<GeneratedSettlement> => {
+
+  return customFetch<GeneratedSettlement>(getGenerateSettlementUrl(sessionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      settlementGenerateInput,)
+  }
+);}
+
+
+
+
+export const getGenerateSettlementMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateSettlement>>, TError,{sessionId: string;data: BodyType<SettlementGenerateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateSettlement>>, TError,{sessionId: string;data: BodyType<SettlementGenerateInput>}, TContext> => {
+
+const mutationKey = ['generateSettlement'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateSettlement>>, {sessionId: string;data: BodyType<SettlementGenerateInput>}> = (props) => {
+          const {sessionId,data} = props ?? {};
+
+          return  generateSettlement(sessionId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateSettlementMutationResult = NonNullable<Awaited<ReturnType<typeof generateSettlement>>>
+    export type GenerateSettlementMutationBody = BodyType<SettlementGenerateInput>
+    export type GenerateSettlementMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse>
+
+    /**
+ * @summary Generate a settlement scaled to size (DM only)
+ */
+export const useGenerateSettlement = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateSettlement>>, TError,{sessionId: string;data: BodyType<SettlementGenerateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateSettlement>>,
+        TError,
+        {sessionId: string;data: BodyType<SettlementGenerateInput>},
+        TContext
+      > => {
+      return useMutation(getGenerateSettlementMutationOptions(options));
+    }
+
+export const getDeleteSettlementUrl = (settlementId: string,) => {
+
+
+
+
+  return `/api/settlements/${settlementId}`
+}
+
+/**
+ * @summary Remove a settlement from the library (DM only)
+ */
+export const deleteSettlement = async (settlementId: string, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteSettlementUrl(settlementId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteSettlementMutationOptions = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteSettlement>>, TError,{settlementId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteSettlement>>, TError,{settlementId: string}, TContext> => {
+
+const mutationKey = ['deleteSettlement'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteSettlement>>, {settlementId: string}> = (props) => {
+          const {settlementId} = props ?? {};
+
+          return  deleteSettlement(settlementId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteSettlementMutationResult = NonNullable<Awaited<ReturnType<typeof deleteSettlement>>>
+
+    export type DeleteSettlementMutationError = ErrorType<UnauthorizedResponse | NotFoundResponse>
+
+    /**
+ * @summary Remove a settlement from the library (DM only)
+ */
+export const useDeleteSettlement = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteSettlement>>, TError,{settlementId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteSettlement>>,
+        TError,
+        {settlementId: string},
+        TContext
+      > => {
+      return useMutation(getDeleteSettlementMutationOptions(options));
     }
 
 export const getGenerateBackgroundUrl = () => {

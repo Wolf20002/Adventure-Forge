@@ -1156,6 +1156,86 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
 
+  /sessions/{sessionId}/settlements:
+    get:
+      operationId: listSettlements
+      tags: [ai]
+      summary: List saved settlements (DM only)
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      responses:
+        "200":
+          description: Settlements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Settlement"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: saveSettlement
+      tags: [ai]
+      summary: Save a settlement to the session library (DM only)
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettlementSaveInput"
+      responses:
+        "201":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settlement"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /sessions/{sessionId}/settlements/generate:
+    post:
+      operationId: generateSettlement
+      tags: [ai]
+      summary: Generate a settlement scaled to size (DM only)
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettlementGenerateInput"
+      responses:
+        "200":
+          description: Generated settlement (not yet saved)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedSettlement"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /settlements/{settlementId}:
+    delete:
+      operationId: deleteSettlement
+      tags: [ai]
+      summary: Remove a settlement from the library (DM only)
+      parameters:
+        - $ref: "#/components/parameters/SettlementId"
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
   /characters/background:
     post:
       operationId: generateBackground
@@ -1481,6 +1561,12 @@ components:
         type: string
     HookId:
       name: hookId
+      in: path
+      required: true
+      schema:
+        type: string
+    SettlementId:
+      name: settlementId
       in: path
       required: true
       schema:
@@ -2943,6 +3029,130 @@ components:
             type: string
         consequence:
           type: string
+    SettlementStatistics:
+      type: object
+      required: [population, government, economy, defenses, demographics, notableFeature, dangers]
+      properties:
+        population:
+          type: string
+        government:
+          type: string
+        economy:
+          type: string
+        defenses:
+          type: string
+        demographics:
+          type: string
+        notableFeature:
+          type: string
+        dangers:
+          type: string
+    SettlementNpc:
+      type: object
+      required: [name, race, role, description]
+      properties:
+        name:
+          type: string
+        race:
+          type: string
+        role:
+          type: string
+        description:
+          type: string
+    SettlementLocation:
+      type: object
+      required: [name, type, description]
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+        description:
+          type: string
+    GeneratedSettlement:
+      type: object
+      required: [name, size, statistics, npcs, locations, hooks]
+      properties:
+        name:
+          type: string
+        size:
+          type: string
+        statistics:
+          $ref: "#/components/schemas/SettlementStatistics"
+        npcs:
+          type: array
+          items:
+            $ref: "#/components/schemas/SettlementNpc"
+        locations:
+          type: array
+          items:
+            $ref: "#/components/schemas/SettlementLocation"
+        hooks:
+          type: array
+          items:
+            type: string
+    Settlement:
+      type: object
+      required: [id, sessionId, name, size, statistics, npcs, locations, hooks, createdAt]
+      properties:
+        id:
+          type: string
+        sessionId:
+          type: string
+        name:
+          type: string
+        size:
+          type: string
+        statistics:
+          $ref: "#/components/schemas/SettlementStatistics"
+        npcs:
+          type: array
+          items:
+            $ref: "#/components/schemas/SettlementNpc"
+        locations:
+          type: array
+          items:
+            $ref: "#/components/schemas/SettlementLocation"
+        hooks:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+    SettlementGenerateInput:
+      type: object
+      required: [description, size]
+      properties:
+        description:
+          type: string
+          minLength: 1
+        size:
+          type: string
+          enum: [hamlet, village, town, city, metropolis]
+    SettlementSaveInput:
+      type: object
+      required: [name, size, statistics, npcs, locations, hooks]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        size:
+          type: string
+          enum: [hamlet, village, town, city, metropolis]
+        statistics:
+          $ref: "#/components/schemas/SettlementStatistics"
+        npcs:
+          type: array
+          items:
+            $ref: "#/components/schemas/SettlementNpc"
+        locations:
+          type: array
+          items:
+            $ref: "#/components/schemas/SettlementLocation"
+        hooks:
+          type: array
+          items:
+            type: string
     BackgroundGenerateInput:
       type: object
       required: [race, className, personality, tone]
