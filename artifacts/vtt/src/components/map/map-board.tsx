@@ -554,16 +554,21 @@ function hexMetrics(gridSize: number) {
 }
 
 function snapPoint(x: number, y: number, map: GameMap): { x: number; y: number } {
-  if (!map.gridVisible) return { x, y };
+  // Token coordinates are stored as integers; always round so hex math
+  // (rowStep = sqrt(3) * R) or odd grid sizes never produce decimals.
+  if (!map.gridVisible) return { x: Math.round(x), y: Math.round(y) };
   if (map.gridType === "square") {
     const g = map.gridSize;
-    return { x: Math.floor(x / g) * g + g / 2, y: Math.floor(y / g) * g + g / 2 };
+    return {
+      x: Math.round(Math.floor(x / g) * g + g / 2),
+      y: Math.round(Math.floor(y / g) * g + g / 2),
+    };
   }
   const { colStep, rowStep } = hexMetrics(map.gridSize);
   const col = Math.round(x / colStep);
   const yOff = (((col % 2) + 2) % 2) * (rowStep / 2);
   const row = Math.round((y - yOff) / rowStep);
-  return { x: col * colStep, y: row * rowStep + yOff };
+  return { x: Math.round(col * colStep), y: Math.round(row * rowStep + yOff) };
 }
 
 function buildGrid(map: GameMap) {
@@ -814,8 +819,8 @@ function AddTokenDialog({ map, partyCharacters }: { map: GameMap; partyCharacter
         name: c.name,
         characterId: c.id,
         imageUrl: c.portraitUrl ?? undefined,
-        x: map.width / 2,
-        y: map.height / 2,
+        x: Math.round(map.width / 2),
+        y: Math.round(map.height / 2),
         currentHp: c.currentHp,
         maxHp: c.maxHp,
         color: "#2563eb",
@@ -831,8 +836,8 @@ function AddTokenDialog({ map, partyCharacters }: { map: GameMap; partyCharacter
         name: name.trim(),
         color,
         imageUrl: imageUrl ?? undefined,
-        x: map.width / 2,
-        y: map.height / 2,
+        x: Math.round(map.width / 2),
+        y: Math.round(map.height / 2),
         currentHp: hp ? parseInt(hp) : undefined,
         maxHp: hp ? parseInt(hp) : undefined,
       },
