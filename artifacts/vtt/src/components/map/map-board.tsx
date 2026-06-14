@@ -194,6 +194,7 @@ function MapCanvas({
   });
 
   const [draft, setDraft] = useState<DrawingShape | null>(null);
+  const [fogDraft, setFogDraft] = useState<{ x: number; y: number; radius: number }[] | null>(null);
   const isDrawing = useRef(false);
   const lastFog = useRef<{ x: number; y: number } | null>(null);
 
@@ -249,9 +250,10 @@ function MapCanvas({
 
     if (tool === "fog" && isDM) {
       lastFog.current = { x: pos.x, y: pos.y };
-      const reveals = [...map.fog.reveals, { x: pos.x, y: pos.y, radius: fogBrush }];
-      persistFog(reveals);
       isDrawing.current = true;
+      // Accumulate the stroke locally; persist once on mouse up to avoid
+      // stale-prop last-write-wins overwriting earlier reveals.
+      setFogDraft([...map.fog.reveals, { x: pos.x, y: pos.y, radius: fogBrush }]);
       return;
     }
     if (tool === "eraser" && isDM) {
@@ -292,8 +294,8 @@ function MapCanvas({
         if (Math.hypot(dx, dy) < fogBrush / 2) return;
       }
       lastFog.current = { x: pos.x, y: pos.y };
-      const reveals = [...map.fog.reveals, { x: pos.x, y: pos.y, radius: fogBrush }];
-      persistFog(reveals);
+      const point = { x: pos.x, y: pos.y, radius: fogBrush };
+      setFogDraft((prev) => [...(prev ?? map.fog.reveals), point]);
       return;
     }
     if (!draft) return;
@@ -312,6 +314,11 @@ function MapCanvas({
 
   const handleMouseUp = () => {
     if (tool === "fog") {
+      if (isDrawing.current && fogDraft) {
+        persistFog(fogDraft);
+      }
+      setFogDraft(null);
+      lastFog.current = null;
       isDrawing.current = false;
       return;
     }
@@ -499,7 +506,7 @@ function MapCanvas({
                 opacity={isDM && dmRevealFog ? 0.45 : 1}
               >
                 <Rect x={0} y={0} width={map.width} height={map.height} fill="#000000" />
-                {map.fog.reveals.map((r, i) => (
+                {(fogDraft ?? map.fog.reveals).map((r, i) => (
                   <Circle
                     key={i}
                     x={r.x}
