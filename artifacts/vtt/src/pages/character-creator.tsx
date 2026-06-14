@@ -13,7 +13,9 @@ import {
   useListClasses, 
   useListBackgrounds, 
   useListSkills, 
+  useListEquipment,
   useCreateCharacter,
+  useAddInventoryItem,
   getListCharactersQueryKey 
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -41,7 +43,9 @@ export function CharacterCreatorPage() {
   const { data: classes } = useListClasses();
   const { data: backgrounds } = useListBackgrounds();
   const { data: skills } = useListSkills();
+  const { data: equipment } = useListEquipment();
   const createChar = useCreateCharacter();
+  const addItem = useAddInventoryItem();
 
   const [name, setName] = useState("");
   const [raceId, setRaceId] = useState("");
@@ -55,6 +59,7 @@ export function CharacterCreatorPage() {
   });
 
   const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
+  const [selectedEquipment, setSelectedEquipment] = useState<string[]>([]);
   const [backstory, setBackstory] = useState("");
 
   const selectedRace = races?.find(r => r.name === raceId);
@@ -79,38 +84,72 @@ export function CharacterCreatorPage() {
     }
   };
 
-  const handleSave = () => {
+  const toggleEquipment = (id: string) => {
+    if (selectedEquipment.includes(id)) {
+      setSelectedEquipment(selectedEquipment.filter(e => e !== id));
+    } else {
+      setSelectedEquipment([...selectedEquipment, id]);
+    }
+  };
+
+  const handleSave = async () => {
     if (!name || !raceId || !classId || !backgroundId) {
       toast({ variant: "destructive", title: "Missing fields", description: "Name, Race, Class, and Background are required." });
       return;
     }
 
-    createChar.mutate({
-      data: {
-        name,
-        race: raceId,
-        className: classId,
-        background: backgroundId,
-        alignment,
-        strength: finalScores.strength,
-        dexterity: finalScores.dexterity,
-        constitution: finalScores.constitution,
-        intelligence: finalScores.intelligence,
-        wisdom: finalScores.wisdom,
-        charisma: finalScores.charisma,
-        skillProficiencies: selectedSkills,
-        backstory
+    try {
+      const char = await createChar.mutateAsync({
+        data: {
+          name,
+          race: raceId,
+          className: classId,
+          background: backgroundId,
+          alignment,
+          strength: finalScores.strength,
+          dexterity: finalScores.dexterity,
+          constitution: finalScores.constitution,
+          intelligence: finalScores.intelligence,
+          wisdom: finalScores.wisdom,
+          charisma: finalScores.charisma,
+          skillProficiencies: selectedSkills,
+          backstory
+        }
+      });
+
+      const chosen = (equipment ?? []).filter(e => selectedEquipment.includes(e.id));
+      const equippedTypes = new Set<string>();
+      for (const eq of chosen) {
+        let equip = false;
+        if ((eq.itemType === "armor" || eq.itemType === "shield" || eq.itemType === "weapon") && !equippedTypes.has(eq.itemType)) {
+          equip = true;
+          equippedTypes.add(eq.itemType);
+        }
+        await addItem.mutateAsync({
+          characterId: char.id,
+          data: {
+            name: eq.name,
+            itemType: eq.itemType,
+            quantity: 1,
+            equipped: equip,
+            description: eq.description ?? undefined,
+            weight: eq.weight ?? undefined,
+            armorClass: eq.armorClass ?? undefined,
+            armorClassBonus: eq.armorClassBonus ?? undefined,
+            maxDexBonus: eq.maxDexBonus ?? undefined,
+            damage: eq.damage ?? undefined,
+            damageType: eq.damageType ?? undefined,
+            properties: eq.properties ?? [],
+          }
+        });
       }
-    }, {
-      onSuccess: (char) => {
-        queryClient.invalidateQueries({ queryKey: getListCharactersQueryKey() });
-        toast({ title: "Character Created", description: `${char.name} is ready for adventure.` });
-        setLocation(`/characters/${char.id}`);
-      },
-      onError: (err) => {
-        toast({ variant: "destructive", title: "Error", description: err.message });
-      }
-    });
+
+      queryClient.invalidateQueries({ queryKey: getListCharactersQueryKey() });
+      toast({ title: "Character Created", description: `${char.name} is ready for adventure.` });
+      setLocation(`/characters/${char.id}`);
+    } catch (err) {
+      toast({ variant: "destructive", title: "Error", description: (err as Error).message });
+    }
   };
 
   return (
@@ -195,6 +234,38 @@ export function CharacterCreatorPage() {
               placeholder="Where did your hero come from?" 
               className="min-h-[150px]"
             />
+          </div>
+
+          {/* Starting Equipment */}
+          <div className="bg-card border border-border rounded-xl p-6 shadow-sm space-y-4">
+            <h2 className="text-xl font-serif font-semibold border-b border-border pb-2">Starting Equipment</h2>
+            <p className="text-xs text-muted-foreground">Select your starting gear. The first armor, shield, and weapon you choose are equipped automatically and factor into your derived stats.</p>
+            {(["weapon", "armor", "shield", "gear", "consumable"] as const).map(type => {
+              const group = equipment?.filter(e => e.itemType === type) ?? [];
+              if (group.length === 0) return null;
+              const labels: Record<string, string> = { weapon: "Weapons", armor: "Armor", shield: "Shields", gear: "Gear", consumable: "Consumables" };
+              return (
+                <div key={type} className="space-y-2">
+                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">{labels[type]}</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {group.map(eq => {
+                      const checked = selectedEquipment.includes(eq.id);
+                      return (
+                        <div key={eq.id} className={`flex items-start gap-2 p-2 rounded-md border transition-colors ${checked ? "border-primary bg-primary/5" : "border-border"}`}>
+                          <Checkbox id={`eq-${eq.id}`} checked={checked} onCheckedChange={() => toggleEquipment(eq.id)} className="mt-0.5" />
+                          <label htmlFor={`eq-${eq.id}`} className="flex-1 cursor-pointer">
+                            <div className="text-sm font-medium leading-tight">{eq.name}</div>
+                            <div className="text-xs text-muted-foreground">
+                              {eq.damage ? `${eq.damage} ${eq.damageType ?? ""}` : eq.armorClass ? `AC ${eq.armorClass}` : eq.armorClassBonus ? `+${eq.armorClassBonus} AC` : eq.cost}
+                            </div>
+                          </label>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 

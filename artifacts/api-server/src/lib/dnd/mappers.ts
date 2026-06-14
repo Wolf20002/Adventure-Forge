@@ -39,11 +39,15 @@ export function toApiCharacter(
   ownerName?: string | null,
 ) {
   const equipped: EquippedItem[] = items.map((i) => ({
+    name: i.name,
     itemType: i.itemType,
     equipped: i.equipped,
     armorClass: i.armorClass,
     armorClassBonus: i.armorClassBonus,
     maxDexBonus: i.maxDexBonus,
+    damage: i.damage,
+    damageType: i.damageType,
+    properties: i.properties ?? [],
   }));
 
   const derived = computeDerived(
@@ -59,6 +63,7 @@ export function toApiCharacter(
     row.skillProficiencies ?? [],
     row.savingThrowProficiencies ?? [],
     equipped,
+    row.className,
   );
 
   return {

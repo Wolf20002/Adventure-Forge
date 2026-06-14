@@ -11,11 +11,15 @@ export type AbilityScores = {
 };
 
 export type EquippedItem = {
+  name: string;
   itemType: string;
   equipped: boolean;
   armorClass: number | null;
   armorClassBonus: number | null;
   maxDexBonus: number | null;
+  damage: string | null;
+  damageType: string | null;
+  properties: string[];
 };
 
 export type NamedModifier = {
@@ -23,6 +27,26 @@ export type NamedModifier = {
   modifier: number;
   proficient: boolean;
   ability: string | null;
+};
+
+export type AttackBonus = {
+  name: string;
+  ability: string | null;
+  attackBonus: number;
+  damage: string | null;
+  damageType: string | null;
+};
+
+export type SpellSlot = {
+  level: number;
+  total: number;
+};
+
+export type Spellcasting = {
+  ability: string;
+  spellSaveDc: number;
+  spellAttackBonus: number;
+  slots: SpellSlot[];
 };
 
 export type DerivedStats = {
@@ -33,7 +57,182 @@ export type DerivedStats = {
   abilityModifiers: AbilityScores;
   savingThrows: NamedModifier[];
   skills: NamedModifier[];
+  attackBonuses: AttackBonus[];
+  spellcasting: Spellcasting | null;
 };
+
+type CasterType = "full" | "half" | "pact" | "none";
+
+const CASTER_TYPE: Record<string, CasterType> = {
+  bard: "full",
+  cleric: "full",
+  druid: "full",
+  sorcerer: "full",
+  wizard: "full",
+  paladin: "half",
+  ranger: "half",
+  warlock: "pact",
+  barbarian: "none",
+  fighter: "none",
+  monk: "none",
+  rogue: "none",
+};
+
+const SPELLCASTING_ABILITY: Record<string, AbilityKey> = {
+  bard: "charisma",
+  cleric: "wisdom",
+  druid: "wisdom",
+  sorcerer: "charisma",
+  wizard: "intelligence",
+  paladin: "charisma",
+  ranger: "wisdom",
+  warlock: "charisma",
+};
+
+const FULL_CASTER_SLOTS: number[][] = [
+  [2],
+  [3],
+  [4, 2],
+  [4, 3],
+  [4, 3, 2],
+  [4, 3, 3],
+  [4, 3, 3, 1],
+  [4, 3, 3, 2],
+  [4, 3, 3, 3, 1],
+  [4, 3, 3, 3, 2],
+  [4, 3, 3, 3, 2, 1],
+  [4, 3, 3, 3, 2, 1],
+  [4, 3, 3, 3, 2, 1, 1],
+  [4, 3, 3, 3, 2, 1, 1],
+  [4, 3, 3, 3, 2, 1, 1, 1],
+  [4, 3, 3, 3, 2, 1, 1, 1],
+  [4, 3, 3, 3, 2, 1, 1, 1, 1],
+  [4, 3, 3, 3, 3, 1, 1, 1, 1],
+  [4, 3, 3, 3, 3, 2, 1, 1, 1],
+  [4, 3, 3, 3, 3, 2, 2, 1, 1],
+];
+
+const HALF_CASTER_SLOTS: number[][] = [
+  [],
+  [2],
+  [3],
+  [3],
+  [4, 2],
+  [4, 2],
+  [4, 3],
+  [4, 3],
+  [4, 3, 2],
+  [4, 3, 2],
+  [4, 3, 3],
+  [4, 3, 3],
+  [4, 3, 3, 1],
+  [4, 3, 3, 1],
+  [4, 3, 3, 2],
+  [4, 3, 3, 2],
+  [4, 3, 3, 3, 1],
+  [4, 3, 3, 3, 1],
+  [4, 3, 3, 3, 2],
+  [4, 3, 3, 3, 2],
+];
+
+function pactSlots(level: number): SpellSlot[] {
+  const lvl = Math.max(1, Math.min(20, level));
+  let count: number;
+  if (lvl >= 17) count = 4;
+  else if (lvl >= 11) count = 3;
+  else if (lvl >= 2) count = 2;
+  else count = 1;
+  let slotLevel: number;
+  if (lvl >= 9) slotLevel = 5;
+  else if (lvl >= 7) slotLevel = 4;
+  else if (lvl >= 5) slotLevel = 3;
+  else if (lvl >= 3) slotLevel = 2;
+  else slotLevel = 1;
+  return [{ level: slotLevel, total: count }];
+}
+
+function tableSlots(table: number[][], level: number): SpellSlot[] {
+  const row = table[Math.max(1, Math.min(20, level)) - 1] ?? [];
+  return row
+    .map((total, i) => ({ level: i + 1, total }))
+    .filter((s) => s.total > 0);
+}
+
+export function computeSpellcasting(
+  className: string,
+  level: number,
+  abilityModifiers: AbilityScores,
+  profBonus: number,
+): Spellcasting | null {
+  const key = className.trim().toLowerCase();
+  const casterType = CASTER_TYPE[key] ?? "none";
+  if (casterType === "none") return null;
+  const ability = SPELLCASTING_ABILITY[key];
+  if (!ability) return null;
+
+  let slots: SpellSlot[];
+  if (casterType === "full") slots = tableSlots(FULL_CASTER_SLOTS, level);
+  else if (casterType === "half") slots = tableSlots(HALF_CASTER_SLOTS, level);
+  else slots = pactSlots(level);
+
+  if (!slots.length) return null;
+
+  const abilityMod = abilityModifiers[ability];
+  return {
+    ability,
+    spellSaveDc: 8 + profBonus + abilityMod,
+    spellAttackBonus: profBonus + abilityMod,
+    slots,
+  };
+}
+
+const ABILITY_ABBR: Record<AbilityKey, string> = {
+  strength: "STR",
+  dexterity: "DEX",
+  constitution: "CON",
+  intelligence: "INT",
+  wisdom: "WIS",
+  charisma: "CHA",
+};
+
+function formatDamage(base: string | null, mod: number): string | null {
+  if (!base) return null;
+  if (mod === 0) return base;
+  return `${base} ${mod > 0 ? "+" : "-"} ${Math.abs(mod)}`;
+}
+
+export function computeAttackBonuses(
+  abilityModifiers: AbilityScores,
+  profBonus: number,
+  items: EquippedItem[],
+): AttackBonus[] {
+  const weapons = items.filter(
+    (i) => i.equipped && i.itemType === "weapon",
+  );
+  return weapons.map((w) => {
+    const props = w.properties.map((p) => p.toLowerCase());
+    const isRanged = props.some(
+      (p) => p.includes("ammunition") || p.startsWith("range"),
+    );
+    const isFinesse = props.some((p) => p.includes("finesse"));
+    let ability: AbilityKey;
+    if (isRanged) ability = "dexterity";
+    else if (isFinesse)
+      ability =
+        abilityModifiers.dexterity > abilityModifiers.strength
+          ? "dexterity"
+          : "strength";
+    else ability = "strength";
+    const mod = abilityModifiers[ability];
+    return {
+      name: w.name,
+      ability: ABILITY_ABBR[ability],
+      attackBonus: mod + profBonus,
+      damage: formatDamage(w.damage, mod),
+      damageType: w.damageType,
+    };
+  });
+}
 
 const ABILITY_LABELS: Record<AbilityKey, string> = {
   strength: "Strength",
@@ -92,6 +291,7 @@ export function computeDerived(
   skillProficiencies: string[],
   savingThrowProficiencies: string[],
   items: EquippedItem[],
+  className: string,
 ): DerivedStats {
   const profBonus = proficiencyBonus(level);
 
@@ -144,6 +344,13 @@ export function computeDerived(
     abilityModifiers,
     savingThrows,
     skills,
+    attackBonuses: computeAttackBonuses(abilityModifiers, profBonus, items),
+    spellcasting: computeSpellcasting(
+      className,
+      level,
+      abilityModifiers,
+      profBonus,
+    ),
   };
 }
 

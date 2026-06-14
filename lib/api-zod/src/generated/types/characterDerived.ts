@@ -6,7 +6,9 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { AbilityModifiers } from './abilityModifiers';
+import type { AttackBonus } from './attackBonus';
 import type { NamedModifier } from './namedModifier';
+import type { Spellcasting } from './spellcasting';
 
 export interface CharacterDerived {
   proficiencyBonus: number;
@@ -16,4 +18,6 @@ export interface CharacterDerived {
   abilityModifiers: AbilityModifiers;
   savingThrows: NamedModifier[];
   skills: NamedModifier[];
+  attackBonuses: AttackBonus[];
+  spellcasting: Spellcasting | null;
 }

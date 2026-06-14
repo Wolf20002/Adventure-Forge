@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { Link } from "wouter";
-import { useGetSession, useListMessages, useListSessionMembers, useListInitiative, useCreateMessage, useRollDice, useAddInitiativeEntry, useAdvanceInitiative, useUpdateInitiativeEntry, useDeleteInitiativeEntry, getGetSessionQueryKey, getListMessagesQueryKey, getListSessionMembersQueryKey, getListInitiativeQueryKey } from "@workspace/api-client-react";
+import { useGetSession, useListMessages, useListSessionMembers, useListInitiative, useListSessionCharacters, useCreateMessage, useRollDice, useAddInitiativeEntry, useAdvanceInitiative, useUpdateInitiativeEntry, useDeleteInitiativeEntry, getGetSessionQueryKey, getListMessagesQueryKey, getListSessionMembersQueryKey, getListInitiativeQueryKey, getListSessionCharactersQueryKey } from "@workspace/api-client-react";
 import { useSessionSocket } from "@/hooks/use-socket";
 import { Send, Dice6, Users, Menu, Shield, Sword, Plus, ArrowRight, Trash } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,7 @@ export function SessionRoomPage({ id }: { id: string }) {
 
   const { isConnected } = useSessionSocket(id);
   const isDM = session?.role === "dm";
+  const { data: partyCharacters } = useListSessionCharacters(id, { query: { enabled: !!id && isDM, queryKey: getListSessionCharactersQueryKey(id) } });
   const queryClient = useQueryClient();
 
   const createMsg = useCreateMessage();
@@ -201,16 +202,61 @@ export function SessionRoomPage({ id }: { id: string }) {
             
             <div className="mt-8">
               <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-3 px-1">Party</h3>
-              <div className="space-y-2">
-                {members?.filter(m => m.role === 'player').map(m => (
-                  <div key={m.id} className="flex items-center justify-between p-2 bg-background rounded-md border border-border text-sm">
-                    <div className="flex flex-col">
-                      <span className="font-medium">{m.characterName || "No Character"}</span>
-                      <span className="text-xs text-muted-foreground">{m.displayName}</span>
+              {isDM ? (
+                <div className="space-y-3">
+                  {partyCharacters && partyCharacters.length > 0 ? (
+                    partyCharacters.map(c => (
+                      <div key={c.id} className="p-3 bg-background rounded-md border border-border space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="font-semibold">{c.name}</span>
+                          <span className="text-xs text-muted-foreground">{c.race} {c.className} {c.level}</span>
+                        </div>
+                        <div className="flex gap-3 text-xs font-mono">
+                          <span className={c.currentHp <= 0 ? "text-destructive font-bold" : ""}>HP {c.currentHp}/{c.maxHp}{c.tempHp ? ` (+${c.tempHp})` : ""}</span>
+                          <span>AC {c.derived.armorClass}</span>
+                          <span>Init {c.derived.initiative >= 0 ? `+${c.derived.initiative}` : c.derived.initiative}</span>
+                          <span>PP {c.derived.passivePerception}</span>
+                        </div>
+                        <div className="grid grid-cols-6 gap-1 text-center">
+                          {(["strength","dexterity","constitution","intelligence","wisdom","charisma"] as const).map(ab => (
+                            <div key={ab} className="bg-muted/50 rounded px-1 py-0.5">
+                              <div className="text-[10px] text-muted-foreground uppercase">{ab.slice(0,3)}</div>
+                              <div className="text-xs font-mono font-bold">{c.derived.abilityModifiers[ab] >= 0 ? `+${c.derived.abilityModifiers[ab]}` : c.derived.abilityModifiers[ab]}</div>
+                            </div>
+                          ))}
+                        </div>
+                        {c.derived.attackBonuses.length > 0 && (
+                          <div className="text-xs text-muted-foreground">
+                            <span className="font-semibold">Attacks: </span>
+                            {c.derived.attackBonuses.map((a, i) => (
+                              <span key={`${a.name}-${i}`}>{i > 0 ? ", " : ""}{a.name} ({a.attackBonus >= 0 ? `+${a.attackBonus}` : a.attackBonus}{a.damage ? `, ${a.damage}` : ""})</span>
+                            ))}
+                          </div>
+                        )}
+                        {c.derived.spellcasting && (
+                          <div className="text-xs text-muted-foreground">
+                            <span className="font-semibold">Spells: </span>
+                            DC {c.derived.spellcasting.spellSaveDc}, Atk {c.derived.spellcasting.spellAttackBonus >= 0 ? `+${c.derived.spellcasting.spellAttackBonus}` : c.derived.spellcasting.spellAttackBonus} · Slots {c.derived.spellcasting.slots.map(s => `L${s.level}:${s.total}`).join(" ")}
+                          </div>
+                        )}
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-sm text-muted-foreground px-1">No player characters in this session yet.</p>
+                  )}
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {members?.filter(m => m.role === 'player').map(m => (
+                    <div key={m.id} className="flex items-center justify-between p-2 bg-background rounded-md border border-border text-sm">
+                      <div className="flex flex-col">
+                        <span className="font-medium">{m.characterName || "No Character"}</span>
+                        <span className="text-xs text-muted-foreground">{m.displayName}</span>
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
           </ScrollArea>
         </div>

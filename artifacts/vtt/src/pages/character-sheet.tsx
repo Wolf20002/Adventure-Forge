@@ -209,6 +209,67 @@ export function CharacterSheetPage({ id }: { id: string }) {
                 </CardContent>
               </Card>
             </div>
+
+            <div className="grid md:grid-cols-2 gap-6">
+              <Card>
+                <CardHeader className="py-4">
+                  <CardTitle className="text-lg flex items-center gap-2"><Swords className="w-5 h-5 text-primary" /> Attacks</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-1">
+                  {char.derived.attackBonuses.length === 0 ? (
+                    <p className="text-sm text-muted-foreground py-2">No weapons equipped.</p>
+                  ) : (
+                    char.derived.attackBonuses.map((atk, i) => (
+                      <div key={`${atk.name}-${i}`} className="flex items-center justify-between py-1.5 border-b border-border/50 last:border-0">
+                        <div>
+                          <span className="text-sm font-medium">{atk.name}</span>
+                          {atk.ability && <span className="text-xs text-muted-foreground ml-2">({atk.ability})</span>}
+                        </div>
+                        <div className="flex items-center gap-4 font-mono text-sm">
+                          <span className="font-bold">{atk.attackBonus >= 0 ? `+${atk.attackBonus}` : atk.attackBonus}</span>
+                          {atk.damage && <span className="text-muted-foreground">{atk.damage}{atk.damageType ? ` ${atk.damageType}` : ""}</span>}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </CardContent>
+              </Card>
+
+              {char.derived.spellcasting && (
+                <Card>
+                  <CardHeader className="py-4">
+                    <CardTitle className="text-lg flex items-center gap-2"><Zap className="w-5 h-5 text-primary" /> Spellcasting</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <div className="grid grid-cols-3 gap-2 text-center">
+                      <div className="bg-muted/50 rounded-md p-2">
+                        <div className="text-xs text-muted-foreground uppercase tracking-wider">Ability</div>
+                        <div className="font-bold text-sm">{char.derived.spellcasting.ability.slice(0,3).toUpperCase()}</div>
+                      </div>
+                      <div className="bg-muted/50 rounded-md p-2">
+                        <div className="text-xs text-muted-foreground uppercase tracking-wider">Save DC</div>
+                        <div className="font-bold font-mono">{char.derived.spellcasting.spellSaveDc}</div>
+                      </div>
+                      <div className="bg-muted/50 rounded-md p-2">
+                        <div className="text-xs text-muted-foreground uppercase tracking-wider">Atk Bonus</div>
+                        <div className="font-bold font-mono">{char.derived.spellcasting.spellAttackBonus >= 0 ? `+${char.derived.spellcasting.spellAttackBonus}` : char.derived.spellcasting.spellAttackBonus}</div>
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Spell Slots</div>
+                      <div className="flex flex-wrap gap-2">
+                        {char.derived.spellcasting.slots.map(slot => (
+                          <div key={slot.level} className="flex items-center gap-1.5 bg-muted/50 rounded-md px-2.5 py-1">
+                            <span className="text-xs text-muted-foreground">Lv {slot.level}</span>
+                            <span className="font-mono font-bold text-sm">{slot.total}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
           </TabsContent>
 
           <TabsContent value="inventory" className="animate-in fade-in">

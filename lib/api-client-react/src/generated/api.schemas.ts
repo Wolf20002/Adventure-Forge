@@ -66,6 +66,29 @@ export interface NamedModifier {
   ability?: string | null;
 }
 
+export interface AttackBonus {
+  name: string;
+  /** @nullable */
+  ability?: string | null;
+  attackBonus: number;
+  /** @nullable */
+  damage: string | null;
+  /** @nullable */
+  damageType?: string | null;
+}
+
+export interface SpellSlot {
+  level: number;
+  total: number;
+}
+
+export interface Spellcasting {
+  ability: string;
+  spellSaveDc: number;
+  spellAttackBonus: number;
+  slots: SpellSlot[];
+}
+
 export interface CharacterDerived {
   proficiencyBonus: number;
   armorClass: number;
@@ -74,6 +97,8 @@ export interface CharacterDerived {
   abilityModifiers: AbilityModifiers;
   savingThrows: NamedModifier[];
   skills: NamedModifier[];
+  attackBonuses: AttackBonus[];
+  spellcasting: Spellcasting | null;
 }
 
 export interface Character {

@@ -98,7 +98,23 @@ export const GetDashboardResponse = zod.object({
   "modifier": zod.number(),
   "proficient": zod.boolean(),
   "ability": zod.string().nullish()
+})),
+  "attackBonuses": zod.array(zod.object({
+  "name": zod.string(),
+  "ability": zod.string().nullish(),
+  "attackBonus": zod.number(),
+  "damage": zod.string().nullable(),
+  "damageType": zod.string().nullish()
+})),
+  "spellcasting": zod.union([zod.object({
+  "ability": zod.string(),
+  "spellSaveDc": zod.number(),
+  "spellAttackBonus": zod.number(),
+  "slots": zod.array(zod.object({
+  "level": zod.number(),
+  "total": zod.number()
 }))
+}),zod.null()])
 }),
   "createdAt": zod.string(),
   "updatedAt": zod.string().nullish()
@@ -294,7 +310,23 @@ export const ListSessionCharactersResponseItem = zod.object({
   "modifier": zod.number(),
   "proficient": zod.boolean(),
   "ability": zod.string().nullish()
+})),
+  "attackBonuses": zod.array(zod.object({
+  "name": zod.string(),
+  "ability": zod.string().nullish(),
+  "attackBonus": zod.number(),
+  "damage": zod.string().nullable(),
+  "damageType": zod.string().nullish()
+})),
+  "spellcasting": zod.union([zod.object({
+  "ability": zod.string(),
+  "spellSaveDc": zod.number(),
+  "spellAttackBonus": zod.number(),
+  "slots": zod.array(zod.object({
+  "level": zod.number(),
+  "total": zod.number()
 }))
+}),zod.null()])
 }),
   "createdAt": zod.string(),
   "updatedAt": zod.string().nullish()
@@ -412,7 +444,23 @@ export const ListCharactersResponseItem = zod.object({
   "modifier": zod.number(),
   "proficient": zod.boolean(),
   "ability": zod.string().nullish()
+})),
+  "attackBonuses": zod.array(zod.object({
+  "name": zod.string(),
+  "ability": zod.string().nullish(),
+  "attackBonus": zod.number(),
+  "damage": zod.string().nullable(),
+  "damageType": zod.string().nullish()
+})),
+  "spellcasting": zod.union([zod.object({
+  "ability": zod.string(),
+  "spellSaveDc": zod.number(),
+  "spellAttackBonus": zod.number(),
+  "slots": zod.array(zod.object({
+  "level": zod.number(),
+  "total": zod.number()
 }))
+}),zod.null()])
 }),
   "createdAt": zod.string(),
   "updatedAt": zod.string().nullish()
@@ -504,7 +552,23 @@ export const GetCharacterResponse = zod.object({
   "modifier": zod.number(),
   "proficient": zod.boolean(),
   "ability": zod.string().nullish()
+})),
+  "attackBonuses": zod.array(zod.object({
+  "name": zod.string(),
+  "ability": zod.string().nullish(),
+  "attackBonus": zod.number(),
+  "damage": zod.string().nullable(),
+  "damageType": zod.string().nullish()
+})),
+  "spellcasting": zod.union([zod.object({
+  "ability": zod.string(),
+  "spellSaveDc": zod.number(),
+  "spellAttackBonus": zod.number(),
+  "slots": zod.array(zod.object({
+  "level": zod.number(),
+  "total": zod.number()
 }))
+}),zod.null()])
 }),
   "createdAt": zod.string(),
   "updatedAt": zod.string().nullish()
@@ -594,7 +658,23 @@ export const UpdateCharacterResponse = zod.object({
   "modifier": zod.number(),
   "proficient": zod.boolean(),
   "ability": zod.string().nullish()
+})),
+  "attackBonuses": zod.array(zod.object({
+  "name": zod.string(),
+  "ability": zod.string().nullish(),
+  "attackBonus": zod.number(),
+  "damage": zod.string().nullable(),
+  "damageType": zod.string().nullish()
+})),
+  "spellcasting": zod.union([zod.object({
+  "ability": zod.string(),
+  "spellSaveDc": zod.number(),
+  "spellAttackBonus": zod.number(),
+  "slots": zod.array(zod.object({
+  "level": zod.number(),
+  "total": zod.number()
 }))
+}),zod.null()])
 }),
   "createdAt": zod.string(),
   "updatedAt": zod.string().nullish()

@@ -8,6 +8,7 @@
 
 export * from './abilityBonus';
 export * from './abilityModifiers';
+export * from './attackBonus';
 export * from './background';
 export * from './badRequestResponse';
 export * from './character';
@@ -45,5 +46,7 @@ export * from './sessionMemberRole';
 export * from './sessionRole';
 export * from './sessionUpdate';
 export * from './skillRef';
+export * from './spellcasting';
+export * from './spellSlot';
 export * from './unauthorizedResponse';
 export * from './user';

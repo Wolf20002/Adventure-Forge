@@ -956,6 +956,8 @@ components:
           abilityModifiers,
           savingThrows,
           skills,
+          attackBonuses,
+          spellcasting,
         ]
       properties:
         proficiencyBonus:
@@ -976,6 +978,50 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/NamedModifier"
+        attackBonuses:
+          type: array
+          items:
+            $ref: "#/components/schemas/AttackBonus"
+        spellcasting:
+          oneOf:
+            - $ref: "#/components/schemas/Spellcasting"
+            - type: "null"
+    AttackBonus:
+      type: object
+      required: [name, attackBonus, damage]
+      properties:
+        name:
+          type: string
+        ability:
+          type: ["string", "null"]
+        attackBonus:
+          type: integer
+        damage:
+          type: ["string", "null"]
+        damageType:
+          type: ["string", "null"]
+    Spellcasting:
+      type: object
+      required: [ability, spellSaveDc, spellAttackBonus, slots]
+      properties:
+        ability:
+          type: string
+        spellSaveDc:
+          type: integer
+        spellAttackBonus:
+          type: integer
+        slots:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpellSlot"
+    SpellSlot:
+      type: object
+      required: [level, total]
+      properties:
+        level:
+          type: integer
+        total:
+          type: integer
     AbilityModifiers:
       type: object
       required: [strength, dexterity, constitution, intelligence, wisdom, charisma]
