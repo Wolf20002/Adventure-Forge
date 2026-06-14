@@ -5,7 +5,9 @@ import {
   getListMessagesQueryKey,
   getListInitiativeQueryKey,
   getListSessionMembersQueryKey,
-  getListSessionCharactersQueryKey
+  getListSessionCharactersQueryKey,
+  getListMapsQueryKey,
+  getGetMapQueryKey
 } from "@workspace/api-client-react";
 
 const basePath = import.meta.env.BASE_URL;
@@ -45,6 +47,13 @@ export function useSessionSocket(sessionId: string) {
     socket.on("members:update", () => {
       queryClient.invalidateQueries({ queryKey: getListSessionMembersQueryKey(sessionId) });
       queryClient.invalidateQueries({ queryKey: getListSessionCharactersQueryKey(sessionId) });
+    });
+
+    socket.on("map:update", (payload: { sessionId: string; mapId: string }) => {
+      queryClient.invalidateQueries({ queryKey: getListMapsQueryKey(sessionId) });
+      if (payload?.mapId) {
+        queryClient.invalidateQueries({ queryKey: getGetMapQueryKey(payload.mapId) });
+      }
     });
 
     return () => {

@@ -4,6 +4,8 @@ import type {
   InitiativeEntryRow,
   ChatMessage as ChatMessageRow,
   SessionMember as SessionMemberRow,
+  GameMapRow,
+  MapTokenRow,
 } from "@workspace/db";
 import { computeDerived, type EquippedItem } from "./rules";
 
@@ -141,6 +143,47 @@ export function toApiInitiative(row: InitiativeEntryRow) {
     isEnemy: row.isEnemy,
     sortOrder: row.sortOrder,
     conditions: row.conditions ?? [],
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+export function toApiToken(row: MapTokenRow) {
+  return {
+    id: row.id,
+    mapId: row.mapId,
+    sessionId: row.sessionId,
+    characterId: row.characterId,
+    name: row.name,
+    imageUrl: row.imageUrl,
+    color: row.color,
+    x: row.x,
+    y: row.y,
+    size: row.size,
+    currentHp: row.currentHp,
+    maxHp: row.maxHp,
+    conditions: row.conditions ?? [],
+    hiddenFromPlayers: row.hiddenFromPlayers,
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+export function toApiMap(row: GameMapRow, tokens: MapTokenRow[]) {
+  return {
+    id: row.id,
+    sessionId: row.sessionId,
+    name: row.name,
+    backgroundUrl: row.backgroundUrl,
+    gridType: row.gridType as "square" | "hex",
+    gridSize: row.gridSize,
+    gridVisible: row.gridVisible,
+    width: row.width,
+    height: row.height,
+    drawings: row.drawings ?? [],
+    annotations: row.annotations ?? [],
+    fog: row.fog ?? { reveals: [] },
+    fogEnabled: row.fogEnabled,
+    isActive: row.isActive,
+    tokens: tokens.map(toApiToken),
     createdAt: row.createdAt.toISOString(),
   };
 }

@@ -5,3 +5,5 @@ export * from "./chatMessages";
 export * from "./characters";
 export * from "./inventoryItems";
 export * from "./initiativeEntries";
+export * from "./gameMaps";
+export * from "./mapTokens";

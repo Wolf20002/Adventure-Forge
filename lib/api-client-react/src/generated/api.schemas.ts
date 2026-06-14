@@ -252,6 +252,184 @@ export interface CharacterInput {
   portraitUrl?: string;
 }
 
+export interface UploadUrlRequest {
+  /** @minLength 1 */
+  name: string;
+  /** @minimum 1 */
+  size: number;
+  /** @minLength 1 */
+  contentType: string;
+}
+
+export interface UploadUrlResponse {
+  uploadURL: string;
+  objectPath: string;
+  metadata?: UploadUrlRequest;
+}
+
+export type DrawingShapeTool = typeof DrawingShapeTool[keyof typeof DrawingShapeTool];
+
+
+export const DrawingShapeTool = {
+  pen: 'pen',
+  line: 'line',
+  rect: 'rect',
+  circle: 'circle',
+  text: 'text',
+} as const;
+
+export interface DrawingShape {
+  id: string;
+  tool: DrawingShapeTool;
+  points: number[];
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  radius?: number;
+  text?: string;
+  fontSize?: number;
+  color: string;
+  strokeWidth: number;
+  filled?: boolean;
+}
+
+export interface FogReveal {
+  x: number;
+  y: number;
+  radius: number;
+}
+
+export interface FogData {
+  reveals: FogReveal[];
+}
+
+export interface MapToken {
+  id: string;
+  mapId: string;
+  sessionId: string;
+  /** @nullable */
+  characterId?: string | null;
+  name: string;
+  /** @nullable */
+  imageUrl?: string | null;
+  color: string;
+  x: number;
+  y: number;
+  size: number;
+  /** @nullable */
+  currentHp?: number | null;
+  /** @nullable */
+  maxHp?: number | null;
+  conditions: string[];
+  hiddenFromPlayers: boolean;
+  createdAt: string;
+}
+
+export type GameMapGridType = typeof GameMapGridType[keyof typeof GameMapGridType];
+
+
+export const GameMapGridType = {
+  square: 'square',
+  hex: 'hex',
+} as const;
+
+export interface GameMap {
+  id: string;
+  sessionId: string;
+  name: string;
+  /** @nullable */
+  backgroundUrl?: string | null;
+  gridType: GameMapGridType;
+  gridSize: number;
+  gridVisible: boolean;
+  width: number;
+  height: number;
+  drawings: DrawingShape[];
+  annotations: DrawingShape[];
+  fog: FogData;
+  fogEnabled: boolean;
+  isActive: boolean;
+  tokens: MapToken[];
+  createdAt: string;
+}
+
+export type MapInputGridType = typeof MapInputGridType[keyof typeof MapInputGridType];
+
+
+export const MapInputGridType = {
+  square: 'square',
+  hex: 'hex',
+} as const;
+
+export interface MapInput {
+  /** @minLength 1 */
+  name: string;
+  backgroundUrl?: string;
+  gridType?: MapInputGridType;
+  gridSize?: number;
+  gridVisible?: boolean;
+  width?: number;
+  height?: number;
+}
+
+export type MapUpdateGridType = typeof MapUpdateGridType[keyof typeof MapUpdateGridType];
+
+
+export const MapUpdateGridType = {
+  square: 'square',
+  hex: 'hex',
+} as const;
+
+export interface MapUpdate {
+  /** @minLength 1 */
+  name?: string;
+  /** @nullable */
+  backgroundUrl?: string | null;
+  gridType?: MapUpdateGridType;
+  gridSize?: number;
+  gridVisible?: boolean;
+  width?: number;
+  height?: number;
+  drawings?: DrawingShape[];
+  annotations?: DrawingShape[];
+  fog?: FogData;
+  fogEnabled?: boolean;
+  isActive?: boolean;
+}
+
+export interface MapTokenInput {
+  /** @minLength 1 */
+  name: string;
+  characterId?: string;
+  imageUrl?: string;
+  color?: string;
+  x?: number;
+  y?: number;
+  size?: number;
+  currentHp?: number;
+  maxHp?: number;
+  conditions?: string[];
+  hiddenFromPlayers?: boolean;
+}
+
+export interface MapTokenUpdate {
+  /** @minLength 1 */
+  name?: string;
+  /** @nullable */
+  imageUrl?: string | null;
+  color?: string;
+  x?: number;
+  y?: number;
+  size?: number;
+  /** @nullable */
+  currentHp?: number | null;
+  /** @nullable */
+  maxHp?: number | null;
+  conditions?: string[];
+  hiddenFromPlayers?: boolean;
+}
+
 export interface CharacterUpdate {
   /** @minLength 1 */
   name?: string;

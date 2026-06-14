@@ -29,6 +29,7 @@ import type {
   ClassRef,
   Dashboard,
   EquipmentRef,
+  GameMap,
   HealthStatus,
   InitiativeEntry,
   InitiativeInput,
@@ -36,6 +37,11 @@ import type {
   InventoryItem,
   InventoryItemInput,
   InventoryItemUpdate,
+  MapInput,
+  MapToken,
+  MapTokenInput,
+  MapTokenUpdate,
+  MapUpdate,
   MessageInput,
   NotFoundResponse,
   Race,
@@ -47,6 +53,8 @@ import type {
   SessionUpdate,
   SkillRef,
   UnauthorizedResponse,
+  UploadUrlRequest,
+  UploadUrlResponse,
   User
 } from './api.schemas';
 
@@ -2517,4 +2525,814 @@ export function useListEquipment<TData = Awaited<ReturnType<typeof listEquipment
 
 
 
+
+export const getRequestUploadUrlUrl = () => {
+
+
+
+
+  return `/api/storage/uploads/request-url`
+}
+
+/**
+ * Returns a presigned GCS URL for direct upload. The client sends JSON
+metadata here, then uploads the file directly to the returned URL.
+
+ * @summary Request a presigned URL for file upload
+ */
+export const requestUploadUrl = async (uploadUrlRequest: UploadUrlRequest, options?: RequestInit): Promise<UploadUrlResponse> => {
+
+  return customFetch<UploadUrlResponse>(getRequestUploadUrlUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      uploadUrlRequest,)
+  }
+);}
+
+
+
+
+export const getRequestUploadUrlMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestUploadUrl>>, TError,{data: BodyType<UploadUrlRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof requestUploadUrl>>, TError,{data: BodyType<UploadUrlRequest>}, TContext> => {
+
+const mutationKey = ['requestUploadUrl'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof requestUploadUrl>>, {data: BodyType<UploadUrlRequest>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  requestUploadUrl(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RequestUploadUrlMutationResult = NonNullable<Awaited<ReturnType<typeof requestUploadUrl>>>
+    export type RequestUploadUrlMutationBody = BodyType<UploadUrlRequest>
+    export type RequestUploadUrlMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse>
+
+    /**
+ * @summary Request a presigned URL for file upload
+ */
+export const useRequestUploadUrl = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestUploadUrl>>, TError,{data: BodyType<UploadUrlRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof requestUploadUrl>>,
+        TError,
+        {data: BodyType<UploadUrlRequest>},
+        TContext
+      > => {
+      return useMutation(getRequestUploadUrlMutationOptions(options));
+    }
+
+export const getGetPublicObjectUrl = (filePath: string,) => {
+
+
+
+
+  return `/api/storage/public-objects/${filePath}`
+}
+
+/**
+ * @summary Serve a public asset
+ */
+export const getPublicObject = async (filePath: string, options?: RequestInit): Promise<Blob> => {
+
+  return customFetch<Blob>(getGetPublicObjectUrl(filePath),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPublicObjectQueryKey = (filePath: string,) => {
+    return [
+    `/api/storage/public-objects/${filePath}`
+    ] as const;
+    }
+
+
+export const getGetPublicObjectQueryOptions = <TData = Awaited<ReturnType<typeof getPublicObject>>, TError = ErrorType<NotFoundResponse>>(filePath: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicObject>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPublicObjectQueryKey(filePath);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublicObject>>> = ({ signal }) => getPublicObject(filePath, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(filePath), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicObject>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPublicObjectQueryResult = NonNullable<Awaited<ReturnType<typeof getPublicObject>>>
+export type GetPublicObjectQueryError = ErrorType<NotFoundResponse>
+
+
+/**
+ * @summary Serve a public asset
+ */
+
+export function useGetPublicObject<TData = Awaited<ReturnType<typeof getPublicObject>>, TError = ErrorType<NotFoundResponse>>(
+ filePath: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicObject>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPublicObjectQueryOptions(filePath,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetStorageObjectUrl = (objectPath: string,) => {
+
+
+
+
+  return `/api/storage/objects/${objectPath}`
+}
+
+/**
+ * @summary Serve an uploaded object entity
+ */
+export const getStorageObject = async (objectPath: string, options?: RequestInit): Promise<Blob> => {
+
+  return customFetch<Blob>(getGetStorageObjectUrl(objectPath),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetStorageObjectQueryKey = (objectPath: string,) => {
+    return [
+    `/api/storage/objects/${objectPath}`
+    ] as const;
+    }
+
+
+export const getGetStorageObjectQueryOptions = <TData = Awaited<ReturnType<typeof getStorageObject>>, TError = ErrorType<NotFoundResponse>>(objectPath: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getStorageObject>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetStorageObjectQueryKey(objectPath);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getStorageObject>>> = ({ signal }) => getStorageObject(objectPath, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(objectPath), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getStorageObject>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetStorageObjectQueryResult = NonNullable<Awaited<ReturnType<typeof getStorageObject>>>
+export type GetStorageObjectQueryError = ErrorType<NotFoundResponse>
+
+
+/**
+ * @summary Serve an uploaded object entity
+ */
+
+export function useGetStorageObject<TData = Awaited<ReturnType<typeof getStorageObject>>, TError = ErrorType<NotFoundResponse>>(
+ objectPath: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getStorageObject>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetStorageObjectQueryOptions(objectPath,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getListMapsUrl = (sessionId: string,) => {
+
+
+
+
+  return `/api/sessions/${sessionId}/maps`
+}
+
+/**
+ * @summary List maps in a session
+ */
+export const listMaps = async (sessionId: string, options?: RequestInit): Promise<GameMap[]> => {
+
+  return customFetch<GameMap[]>(getListMapsUrl(sessionId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListMapsQueryKey = (sessionId: string,) => {
+    return [
+    `/api/sessions/${sessionId}/maps`
+    ] as const;
+    }
+
+
+export const getListMapsQueryOptions = <TData = Awaited<ReturnType<typeof listMaps>>, TError = ErrorType<UnauthorizedResponse>>(sessionId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMaps>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListMapsQueryKey(sessionId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMaps>>> = ({ signal }) => listMaps(sessionId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(sessionId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listMaps>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListMapsQueryResult = NonNullable<Awaited<ReturnType<typeof listMaps>>>
+export type ListMapsQueryError = ErrorType<UnauthorizedResponse>
+
+
+/**
+ * @summary List maps in a session
+ */
+
+export function useListMaps<TData = Awaited<ReturnType<typeof listMaps>>, TError = ErrorType<UnauthorizedResponse>>(
+ sessionId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMaps>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListMapsQueryOptions(sessionId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreateMapUrl = (sessionId: string,) => {
+
+
+
+
+  return `/api/sessions/${sessionId}/maps`
+}
+
+/**
+ * @summary Create a map (DM only)
+ */
+export const createMap = async (sessionId: string,
+    mapInput: MapInput, options?: RequestInit): Promise<GameMap> => {
+
+  return customFetch<GameMap>(getCreateMapUrl(sessionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      mapInput,)
+  }
+);}
+
+
+
+
+export const getCreateMapMutationOptions = <TError = ErrorType<UnauthorizedResponse | BadRequestResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMap>>, TError,{sessionId: string;data: BodyType<MapInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createMap>>, TError,{sessionId: string;data: BodyType<MapInput>}, TContext> => {
+
+const mutationKey = ['createMap'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createMap>>, {sessionId: string;data: BodyType<MapInput>}> = (props) => {
+          const {sessionId,data} = props ?? {};
+
+          return  createMap(sessionId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateMapMutationResult = NonNullable<Awaited<ReturnType<typeof createMap>>>
+    export type CreateMapMutationBody = BodyType<MapInput>
+    export type CreateMapMutationError = ErrorType<UnauthorizedResponse | BadRequestResponse>
+
+    /**
+ * @summary Create a map (DM only)
+ */
+export const useCreateMap = <TError = ErrorType<UnauthorizedResponse | BadRequestResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMap>>, TError,{sessionId: string;data: BodyType<MapInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createMap>>,
+        TError,
+        {sessionId: string;data: BodyType<MapInput>},
+        TContext
+      > => {
+      return useMutation(getCreateMapMutationOptions(options));
+    }
+
+export const getGetMapUrl = (mapId: string,) => {
+
+
+
+
+  return `/api/maps/${mapId}`
+}
+
+/**
+ * @summary Get a map with its tokens
+ */
+export const getMap = async (mapId: string, options?: RequestInit): Promise<GameMap> => {
+
+  return customFetch<GameMap>(getGetMapUrl(mapId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMapQueryKey = (mapId: string,) => {
+    return [
+    `/api/maps/${mapId}`
+    ] as const;
+    }
+
+
+export const getGetMapQueryOptions = <TData = Awaited<ReturnType<typeof getMap>>, TError = ErrorType<UnauthorizedResponse | NotFoundResponse>>(mapId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMap>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMapQueryKey(mapId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMap>>> = ({ signal }) => getMap(mapId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(mapId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMap>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMapQueryResult = NonNullable<Awaited<ReturnType<typeof getMap>>>
+export type GetMapQueryError = ErrorType<UnauthorizedResponse | NotFoundResponse>
+
+
+/**
+ * @summary Get a map with its tokens
+ */
+
+export function useGetMap<TData = Awaited<ReturnType<typeof getMap>>, TError = ErrorType<UnauthorizedResponse | NotFoundResponse>>(
+ mapId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMap>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMapQueryOptions(mapId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getUpdateMapUrl = (mapId: string,) => {
+
+
+
+
+  return `/api/maps/${mapId}`
+}
+
+/**
+ * @summary Update a map (DM only)
+ */
+export const updateMap = async (mapId: string,
+    mapUpdate: MapUpdate, options?: RequestInit): Promise<GameMap> => {
+
+  return customFetch<GameMap>(getUpdateMapUrl(mapId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      mapUpdate,)
+  }
+);}
+
+
+
+
+export const getUpdateMapMutationOptions = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMap>>, TError,{mapId: string;data: BodyType<MapUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateMap>>, TError,{mapId: string;data: BodyType<MapUpdate>}, TContext> => {
+
+const mutationKey = ['updateMap'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateMap>>, {mapId: string;data: BodyType<MapUpdate>}> = (props) => {
+          const {mapId,data} = props ?? {};
+
+          return  updateMap(mapId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateMapMutationResult = NonNullable<Awaited<ReturnType<typeof updateMap>>>
+    export type UpdateMapMutationBody = BodyType<MapUpdate>
+    export type UpdateMapMutationError = ErrorType<UnauthorizedResponse | NotFoundResponse>
+
+    /**
+ * @summary Update a map (DM only)
+ */
+export const useUpdateMap = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMap>>, TError,{mapId: string;data: BodyType<MapUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateMap>>,
+        TError,
+        {mapId: string;data: BodyType<MapUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateMapMutationOptions(options));
+    }
+
+export const getDeleteMapUrl = (mapId: string,) => {
+
+
+
+
+  return `/api/maps/${mapId}`
+}
+
+/**
+ * @summary Delete a map (DM only)
+ */
+export const deleteMap = async (mapId: string, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteMapUrl(mapId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteMapMutationOptions = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMap>>, TError,{mapId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteMap>>, TError,{mapId: string}, TContext> => {
+
+const mutationKey = ['deleteMap'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteMap>>, {mapId: string}> = (props) => {
+          const {mapId} = props ?? {};
+
+          return  deleteMap(mapId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteMapMutationResult = NonNullable<Awaited<ReturnType<typeof deleteMap>>>
+
+    export type DeleteMapMutationError = ErrorType<UnauthorizedResponse | NotFoundResponse>
+
+    /**
+ * @summary Delete a map (DM only)
+ */
+export const useDeleteMap = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMap>>, TError,{mapId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteMap>>,
+        TError,
+        {mapId: string},
+        TContext
+      > => {
+      return useMutation(getDeleteMapMutationOptions(options));
+    }
+
+export const getAddMapTokenUrl = (mapId: string,) => {
+
+
+
+
+  return `/api/maps/${mapId}/tokens`
+}
+
+/**
+ * @summary Add a token to a map (DM only)
+ */
+export const addMapToken = async (mapId: string,
+    mapTokenInput: MapTokenInput, options?: RequestInit): Promise<MapToken> => {
+
+  return customFetch<MapToken>(getAddMapTokenUrl(mapId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      mapTokenInput,)
+  }
+);}
+
+
+
+
+export const getAddMapTokenMutationOptions = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addMapToken>>, TError,{mapId: string;data: BodyType<MapTokenInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof addMapToken>>, TError,{mapId: string;data: BodyType<MapTokenInput>}, TContext> => {
+
+const mutationKey = ['addMapToken'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof addMapToken>>, {mapId: string;data: BodyType<MapTokenInput>}> = (props) => {
+          const {mapId,data} = props ?? {};
+
+          return  addMapToken(mapId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AddMapTokenMutationResult = NonNullable<Awaited<ReturnType<typeof addMapToken>>>
+    export type AddMapTokenMutationBody = BodyType<MapTokenInput>
+    export type AddMapTokenMutationError = ErrorType<UnauthorizedResponse | NotFoundResponse>
+
+    /**
+ * @summary Add a token to a map (DM only)
+ */
+export const useAddMapToken = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addMapToken>>, TError,{mapId: string;data: BodyType<MapTokenInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof addMapToken>>,
+        TError,
+        {mapId: string;data: BodyType<MapTokenInput>},
+        TContext
+      > => {
+      return useMutation(getAddMapTokenMutationOptions(options));
+    }
+
+export const getUpdateMapTokenUrl = (tokenId: string,) => {
+
+
+
+
+  return `/api/tokens/${tokenId}`
+}
+
+/**
+ * @summary Update a token (move, HP, conditions, visibility)
+ */
+export const updateMapToken = async (tokenId: string,
+    mapTokenUpdate: MapTokenUpdate, options?: RequestInit): Promise<MapToken> => {
+
+  return customFetch<MapToken>(getUpdateMapTokenUrl(tokenId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      mapTokenUpdate,)
+  }
+);}
+
+
+
+
+export const getUpdateMapTokenMutationOptions = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMapToken>>, TError,{tokenId: string;data: BodyType<MapTokenUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateMapToken>>, TError,{tokenId: string;data: BodyType<MapTokenUpdate>}, TContext> => {
+
+const mutationKey = ['updateMapToken'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateMapToken>>, {tokenId: string;data: BodyType<MapTokenUpdate>}> = (props) => {
+          const {tokenId,data} = props ?? {};
+
+          return  updateMapToken(tokenId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateMapTokenMutationResult = NonNullable<Awaited<ReturnType<typeof updateMapToken>>>
+    export type UpdateMapTokenMutationBody = BodyType<MapTokenUpdate>
+    export type UpdateMapTokenMutationError = ErrorType<UnauthorizedResponse | NotFoundResponse>
+
+    /**
+ * @summary Update a token (move, HP, conditions, visibility)
+ */
+export const useUpdateMapToken = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMapToken>>, TError,{tokenId: string;data: BodyType<MapTokenUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateMapToken>>,
+        TError,
+        {tokenId: string;data: BodyType<MapTokenUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateMapTokenMutationOptions(options));
+    }
+
+export const getDeleteMapTokenUrl = (tokenId: string,) => {
+
+
+
+
+  return `/api/tokens/${tokenId}`
+}
+
+/**
+ * @summary Delete a token (DM only)
+ */
+export const deleteMapToken = async (tokenId: string, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteMapTokenUrl(tokenId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteMapTokenMutationOptions = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMapToken>>, TError,{tokenId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteMapToken>>, TError,{tokenId: string}, TContext> => {
+
+const mutationKey = ['deleteMapToken'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteMapToken>>, {tokenId: string}> = (props) => {
+          const {tokenId} = props ?? {};
+
+          return  deleteMapToken(tokenId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteMapTokenMutationResult = NonNullable<Awaited<ReturnType<typeof deleteMapToken>>>
+
+    export type DeleteMapTokenMutationError = ErrorType<UnauthorizedResponse | NotFoundResponse>
+
+    /**
+ * @summary Delete a token (DM only)
+ */
+export const useDeleteMapToken = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMapToken>>, TError,{tokenId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteMapToken>>,
+        TError,
+        {tokenId: string},
+        TContext
+      > => {
+      return useMutation(getDeleteMapTokenMutationOptions(options));
+    }
 

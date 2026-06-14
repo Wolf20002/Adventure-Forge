@@ -634,6 +634,236 @@ paths:
                 items:
                   $ref: "#/components/schemas/EquipmentRef"
 
+  /storage/uploads/request-url:
+    post:
+      operationId: requestUploadUrl
+      tags: [storage]
+      summary: Request a presigned URL for file upload
+      description: |
+        Returns a presigned GCS URL for direct upload. The client sends JSON
+        metadata here, then uploads the file directly to the returned URL.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UploadUrlRequest"
+      responses:
+        "200":
+          description: Presigned upload URL generated.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadUrlResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /storage/public-objects/{filePath}:
+    get:
+      operationId: getPublicObject
+      tags: [storage]
+      summary: Serve a public asset
+      parameters:
+        - name: filePath
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Object content streamed with correct Content-Type.
+          content:
+            "*/*":
+              schema:
+                type: string
+                format: binary
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /storage/objects/{objectPath}:
+    get:
+      operationId: getStorageObject
+      tags: [storage]
+      summary: Serve an uploaded object entity
+      parameters:
+        - name: objectPath
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Object content streamed with correct Content-Type.
+          content:
+            "*/*":
+              schema:
+                type: string
+                format: binary
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /sessions/{sessionId}/maps:
+    get:
+      operationId: listMaps
+      tags: [maps]
+      summary: List maps in a session
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      responses:
+        "200":
+          description: Maps
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GameMap"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: createMap
+      tags: [maps]
+      summary: Create a map (DM only)
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MapInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameMap"
+        "403":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /maps/{mapId}:
+    get:
+      operationId: getMap
+      tags: [maps]
+      summary: Get a map with its tokens
+      parameters:
+        - $ref: "#/components/parameters/MapId"
+      responses:
+        "200":
+          description: Map
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameMap"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    patch:
+      operationId: updateMap
+      tags: [maps]
+      summary: Update a map (DM only)
+      parameters:
+        - $ref: "#/components/parameters/MapId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MapUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameMap"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    delete:
+      operationId: deleteMap
+      tags: [maps]
+      summary: Delete a map (DM only)
+      parameters:
+        - $ref: "#/components/parameters/MapId"
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /maps/{mapId}/tokens:
+    post:
+      operationId: addMapToken
+      tags: [maps]
+      summary: Add a token to a map (DM only)
+      parameters:
+        - $ref: "#/components/parameters/MapId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MapTokenInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MapToken"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /tokens/{tokenId}:
+    patch:
+      operationId: updateMapToken
+      tags: [maps]
+      summary: Update a token (move, HP, conditions, visibility)
+      parameters:
+        - $ref: "#/components/parameters/TokenId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MapTokenUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MapToken"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    delete:
+      operationId: deleteMapToken
+      tags: [maps]
+      summary: Delete a token (DM only)
+      parameters:
+        - $ref: "#/components/parameters/TokenId"
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
 components:
   parameters:
     SessionId:
@@ -656,6 +886,18 @@ components:
         type: string
     EntryId:
       name: entryId
+      in: path
+      required: true
+      schema:
+        type: string
+    MapId:
+      name: mapId
+      in: path
+      required: true
+      schema:
+        type: string
+    TokenId:
+      name: tokenId
       in: path
       required: true
       schema:
@@ -1108,6 +1350,270 @@ components:
           type: string
         portraitUrl:
           type: string
+    UploadUrlRequest:
+      type: object
+      required: [name, size, contentType]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        size:
+          type: integer
+          minimum: 1
+        contentType:
+          type: string
+          minLength: 1
+    UploadUrlResponse:
+      type: object
+      required: [uploadURL, objectPath]
+      properties:
+        uploadURL:
+          type: string
+          format: uri
+        objectPath:
+          type: string
+        metadata:
+          $ref: "#/components/schemas/UploadUrlRequest"
+    DrawingShape:
+      type: object
+      required: [id, tool, points, color, strokeWidth]
+      properties:
+        id:
+          type: string
+        tool:
+          type: string
+          enum: [pen, line, rect, circle, text]
+        points:
+          type: array
+          items:
+            type: number
+        x:
+          type: number
+        y:
+          type: number
+        width:
+          type: number
+        height:
+          type: number
+        radius:
+          type: number
+        text:
+          type: string
+        fontSize:
+          type: number
+        color:
+          type: string
+        strokeWidth:
+          type: number
+        filled:
+          type: boolean
+    FogReveal:
+      type: object
+      required: [x, y, radius]
+      properties:
+        x:
+          type: number
+        y:
+          type: number
+        radius:
+          type: number
+    FogData:
+      type: object
+      required: [reveals]
+      properties:
+        reveals:
+          type: array
+          items:
+            $ref: "#/components/schemas/FogReveal"
+    MapToken:
+      type: object
+      required:
+        [id, mapId, sessionId, name, color, x, y, size, conditions, hiddenFromPlayers, createdAt]
+      properties:
+        id:
+          type: string
+        mapId:
+          type: string
+        sessionId:
+          type: string
+        characterId:
+          type: ["string", "null"]
+        name:
+          type: string
+        imageUrl:
+          type: ["string", "null"]
+        color:
+          type: string
+        x:
+          type: integer
+        y:
+          type: integer
+        size:
+          type: integer
+        currentHp:
+          type: ["integer", "null"]
+        maxHp:
+          type: ["integer", "null"]
+        conditions:
+          type: array
+          items:
+            type: string
+        hiddenFromPlayers:
+          type: boolean
+        createdAt:
+          type: string
+    GameMap:
+      type: object
+      required:
+        [id, sessionId, name, gridType, gridSize, gridVisible, width, height, drawings, annotations, fog, fogEnabled, isActive, tokens, createdAt]
+      properties:
+        id:
+          type: string
+        sessionId:
+          type: string
+        name:
+          type: string
+        backgroundUrl:
+          type: ["string", "null"]
+        gridType:
+          type: string
+          enum: [square, hex]
+        gridSize:
+          type: integer
+        gridVisible:
+          type: boolean
+        width:
+          type: integer
+        height:
+          type: integer
+        drawings:
+          type: array
+          items:
+            $ref: "#/components/schemas/DrawingShape"
+        annotations:
+          type: array
+          items:
+            $ref: "#/components/schemas/DrawingShape"
+        fog:
+          $ref: "#/components/schemas/FogData"
+        fogEnabled:
+          type: boolean
+        isActive:
+          type: boolean
+        tokens:
+          type: array
+          items:
+            $ref: "#/components/schemas/MapToken"
+        createdAt:
+          type: string
+    MapInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        backgroundUrl:
+          type: string
+        gridType:
+          type: string
+          enum: [square, hex]
+        gridSize:
+          type: integer
+        gridVisible:
+          type: boolean
+        width:
+          type: integer
+        height:
+          type: integer
+    MapUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        backgroundUrl:
+          type: ["string", "null"]
+        gridType:
+          type: string
+          enum: [square, hex]
+        gridSize:
+          type: integer
+        gridVisible:
+          type: boolean
+        width:
+          type: integer
+        height:
+          type: integer
+        drawings:
+          type: array
+          items:
+            $ref: "#/components/schemas/DrawingShape"
+        annotations:
+          type: array
+          items:
+            $ref: "#/components/schemas/DrawingShape"
+        fog:
+          $ref: "#/components/schemas/FogData"
+        fogEnabled:
+          type: boolean
+        isActive:
+          type: boolean
+    MapTokenInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        characterId:
+          type: string
+        imageUrl:
+          type: string
+        color:
+          type: string
+        x:
+          type: integer
+        y:
+          type: integer
+        size:
+          type: integer
+        currentHp:
+          type: integer
+        maxHp:
+          type: integer
+        conditions:
+          type: array
+          items:
+            type: string
+        hiddenFromPlayers:
+          type: boolean
+    MapTokenUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        imageUrl:
+          type: ["string", "null"]
+        color:
+          type: string
+        x:
+          type: integer
+        y:
+          type: integer
+        size:
+          type: integer
+        currentHp:
+          type: ["integer", "null"]
+        maxHp:
+          type: ["integer", "null"]
+        conditions:
+          type: array
+          items:
+            type: string
+        hiddenFromPlayers:
+          type: boolean
     CharacterUpdate:
       type: object
       properties:

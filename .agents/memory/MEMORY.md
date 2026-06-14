@@ -1,3 +1,1 @@
-- [TS project-reference decls](ts-project-reference-decls.md) — after editing `@workspace/db` schema or regenerating `@workspace/api-zod`, rebuild their declaration outputs before dependent typechecks see new exports.
-- [Socket.io auth + path](socketio-auth-path.md) — socket must auth the Clerk handshake and gate room joins by membership; client path must route through `/api`.
-- [Contract codegen flow](contract-codegen-flow.md) — extend openapi.yaml then `api-spec run codegen`; keep contract/rules/mappers in lockstep; avoid `tsc -b --noEmit` (use per-pkg typecheck).
+- [react-konva with React 19](react-konva-react19.md) — react-konva major must match React major; v18 crashes at runtime under React 19 (typecheck still passes).

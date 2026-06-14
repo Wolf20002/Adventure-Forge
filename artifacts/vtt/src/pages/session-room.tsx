@@ -2,7 +2,8 @@ import { useState, useRef, useEffect } from "react";
 import { Link } from "wouter";
 import { useGetSession, useListMessages, useListSessionMembers, useListInitiative, useListSessionCharacters, useCreateMessage, useRollDice, useAddInitiativeEntry, useAdvanceInitiative, useUpdateInitiativeEntry, useDeleteInitiativeEntry, getGetSessionQueryKey, getListMessagesQueryKey, getListSessionMembersQueryKey, getListInitiativeQueryKey, getListSessionCharactersQueryKey } from "@workspace/api-client-react";
 import { useSessionSocket } from "@/hooks/use-socket";
-import { Send, Dice6, Users, Menu, Shield, Sword, Plus, ArrowRight, Trash } from "lucide-react";
+import { MapBoard } from "@/components/map/map-board";
+import { Send, Dice6, Users, Menu, Shield, Sword, Plus, ArrowRight, Trash, MessageSquare, Map as MapIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -32,6 +33,7 @@ export function SessionRoomPage({ id }: { id: string }) {
   const deleteInit = useDeleteInitiativeEntry();
 
   const [msgInput, setMsgInput] = useState("");
+  const [view, setView] = useState<"chat" | "map">("chat");
   const scrollRef = useRef<HTMLDivElement>(null);
 
   // Auto-scroll chat
@@ -87,6 +89,26 @@ export function SessionRoomPage({ id }: { id: string }) {
       <div className="flex-1 flex overflow-hidden">
         {/* Left/Middle: Chat & Play Area */}
         <div className="flex-1 flex flex-col min-w-0">
+          <div className="flex items-center gap-1 px-3 pt-2 border-b border-border bg-card shrink-0">
+            <button
+              onClick={() => setView("chat")}
+              className={`flex items-center gap-1.5 px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors ${view === "chat" ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+            >
+              <MessageSquare className="w-4 h-4" /> Chat
+            </button>
+            <button
+              onClick={() => setView("map")}
+              className={`flex items-center gap-1.5 px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors ${view === "map" ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+            >
+              <MapIcon className="w-4 h-4" /> Battle Map
+            </button>
+          </div>
+          {view === "map" ? (
+            <div className="flex-1 min-h-0">
+              <MapBoard sessionId={id} isDM={isDM} partyCharacters={partyCharacters} />
+            </div>
+          ) : (
+          <>
           <div className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar" ref={scrollRef}>
             {messages?.length === 0 && (
               <div className="h-full flex flex-col items-center justify-center text-muted-foreground space-y-4 opacity-50">
@@ -151,6 +173,8 @@ export function SessionRoomPage({ id }: { id: string }) {
               </Button>
             </form>
           </div>
+          </>
+          )}
         </div>
 
         {/* Right: Initiative & Party */}

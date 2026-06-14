@@ -977,3 +977,440 @@ export const ListEquipmentResponseItem = zod.object({
 export const ListEquipmentResponse = zod.array(ListEquipmentResponseItem)
 
 
+/**
+ * Returns a presigned GCS URL for direct upload. The client sends JSON
+metadata here, then uploads the file directly to the returned URL.
+
+ * @summary Request a presigned URL for file upload
+ */
+
+
+
+
+
+export const RequestUploadUrlBody = zod.object({
+  "name": zod.string().min(1),
+  "size": zod.number().min(1),
+  "contentType": zod.string().min(1)
+})
+
+
+
+
+
+
+export const RequestUploadUrlResponse = zod.object({
+  "uploadURL": zod.string().url(),
+  "objectPath": zod.string(),
+  "metadata": zod.object({
+  "name": zod.string().min(1),
+  "size": zod.number().min(1),
+  "contentType": zod.string().min(1)
+}).optional()
+})
+
+
+/**
+ * @summary Serve a public asset
+ */
+export const GetPublicObjectParams = zod.object({
+  "filePath": zod.coerce.string()
+})
+
+
+/**
+ * @summary Serve an uploaded object entity
+ */
+export const GetStorageObjectParams = zod.object({
+  "objectPath": zod.coerce.string()
+})
+
+
+/**
+ * @summary List maps in a session
+ */
+export const ListMapsParams = zod.object({
+  "sessionId": zod.coerce.string()
+})
+
+export const ListMapsResponseItem = zod.object({
+  "id": zod.string(),
+  "sessionId": zod.string(),
+  "name": zod.string(),
+  "backgroundUrl": zod.string().nullish(),
+  "gridType": zod.enum(['square', 'hex']),
+  "gridSize": zod.number(),
+  "gridVisible": zod.boolean(),
+  "width": zod.number(),
+  "height": zod.number(),
+  "drawings": zod.array(zod.object({
+  "id": zod.string(),
+  "tool": zod.enum(['pen', 'line', 'rect', 'circle', 'text']),
+  "points": zod.array(zod.number()),
+  "x": zod.number().optional(),
+  "y": zod.number().optional(),
+  "width": zod.number().optional(),
+  "height": zod.number().optional(),
+  "radius": zod.number().optional(),
+  "text": zod.string().optional(),
+  "fontSize": zod.number().optional(),
+  "color": zod.string(),
+  "strokeWidth": zod.number(),
+  "filled": zod.boolean().optional()
+})),
+  "annotations": zod.array(zod.object({
+  "id": zod.string(),
+  "tool": zod.enum(['pen', 'line', 'rect', 'circle', 'text']),
+  "points": zod.array(zod.number()),
+  "x": zod.number().optional(),
+  "y": zod.number().optional(),
+  "width": zod.number().optional(),
+  "height": zod.number().optional(),
+  "radius": zod.number().optional(),
+  "text": zod.string().optional(),
+  "fontSize": zod.number().optional(),
+  "color": zod.string(),
+  "strokeWidth": zod.number(),
+  "filled": zod.boolean().optional()
+})),
+  "fog": zod.object({
+  "reveals": zod.array(zod.object({
+  "x": zod.number(),
+  "y": zod.number(),
+  "radius": zod.number()
+}))
+}),
+  "fogEnabled": zod.boolean(),
+  "isActive": zod.boolean(),
+  "tokens": zod.array(zod.object({
+  "id": zod.string(),
+  "mapId": zod.string(),
+  "sessionId": zod.string(),
+  "characterId": zod.string().nullish(),
+  "name": zod.string(),
+  "imageUrl": zod.string().nullish(),
+  "color": zod.string(),
+  "x": zod.number(),
+  "y": zod.number(),
+  "size": zod.number(),
+  "currentHp": zod.number().nullish(),
+  "maxHp": zod.number().nullish(),
+  "conditions": zod.array(zod.string()),
+  "hiddenFromPlayers": zod.boolean(),
+  "createdAt": zod.string()
+})),
+  "createdAt": zod.string()
+})
+export const ListMapsResponse = zod.array(ListMapsResponseItem)
+
+
+/**
+ * @summary Create a map (DM only)
+ */
+export const CreateMapParams = zod.object({
+  "sessionId": zod.coerce.string()
+})
+
+
+
+
+export const CreateMapBody = zod.object({
+  "name": zod.string().min(1),
+  "backgroundUrl": zod.string().optional(),
+  "gridType": zod.enum(['square', 'hex']).optional(),
+  "gridSize": zod.number().optional(),
+  "gridVisible": zod.boolean().optional(),
+  "width": zod.number().optional(),
+  "height": zod.number().optional()
+})
+
+
+/**
+ * @summary Get a map with its tokens
+ */
+export const GetMapParams = zod.object({
+  "mapId": zod.coerce.string()
+})
+
+export const GetMapResponse = zod.object({
+  "id": zod.string(),
+  "sessionId": zod.string(),
+  "name": zod.string(),
+  "backgroundUrl": zod.string().nullish(),
+  "gridType": zod.enum(['square', 'hex']),
+  "gridSize": zod.number(),
+  "gridVisible": zod.boolean(),
+  "width": zod.number(),
+  "height": zod.number(),
+  "drawings": zod.array(zod.object({
+  "id": zod.string(),
+  "tool": zod.enum(['pen', 'line', 'rect', 'circle', 'text']),
+  "points": zod.array(zod.number()),
+  "x": zod.number().optional(),
+  "y": zod.number().optional(),
+  "width": zod.number().optional(),
+  "height": zod.number().optional(),
+  "radius": zod.number().optional(),
+  "text": zod.string().optional(),
+  "fontSize": zod.number().optional(),
+  "color": zod.string(),
+  "strokeWidth": zod.number(),
+  "filled": zod.boolean().optional()
+})),
+  "annotations": zod.array(zod.object({
+  "id": zod.string(),
+  "tool": zod.enum(['pen', 'line', 'rect', 'circle', 'text']),
+  "points": zod.array(zod.number()),
+  "x": zod.number().optional(),
+  "y": zod.number().optional(),
+  "width": zod.number().optional(),
+  "height": zod.number().optional(),
+  "radius": zod.number().optional(),
+  "text": zod.string().optional(),
+  "fontSize": zod.number().optional(),
+  "color": zod.string(),
+  "strokeWidth": zod.number(),
+  "filled": zod.boolean().optional()
+})),
+  "fog": zod.object({
+  "reveals": zod.array(zod.object({
+  "x": zod.number(),
+  "y": zod.number(),
+  "radius": zod.number()
+}))
+}),
+  "fogEnabled": zod.boolean(),
+  "isActive": zod.boolean(),
+  "tokens": zod.array(zod.object({
+  "id": zod.string(),
+  "mapId": zod.string(),
+  "sessionId": zod.string(),
+  "characterId": zod.string().nullish(),
+  "name": zod.string(),
+  "imageUrl": zod.string().nullish(),
+  "color": zod.string(),
+  "x": zod.number(),
+  "y": zod.number(),
+  "size": zod.number(),
+  "currentHp": zod.number().nullish(),
+  "maxHp": zod.number().nullish(),
+  "conditions": zod.array(zod.string()),
+  "hiddenFromPlayers": zod.boolean(),
+  "createdAt": zod.string()
+})),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Update a map (DM only)
+ */
+export const UpdateMapParams = zod.object({
+  "mapId": zod.coerce.string()
+})
+
+
+
+
+export const UpdateMapBody = zod.object({
+  "name": zod.string().min(1).optional(),
+  "backgroundUrl": zod.string().nullish(),
+  "gridType": zod.enum(['square', 'hex']).optional(),
+  "gridSize": zod.number().optional(),
+  "gridVisible": zod.boolean().optional(),
+  "width": zod.number().optional(),
+  "height": zod.number().optional(),
+  "drawings": zod.array(zod.object({
+  "id": zod.string(),
+  "tool": zod.enum(['pen', 'line', 'rect', 'circle', 'text']),
+  "points": zod.array(zod.number()),
+  "x": zod.number().optional(),
+  "y": zod.number().optional(),
+  "width": zod.number().optional(),
+  "height": zod.number().optional(),
+  "radius": zod.number().optional(),
+  "text": zod.string().optional(),
+  "fontSize": zod.number().optional(),
+  "color": zod.string(),
+  "strokeWidth": zod.number(),
+  "filled": zod.boolean().optional()
+})).optional(),
+  "annotations": zod.array(zod.object({
+  "id": zod.string(),
+  "tool": zod.enum(['pen', 'line', 'rect', 'circle', 'text']),
+  "points": zod.array(zod.number()),
+  "x": zod.number().optional(),
+  "y": zod.number().optional(),
+  "width": zod.number().optional(),
+  "height": zod.number().optional(),
+  "radius": zod.number().optional(),
+  "text": zod.string().optional(),
+  "fontSize": zod.number().optional(),
+  "color": zod.string(),
+  "strokeWidth": zod.number(),
+  "filled": zod.boolean().optional()
+})).optional(),
+  "fog": zod.object({
+  "reveals": zod.array(zod.object({
+  "x": zod.number(),
+  "y": zod.number(),
+  "radius": zod.number()
+}))
+}).optional(),
+  "fogEnabled": zod.boolean().optional(),
+  "isActive": zod.boolean().optional()
+})
+
+export const UpdateMapResponse = zod.object({
+  "id": zod.string(),
+  "sessionId": zod.string(),
+  "name": zod.string(),
+  "backgroundUrl": zod.string().nullish(),
+  "gridType": zod.enum(['square', 'hex']),
+  "gridSize": zod.number(),
+  "gridVisible": zod.boolean(),
+  "width": zod.number(),
+  "height": zod.number(),
+  "drawings": zod.array(zod.object({
+  "id": zod.string(),
+  "tool": zod.enum(['pen', 'line', 'rect', 'circle', 'text']),
+  "points": zod.array(zod.number()),
+  "x": zod.number().optional(),
+  "y": zod.number().optional(),
+  "width": zod.number().optional(),
+  "height": zod.number().optional(),
+  "radius": zod.number().optional(),
+  "text": zod.string().optional(),
+  "fontSize": zod.number().optional(),
+  "color": zod.string(),
+  "strokeWidth": zod.number(),
+  "filled": zod.boolean().optional()
+})),
+  "annotations": zod.array(zod.object({
+  "id": zod.string(),
+  "tool": zod.enum(['pen', 'line', 'rect', 'circle', 'text']),
+  "points": zod.array(zod.number()),
+  "x": zod.number().optional(),
+  "y": zod.number().optional(),
+  "width": zod.number().optional(),
+  "height": zod.number().optional(),
+  "radius": zod.number().optional(),
+  "text": zod.string().optional(),
+  "fontSize": zod.number().optional(),
+  "color": zod.string(),
+  "strokeWidth": zod.number(),
+  "filled": zod.boolean().optional()
+})),
+  "fog": zod.object({
+  "reveals": zod.array(zod.object({
+  "x": zod.number(),
+  "y": zod.number(),
+  "radius": zod.number()
+}))
+}),
+  "fogEnabled": zod.boolean(),
+  "isActive": zod.boolean(),
+  "tokens": zod.array(zod.object({
+  "id": zod.string(),
+  "mapId": zod.string(),
+  "sessionId": zod.string(),
+  "characterId": zod.string().nullish(),
+  "name": zod.string(),
+  "imageUrl": zod.string().nullish(),
+  "color": zod.string(),
+  "x": zod.number(),
+  "y": zod.number(),
+  "size": zod.number(),
+  "currentHp": zod.number().nullish(),
+  "maxHp": zod.number().nullish(),
+  "conditions": zod.array(zod.string()),
+  "hiddenFromPlayers": zod.boolean(),
+  "createdAt": zod.string()
+})),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Delete a map (DM only)
+ */
+export const DeleteMapParams = zod.object({
+  "mapId": zod.coerce.string()
+})
+
+
+/**
+ * @summary Add a token to a map (DM only)
+ */
+export const AddMapTokenParams = zod.object({
+  "mapId": zod.coerce.string()
+})
+
+
+
+
+export const AddMapTokenBody = zod.object({
+  "name": zod.string().min(1),
+  "characterId": zod.string().optional(),
+  "imageUrl": zod.string().optional(),
+  "color": zod.string().optional(),
+  "x": zod.number().optional(),
+  "y": zod.number().optional(),
+  "size": zod.number().optional(),
+  "currentHp": zod.number().optional(),
+  "maxHp": zod.number().optional(),
+  "conditions": zod.array(zod.string()).optional(),
+  "hiddenFromPlayers": zod.boolean().optional()
+})
+
+
+/**
+ * @summary Update a token (move, HP, conditions, visibility)
+ */
+export const UpdateMapTokenParams = zod.object({
+  "tokenId": zod.coerce.string()
+})
+
+
+
+
+export const UpdateMapTokenBody = zod.object({
+  "name": zod.string().min(1).optional(),
+  "imageUrl": zod.string().nullish(),
+  "color": zod.string().optional(),
+  "x": zod.number().optional(),
+  "y": zod.number().optional(),
+  "size": zod.number().optional(),
+  "currentHp": zod.number().nullish(),
+  "maxHp": zod.number().nullish(),
+  "conditions": zod.array(zod.string()).optional(),
+  "hiddenFromPlayers": zod.boolean().optional()
+})
+
+export const UpdateMapTokenResponse = zod.object({
+  "id": zod.string(),
+  "mapId": zod.string(),
+  "sessionId": zod.string(),
+  "characterId": zod.string().nullish(),
+  "name": zod.string(),
+  "imageUrl": zod.string().nullish(),
+  "color": zod.string(),
+  "x": zod.number(),
+  "y": zod.number(),
+  "size": zod.number(),
+  "currentHp": zod.number().nullish(),
+  "maxHp": zod.number().nullish(),
+  "conditions": zod.array(zod.string()),
+  "hiddenFromPlayers": zod.boolean(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Delete a token (DM only)
+ */
+export const DeleteMapTokenParams = zod.object({
+  "tokenId": zod.coerce.string()
+})
+
+

@@ -7,6 +7,8 @@ import charactersRouter from "./characters";
 import inventoryRouter from "./inventory";
 import initiativeRouter from "./initiative";
 import referenceRouter from "./reference";
+import mapsRouter from "./maps";
+import storageRouter from "./storage";
 
 const router: IRouter = Router();
 
@@ -19,5 +21,7 @@ router.use(charactersRouter);
 router.use(inventoryRouter);
 router.use(initiativeRouter);
 router.use(referenceRouter);
+router.use(mapsRouter);
+router.use(storageRouter);
 
 export default router;
