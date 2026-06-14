@@ -1058,6 +1058,7 @@ function SettlementGenerator({ sessionId }: { sessionId: string }) {
               >
                 <Save className="w-3.5 h-3.5" /> Save
               </Button>
+              <GenerateMapButton sessionId={sessionId} settlement={draft} />
               <Button
                 size="sm"
                 variant="ghost"
@@ -1092,19 +1093,25 @@ function SettlementGenerator({ sessionId }: { sessionId: string }) {
                   ({settlement.size})
                 </span>
               </h3>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="w-8 h-8 text-muted-foreground hover:text-destructive shrink-0"
-                onClick={() =>
-                  remove.mutate(
-                    { settlementId: settlement.id },
-                    { onSuccess: invalidate },
-                  )
-                }
-              >
-                <Trash className="w-4 h-4" />
-              </Button>
+              <div className="flex items-center gap-2 shrink-0">
+                <GenerateMapButton
+                  sessionId={sessionId}
+                  settlement={settlement as GeneratedSettlement}
+                />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="w-8 h-8 text-muted-foreground hover:text-destructive"
+                  onClick={() =>
+                    remove.mutate(
+                      { settlementId: settlement.id },
+                      { onSuccess: invalidate },
+                    )
+                  }
+                >
+                  <Trash className="w-4 h-4" />
+                </Button>
+              </div>
             </div>
             <SettlementDetails settlement={settlement as GeneratedSettlement} />
           </div>
@@ -1189,6 +1196,82 @@ function SettlementDetails({
         </div>
       )}
     </div>
+  );
+}
+
+const SETTLEMENT_TO_MAP_SIZE: Record<string, "small" | "medium" | "large"> = {
+  hamlet: "small",
+  village: "small",
+  town: "medium",
+  city: "large",
+  metropolis: "large",
+};
+
+function GenerateMapButton({
+  sessionId,
+  settlement,
+}: {
+  sessionId: string;
+  settlement: GeneratedSettlement;
+}) {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const generate = useGenerateMap();
+
+  const handleGenerate = () => {
+    const locationList = settlement.locations
+      .map((l) => `${l.name} (${l.type})`)
+      .join(", ");
+    const description =
+      `A top-down battle map of ${settlement.name}, a ${settlement.size}. ` +
+      `${settlement.statistics.notableFeature}. ` +
+      `Feature these notable locations across the map: ` +
+      `${locationList || "assorted buildings, streets, and gathering places"}.`;
+
+    generate.mutate(
+      {
+        sessionId,
+        data: {
+          description,
+          level: 3,
+          size: SETTLEMENT_TO_MAP_SIZE[settlement.size] ?? "medium",
+        },
+      },
+      {
+        onSuccess: (map) => {
+          toast({
+            title: "Battle map generated",
+            description: `"${map.name}" is now the active map.`,
+          });
+          queryClient.invalidateQueries({
+            queryKey: getListMapsQueryKey(sessionId),
+          });
+        },
+        onError: (err) =>
+          toast({
+            title: "Could not generate map",
+            description: aiErrorMessage(err),
+            variant: "destructive",
+          }),
+      },
+    );
+  };
+
+  return (
+    <Button
+      size="sm"
+      variant="outline"
+      onClick={handleGenerate}
+      disabled={generate.isPending}
+      className="gap-1"
+    >
+      {generate.isPending ? (
+        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+      ) : (
+        <MapIcon className="w-3.5 h-3.5" />
+      )}
+      {generate.isPending ? "Painting…" : "Generate map"}
+    </Button>
   );
 }
 
