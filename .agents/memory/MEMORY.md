@@ -1,0 +1,2 @@
+- [TS project-reference decls](ts-project-reference-decls.md) — after editing `@workspace/db` schema or regenerating `@workspace/api-zod`, rebuild their declaration outputs before dependent typechecks see new exports.
+- [Socket.io auth + path](socketio-auth-path.md) — socket must auth the Clerk handshake and gate room joins by membership; client path must route through `/api`.

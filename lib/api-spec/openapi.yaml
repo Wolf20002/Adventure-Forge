@@ -10,6 +10,20 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: users
+    description: Current user
+  - name: sessions
+    description: Game session rooms
+  - name: chat
+    description: Session chat and dice rolls
+  - name: characters
+    description: D&D 5E characters
+  - name: inventory
+    description: Character inventory and equipment
+  - name: initiative
+    description: Initiative tracker
+  - name: reference
+    description: D&D 5E reference data
 paths:
   /healthz:
     get:
@@ -24,7 +38,647 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /me:
+    get:
+      operationId: getMe
+      tags: [users]
+      summary: Get current user
+      description: Returns the authenticated user, provisioning a local record on first call.
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /dashboard:
+    get:
+      operationId: getDashboard
+      tags: [users]
+      summary: Dashboard summary
+      description: High-level counts and recent activity for the current user.
+      responses:
+        "200":
+          description: Dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dashboard"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /sessions:
+    get:
+      operationId: listSessions
+      tags: [sessions]
+      summary: List my sessions
+      description: Sessions the current user runs as DM or has joined as a player.
+      responses:
+        "200":
+          description: Sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Session"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: createSession
+      tags: [sessions]
+      summary: Create a session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /sessions/join:
+    post:
+      operationId: joinSession
+      tags: [sessions]
+      summary: Join a session by invite code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionJoin"
+      responses:
+        "200":
+          description: Joined
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /sessions/{sessionId}:
+    get:
+      operationId: getSession
+      tags: [sessions]
+      summary: Get a session
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      responses:
+        "200":
+          description: Session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    patch:
+      operationId: updateSession
+      tags: [sessions]
+      summary: Update a session
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    delete:
+      operationId: deleteSession
+      tags: [sessions]
+      summary: Delete a session
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /sessions/{sessionId}/members:
+    get:
+      operationId: listSessionMembers
+      tags: [sessions]
+      summary: List session members
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      responses:
+        "200":
+          description: Members
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SessionMember"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /sessions/{sessionId}/party:
+    get:
+      operationId: listSessionCharacters
+      tags: [sessions]
+      summary: List characters in the session
+      description: All player characters assigned to this session, with computed stats. Useful for the DM party overview.
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      responses:
+        "200":
+          description: Party characters
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Character"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /sessions/{sessionId}/messages:
+    get:
+      operationId: listMessages
+      tags: [chat]
+      summary: List chat messages
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      responses:
+        "200":
+          description: Messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChatMessage"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: createMessage
+      tags: [chat]
+      summary: Post a chat message
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MessageInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatMessage"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /sessions/{sessionId}/roll:
+    post:
+      operationId: rollDice
+      tags: [chat]
+      summary: Roll dice
+      description: Rolls dice notation (e.g. "2d20+5") server-side and posts the result to the session chat.
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RollInput"
+      responses:
+        "201":
+          description: Roll result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatMessage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /characters:
+    get:
+      operationId: listCharacters
+      tags: [characters]
+      summary: List my characters
+      responses:
+        "200":
+          description: Characters
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Character"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: createCharacter
+      tags: [characters]
+      summary: Create a character
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CharacterInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Character"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /characters/{characterId}:
+    get:
+      operationId: getCharacter
+      tags: [characters]
+      summary: Get a character
+      parameters:
+        - $ref: "#/components/parameters/CharacterId"
+      responses:
+        "200":
+          description: Character with computed stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Character"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    patch:
+      operationId: updateCharacter
+      tags: [characters]
+      summary: Update a character
+      parameters:
+        - $ref: "#/components/parameters/CharacterId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CharacterUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Character"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    delete:
+      operationId: deleteCharacter
+      tags: [characters]
+      summary: Delete a character
+      parameters:
+        - $ref: "#/components/parameters/CharacterId"
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /characters/{characterId}/inventory:
+    get:
+      operationId: listInventory
+      tags: [inventory]
+      summary: List inventory items
+      parameters:
+        - $ref: "#/components/parameters/CharacterId"
+      responses:
+        "200":
+          description: Inventory items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/InventoryItem"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: addInventoryItem
+      tags: [inventory]
+      summary: Add an inventory item
+      parameters:
+        - $ref: "#/components/parameters/CharacterId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InventoryItemInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InventoryItem"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /inventory/{itemId}:
+    patch:
+      operationId: updateInventoryItem
+      tags: [inventory]
+      summary: Update an inventory item
+      description: Update quantity or toggle equipped state. Equipping recomputes the character's stats.
+      parameters:
+        - $ref: "#/components/parameters/ItemId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InventoryItemUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InventoryItem"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    delete:
+      operationId: deleteInventoryItem
+      tags: [inventory]
+      summary: Delete an inventory item
+      parameters:
+        - $ref: "#/components/parameters/ItemId"
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /sessions/{sessionId}/initiative:
+    get:
+      operationId: listInitiative
+      tags: [initiative]
+      summary: List initiative entries
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      responses:
+        "200":
+          description: Initiative entries (ordered)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/InitiativeEntry"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: addInitiativeEntry
+      tags: [initiative]
+      summary: Add an initiative entry
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InitiativeInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InitiativeEntry"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /sessions/{sessionId}/initiative/advance:
+    post:
+      operationId: advanceInitiative
+      tags: [initiative]
+      summary: Advance to the next turn
+      description: Moves the active turn marker to the next combatant in initiative order.
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      responses:
+        "200":
+          description: Updated initiative order
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/InitiativeEntry"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /initiative/{entryId}:
+    patch:
+      operationId: updateInitiativeEntry
+      tags: [initiative]
+      summary: Update an initiative entry
+      parameters:
+        - $ref: "#/components/parameters/EntryId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InitiativeUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InitiativeEntry"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    delete:
+      operationId: deleteInitiativeEntry
+      tags: [initiative]
+      summary: Delete an initiative entry
+      parameters:
+        - $ref: "#/components/parameters/EntryId"
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /reference/races:
+    get:
+      operationId: listRaces
+      tags: [reference]
+      summary: List races
+      responses:
+        "200":
+          description: Races
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Race"
+
+  /reference/classes:
+    get:
+      operationId: listClasses
+      tags: [reference]
+      summary: List classes
+      responses:
+        "200":
+          description: Classes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ClassRef"
+
+  /reference/backgrounds:
+    get:
+      operationId: listBackgrounds
+      tags: [reference]
+      summary: List backgrounds
+      responses:
+        "200":
+          description: Backgrounds
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Background"
+
+  /reference/skills:
+    get:
+      operationId: listSkills
+      tags: [reference]
+      summary: List skills
+      responses:
+        "200":
+          description: Skills
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SkillRef"
+
+  /reference/equipment:
+    get:
+      operationId: listEquipment
+      tags: [reference]
+      summary: List equipment
+      responses:
+        "200":
+          description: Equipment
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EquipmentRef"
+
 components:
+  parameters:
+    SessionId:
+      name: sessionId
+      in: path
+      required: true
+      schema:
+        type: string
+    CharacterId:
+      name: characterId
+      in: path
+      required: true
+      schema:
+        type: string
+    ItemId:
+      name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+    EntryId:
+      name: entryId
+      in: path
+      required: true
+      schema:
+        type: string
+  responses:
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
   schemas:
     HealthStatus:
       type: object
@@ -33,4 +687,696 @@ components:
           type: string
       required:
         - status
-
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+    User:
+      type: object
+      required: [id, displayName]
+      properties:
+        id:
+          type: string
+        displayName:
+          type: string
+        email:
+          type: ["string", "null"]
+        avatarUrl:
+          type: ["string", "null"]
+    Dashboard:
+      type: object
+      required: [sessionCount, characterCount, dmSessionCount, recentSessions, characters]
+      properties:
+        sessionCount:
+          type: integer
+        dmSessionCount:
+          type: integer
+        characterCount:
+          type: integer
+        recentSessions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Session"
+        characters:
+          type: array
+          items:
+            $ref: "#/components/schemas/Character"
+    Session:
+      type: object
+      required:
+        [id, name, inviteCode, dmUserId, dmName, role, memberCount, createdAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        inviteCode:
+          type: string
+        dmUserId:
+          type: string
+        dmName:
+          type: string
+        role:
+          type: string
+          description: The current user's role in this session
+          enum: [dm, player]
+        memberCount:
+          type: integer
+        createdAt:
+          type: string
+        updatedAt:
+          type: ["string", "null"]
+    SessionInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        description:
+          type: string
+    SessionUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        description:
+          type: string
+    SessionJoin:
+      type: object
+      required: [inviteCode]
+      properties:
+        inviteCode:
+          type: string
+        characterId:
+          type: ["string", "null"]
+    SessionMember:
+      type: object
+      required: [id, sessionId, userId, displayName, role, joinedAt]
+      properties:
+        id:
+          type: string
+        sessionId:
+          type: string
+        userId:
+          type: string
+        displayName:
+          type: string
+        role:
+          type: string
+          enum: [dm, player]
+        characterId:
+          type: ["string", "null"]
+        characterName:
+          type: ["string", "null"]
+        joinedAt:
+          type: string
+    ChatMessage:
+      type: object
+      required: [id, sessionId, userId, authorName, content, kind, createdAt]
+      properties:
+        id:
+          type: string
+        sessionId:
+          type: string
+        userId:
+          type: string
+        authorName:
+          type: string
+        content:
+          type: string
+        kind:
+          type: string
+          enum: [text, roll, system]
+        roll:
+          oneOf:
+            - $ref: "#/components/schemas/RollResult"
+            - type: "null"
+        createdAt:
+          type: string
+    MessageInput:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+          minLength: 1
+    RollInput:
+      type: object
+      required: [notation]
+      properties:
+        notation:
+          type: string
+          description: Dice notation, e.g. "1d20+5", "2d6", "4d6kh3"
+        label:
+          type: string
+          description: Optional label, e.g. "Stealth check"
+    RollResult:
+      type: object
+      required: [notation, total, dice]
+      properties:
+        notation:
+          type: string
+        label:
+          type: ["string", "null"]
+        total:
+          type: integer
+        modifier:
+          type: integer
+        dice:
+          type: array
+          items:
+            $ref: "#/components/schemas/DieRoll"
+    DieRoll:
+      type: object
+      required: [sides, value]
+      properties:
+        sides:
+          type: integer
+        value:
+          type: integer
+    Character:
+      type: object
+      required:
+        [
+          id,
+          userId,
+          name,
+          race,
+          className,
+          background,
+          level,
+          strength,
+          dexterity,
+          constitution,
+          intelligence,
+          wisdom,
+          charisma,
+          maxHp,
+          currentHp,
+          speed,
+          skillProficiencies,
+          savingThrowProficiencies,
+          derived,
+          createdAt,
+        ]
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        ownerName:
+          type: ["string", "null"]
+        sessionId:
+          type: ["string", "null"]
+        name:
+          type: string
+        race:
+          type: string
+        className:
+          type: string
+        background:
+          type: string
+        alignment:
+          type: ["string", "null"]
+        level:
+          type: integer
+        strength:
+          type: integer
+        dexterity:
+          type: integer
+        constitution:
+          type: integer
+        intelligence:
+          type: integer
+        wisdom:
+          type: integer
+        charisma:
+          type: integer
+        maxHp:
+          type: integer
+        currentHp:
+          type: integer
+        tempHp:
+          type: integer
+        speed:
+          type: integer
+        skillProficiencies:
+          type: array
+          items:
+            type: string
+        savingThrowProficiencies:
+          type: array
+          items:
+            type: string
+        backstory:
+          type: ["string", "null"]
+        portraitUrl:
+          type: ["string", "null"]
+        derived:
+          $ref: "#/components/schemas/CharacterDerived"
+        createdAt:
+          type: string
+        updatedAt:
+          type: ["string", "null"]
+    CharacterDerived:
+      type: object
+      required:
+        [
+          proficiencyBonus,
+          armorClass,
+          initiative,
+          passivePerception,
+          abilityModifiers,
+          savingThrows,
+          skills,
+        ]
+      properties:
+        proficiencyBonus:
+          type: integer
+        armorClass:
+          type: integer
+        initiative:
+          type: integer
+        passivePerception:
+          type: integer
+        abilityModifiers:
+          $ref: "#/components/schemas/AbilityModifiers"
+        savingThrows:
+          type: array
+          items:
+            $ref: "#/components/schemas/NamedModifier"
+        skills:
+          type: array
+          items:
+            $ref: "#/components/schemas/NamedModifier"
+    AbilityModifiers:
+      type: object
+      required: [strength, dexterity, constitution, intelligence, wisdom, charisma]
+      properties:
+        strength:
+          type: integer
+        dexterity:
+          type: integer
+        constitution:
+          type: integer
+        intelligence:
+          type: integer
+        wisdom:
+          type: integer
+        charisma:
+          type: integer
+    NamedModifier:
+      type: object
+      required: [name, modifier, proficient]
+      properties:
+        name:
+          type: string
+        modifier:
+          type: integer
+        proficient:
+          type: boolean
+        ability:
+          type: ["string", "null"]
+    CharacterInput:
+      type: object
+      required:
+        [
+          name,
+          race,
+          className,
+          background,
+          strength,
+          dexterity,
+          constitution,
+          intelligence,
+          wisdom,
+          charisma,
+        ]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        race:
+          type: string
+        className:
+          type: string
+        background:
+          type: string
+        alignment:
+          type: string
+        level:
+          type: integer
+          default: 1
+        strength:
+          type: integer
+        dexterity:
+          type: integer
+        constitution:
+          type: integer
+        intelligence:
+          type: integer
+        wisdom:
+          type: integer
+        charisma:
+          type: integer
+        maxHp:
+          type: integer
+        speed:
+          type: integer
+        skillProficiencies:
+          type: array
+          items:
+            type: string
+        savingThrowProficiencies:
+          type: array
+          items:
+            type: string
+        backstory:
+          type: string
+        portraitUrl:
+          type: string
+    CharacterUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        race:
+          type: string
+        className:
+          type: string
+        background:
+          type: string
+        alignment:
+          type: string
+        level:
+          type: integer
+        strength:
+          type: integer
+        dexterity:
+          type: integer
+        constitution:
+          type: integer
+        intelligence:
+          type: integer
+        wisdom:
+          type: integer
+        charisma:
+          type: integer
+        maxHp:
+          type: integer
+        currentHp:
+          type: integer
+        tempHp:
+          type: integer
+        speed:
+          type: integer
+        skillProficiencies:
+          type: array
+          items:
+            type: string
+        savingThrowProficiencies:
+          type: array
+          items:
+            type: string
+        backstory:
+          type: string
+        portraitUrl:
+          type: string
+        sessionId:
+          type: ["string", "null"]
+    InventoryItem:
+      type: object
+      required:
+        [id, characterId, name, itemType, quantity, equipped, createdAt]
+      properties:
+        id:
+          type: string
+        characterId:
+          type: string
+        name:
+          type: string
+        itemType:
+          type: string
+          enum: [weapon, armor, shield, gear, consumable, treasure]
+        quantity:
+          type: integer
+        equipped:
+          type: boolean
+        description:
+          type: ["string", "null"]
+        weight:
+          type: number
+        armorClass:
+          type: ["integer", "null"]
+        armorClassBonus:
+          type: ["integer", "null"]
+        maxDexBonus:
+          type: ["integer", "null"]
+        damage:
+          type: ["string", "null"]
+        damageType:
+          type: ["string", "null"]
+        properties:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+    InventoryItemInput:
+      type: object
+      required: [name, itemType]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        itemType:
+          type: string
+          enum: [weapon, armor, shield, gear, consumable, treasure]
+        quantity:
+          type: integer
+          default: 1
+        equipped:
+          type: boolean
+          default: false
+        description:
+          type: string
+        weight:
+          type: number
+        armorClass:
+          type: integer
+        armorClassBonus:
+          type: integer
+        maxDexBonus:
+          type: integer
+        damage:
+          type: string
+        damageType:
+          type: string
+        properties:
+          type: array
+          items:
+            type: string
+    InventoryItemUpdate:
+      type: object
+      properties:
+        quantity:
+          type: integer
+        equipped:
+          type: boolean
+    InitiativeEntry:
+      type: object
+      required:
+        [id, sessionId, name, initiative, isActive, sortOrder, createdAt]
+      properties:
+        id:
+          type: string
+        sessionId:
+          type: string
+        name:
+          type: string
+        initiative:
+          type: integer
+        characterId:
+          type: ["string", "null"]
+        currentHp:
+          type: ["integer", "null"]
+        maxHp:
+          type: ["integer", "null"]
+        armorClass:
+          type: ["integer", "null"]
+        isActive:
+          type: boolean
+        isEnemy:
+          type: boolean
+        sortOrder:
+          type: integer
+        conditions:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+    InitiativeInput:
+      type: object
+      required: [name, initiative]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        initiative:
+          type: integer
+        characterId:
+          type: string
+        currentHp:
+          type: integer
+        maxHp:
+          type: integer
+        armorClass:
+          type: integer
+        isEnemy:
+          type: boolean
+          default: false
+        conditions:
+          type: array
+          items:
+            type: string
+    InitiativeUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        initiative:
+          type: integer
+        currentHp:
+          type: integer
+        maxHp:
+          type: integer
+        armorClass:
+          type: integer
+        isActive:
+          type: boolean
+        conditions:
+          type: array
+          items:
+            type: string
+    Race:
+      type: object
+      required: [id, name, speed, size]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        speed:
+          type: integer
+        size:
+          type: string
+        abilityScoreIncreases:
+          type: array
+          items:
+            $ref: "#/components/schemas/AbilityBonus"
+        traits:
+          type: array
+          items:
+            type: string
+    AbilityBonus:
+      type: object
+      required: [ability, bonus]
+      properties:
+        ability:
+          type: string
+        bonus:
+          type: integer
+    ClassRef:
+      type: object
+      required: [id, name, hitDie]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        hitDie:
+          type: integer
+        primaryAbility:
+          type: ["string", "null"]
+        savingThrowProficiencies:
+          type: array
+          items:
+            type: string
+        skillChoices:
+          type: array
+          items:
+            type: string
+        skillChoiceCount:
+          type: integer
+        isSpellcaster:
+          type: boolean
+    Background:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        skillProficiencies:
+          type: array
+          items:
+            type: string
+        feature:
+          type: ["string", "null"]
+    SkillRef:
+      type: object
+      required: [id, name, ability]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        ability:
+          type: string
+    EquipmentRef:
+      type: object
+      required: [id, name, itemType]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        itemType:
+          type: string
+          enum: [weapon, armor, shield, gear, consumable, treasure]
+        description:
+          type: ["string", "null"]
+        cost:
+          type: ["string", "null"]
+        weight:
+          type: number
+        armorClass:
+          type: ["integer", "null"]
+        armorClassBonus:
+          type: ["integer", "null"]
+        maxDexBonus:
+          type: ["integer", "null"]
+        damage:
+          type: ["string", "null"]
+        damageType:
+          type: ["string", "null"]
+        properties:
+          type: array
+          items:
+            type: string

@@ -1,0 +1,293 @@
+import { useState, useRef, useEffect } from "react";
+import { Link } from "wouter";
+import { useGetSession, useListMessages, useListSessionMembers, useListInitiative, useCreateMessage, useRollDice, useAddInitiativeEntry, useAdvanceInitiative, useUpdateInitiativeEntry, useDeleteInitiativeEntry, getGetSessionQueryKey, getListMessagesQueryKey, getListSessionMembersQueryKey, getListInitiativeQueryKey } from "@workspace/api-client-react";
+import { useSessionSocket } from "@/hooks/use-socket";
+import { Send, Dice6, Users, Menu, Shield, Sword, Plus, ArrowRight, Trash } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { format } from "date-fns";
+import { useQueryClient } from "@tanstack/react-query";
+
+export function SessionRoomPage({ id }: { id: string }) {
+  const { data: session, isLoading: sessionLoading } = useGetSession(id, { query: { enabled: !!id, queryKey: getGetSessionQueryKey(id) } });
+  const { data: messages } = useListMessages(id, { query: { enabled: !!id, queryKey: getListMessagesQueryKey(id) } });
+  const { data: members } = useListSessionMembers(id, { query: { enabled: !!id, queryKey: getListSessionMembersQueryKey(id) } });
+  const { data: initiativeList } = useListInitiative(id, { query: { enabled: !!id, queryKey: getListInitiativeQueryKey(id) } });
+
+  const { isConnected } = useSessionSocket(id);
+  const isDM = session?.role === "dm";
+  const queryClient = useQueryClient();
+
+  const createMsg = useCreateMessage();
+  const rollDice = useRollDice();
+  const addInit = useAddInitiativeEntry();
+  const advanceInit = useAdvanceInitiative();
+  const updateInit = useUpdateInitiativeEntry();
+  const deleteInit = useDeleteInitiativeEntry();
+
+  const [msgInput, setMsgInput] = useState("");
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  // Auto-scroll chat
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [messages]);
+
+  const handleSend = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (!msgInput.trim()) return;
+
+    // Detect quick rolls like /r 1d20
+    if (msgInput.startsWith("/r ") || msgInput.startsWith("/roll ")) {
+      const notation = msgInput.replace(/^\/r(oll)?\s+/, "").trim();
+      rollDice.mutate({ sessionId: id, data: { notation } });
+    } else {
+      createMsg.mutate({ sessionId: id, data: { content: msgInput } });
+    }
+    setMsgInput("");
+  };
+
+  const quickRoll = (notation: string) => {
+    rollDice.mutate({ sessionId: id, data: { notation } });
+  };
+
+  if (sessionLoading || !session) {
+    return <div className="p-8 animate-pulse text-center">Loading session...</div>;
+  }
+
+  return (
+    <div className="h-full flex flex-col bg-background overflow-hidden">
+      <header className="h-14 border-b border-border bg-card flex items-center justify-between px-4 shrink-0 shadow-sm z-10">
+        <div className="flex items-center gap-3">
+          <Link href="/app" className="text-muted-foreground hover:text-foreground">
+            <Menu className="w-5 h-5" />
+          </Link>
+          <div className="h-4 w-px bg-border mx-1"></div>
+          <h1 className="font-bold font-serif text-lg">{session.name}</h1>
+          <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]' : 'bg-red-500'} ml-2`} title={isConnected ? "Live" : "Disconnected"} />
+        </div>
+        <div className="flex items-center gap-4 text-sm text-muted-foreground">
+          <div className="flex items-center gap-1.5 px-3 py-1 bg-muted rounded-md border border-border select-all">
+            <span className="font-semibold text-foreground">Invite:</span> {session.inviteCode}
+          </div>
+          <div className="flex items-center gap-1.5">
+            <Users className="w-4 h-4" /> {members?.length || 0}
+          </div>
+        </div>
+      </header>
+
+      <div className="flex-1 flex overflow-hidden">
+        {/* Left/Middle: Chat & Play Area */}
+        <div className="flex-1 flex flex-col min-w-0">
+          <div className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar" ref={scrollRef}>
+            {messages?.length === 0 && (
+              <div className="h-full flex flex-col items-center justify-center text-muted-foreground space-y-4 opacity-50">
+                <Dice6 className="w-12 h-12" />
+                <p>The adventure begins...</p>
+              </div>
+            )}
+            {messages?.map(msg => (
+              <div key={msg.id} className={`flex flex-col ${msg.kind === 'system' ? 'items-center' : 'items-start'} animate-in fade-in slide-in-from-bottom-2`}>
+                {msg.kind === 'system' ? (
+                  <div className="bg-muted/50 px-4 py-1 rounded-full text-xs text-muted-foreground border border-border/50">
+                    {msg.content}
+                  </div>
+                ) : (
+                  <div className="max-w-[85%]">
+                    <div className="flex items-baseline gap-2 mb-1">
+                      <span className="font-semibold text-sm text-primary">{msg.authorName}</span>
+                      <span className="text-[10px] text-muted-foreground">{format(new Date(msg.createdAt), "HH:mm")}</span>
+                    </div>
+                    {msg.kind === 'roll' && msg.roll ? (
+                      <div className="bg-card border border-border rounded-xl p-4 shadow-sm relative overflow-hidden group">
+                        <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-bl-full -z-10 group-hover:bg-primary/10 transition-colors" />
+                        <div className="flex justify-between items-start mb-2">
+                          <span className="text-sm font-medium text-muted-foreground">{msg.roll.notation} {msg.roll.label ? `• ${msg.roll.label}` : ''}</span>
+                        </div>
+                        <div className="flex items-center gap-4">
+                          <div className="text-4xl font-black font-mono text-primary drop-shadow-sm">{msg.roll.total}</div>
+                          <div className="flex flex-wrap gap-1 text-xs font-mono text-muted-foreground bg-muted/50 p-2 rounded-md border border-border/50">
+                            [{msg.roll.dice.map(d => d.value).join(", ")}] {msg.roll.modifier ? (msg.roll.modifier > 0 ? `+${msg.roll.modifier}` : msg.roll.modifier) : ""}
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="bg-secondary text-secondary-foreground px-4 py-2 rounded-xl rounded-tl-sm shadow-sm border border-secondary-border">
+                        {msg.content}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+
+          <div className="p-4 bg-card border-t border-border flex flex-col gap-3 shrink-0 z-10">
+            <div className="flex gap-2">
+              {["d4", "d6", "d8", "d10", "d12", "d20"].map(die => (
+                <Button key={die} variant="outline" size="sm" onClick={() => quickRoll(`1${die}`)} className="h-8 text-xs font-mono font-bold text-muted-foreground hover:text-primary hover:border-primary">
+                  {die}
+                </Button>
+              ))}
+            </div>
+            <form onSubmit={handleSend} className="flex gap-2 relative">
+              <Input 
+                value={msgInput} 
+                onChange={e => setMsgInput(e.target.value)} 
+                placeholder="Send a message or /r 1d20+5" 
+                className="bg-background shadow-inner pr-12"
+                autoComplete="off"
+              />
+              <Button type="submit" size="icon" disabled={!msgInput.trim()} className="absolute right-1 top-1 bottom-1 h-auto w-10">
+                <Send className="w-4 h-4" />
+              </Button>
+            </form>
+          </div>
+        </div>
+
+        {/* Right: Initiative & Party */}
+        <div className="w-[350px] border-l border-border bg-card flex flex-col shrink-0">
+          <div className="p-4 border-b border-border bg-muted/20 flex justify-between items-center">
+            <h2 className="font-serif font-bold text-lg flex items-center gap-2">
+              <Sword className="w-5 h-5 text-primary" /> Initiative
+            </h2>
+            {isDM && (
+              <div className="flex gap-2">
+                <AddInitiativeDialog sessionId={id} />
+                <Button size="sm" variant="secondary" onClick={() => advanceInit.mutate({ sessionId: id })} disabled={advanceInit.isPending || !initiativeList?.length}>
+                  Next <ArrowRight className="w-4 h-4 ml-1" />
+                </Button>
+              </div>
+            )}
+          </div>
+          
+          <ScrollArea className="flex-1 p-4">
+            {initiativeList?.length === 0 ? (
+              <div className="text-center py-8 text-muted-foreground text-sm">Combat has not started.</div>
+            ) : (
+              <div className="space-y-2">
+                {initiativeList?.map(entry => (
+                  <div key={entry.id} className={`flex items-center gap-3 p-3 rounded-lg border transition-all ${entry.isActive ? 'bg-primary/10 border-primary shadow-sm scale-[1.02]' : 'bg-background border-border'} ${entry.isEnemy ? 'border-destructive/30' : ''}`}>
+                    <div className={`w-8 h-8 flex items-center justify-center font-mono font-bold text-sm rounded ${entry.isActive ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
+                      {entry.initiative}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex justify-between items-center">
+                        <span className={`font-medium truncate ${entry.isEnemy ? 'text-destructive' : 'text-foreground'}`}>{entry.name}</span>
+                      </div>
+                      {(entry.currentHp != null || entry.armorClass != null) && (
+                        <div className="flex gap-3 text-xs mt-1 font-mono text-muted-foreground">
+                          {entry.currentHp != null && <span className={entry.currentHp <= 0 ? "text-destructive font-bold" : ""}>HP: {entry.currentHp}{entry.maxHp ? `/${entry.maxHp}` : ''}</span>}
+                          {entry.armorClass != null && <span>AC: {entry.armorClass}</span>}
+                        </div>
+                      )}
+                    </div>
+                    {isDM && (
+                      <Button variant="ghost" size="icon" className="w-8 h-8 text-muted-foreground hover:text-destructive" onClick={() => deleteInit.mutate({ entryId: entry.id })}>
+                        <Trash className="w-4 h-4" />
+                      </Button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+            
+            <div className="mt-8">
+              <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-3 px-1">Party</h3>
+              <div className="space-y-2">
+                {members?.filter(m => m.role === 'player').map(m => (
+                  <div key={m.id} className="flex items-center justify-between p-2 bg-background rounded-md border border-border text-sm">
+                    <div className="flex flex-col">
+                      <span className="font-medium">{m.characterName || "No Character"}</span>
+                      <span className="text-xs text-muted-foreground">{m.displayName}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </ScrollArea>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AddInitiativeDialog({ sessionId }: { sessionId: string }) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [init, setInit] = useState("");
+  const [hp, setHp] = useState("");
+  const [ac, setAc] = useState("");
+  const [isEnemy, setIsEnemy] = useState(true);
+
+  const addInit = useAddInitiativeEntry();
+  const queryClient = useQueryClient();
+
+  const handleAdd = () => {
+    if (!name || !init) return;
+    addInit.mutate({
+      sessionId,
+      data: {
+        name,
+        initiative: parseInt(init),
+        currentHp: hp ? parseInt(hp) : undefined,
+        maxHp: hp ? parseInt(hp) : undefined,
+        armorClass: ac ? parseInt(ac) : undefined,
+        isEnemy
+      }
+    }, {
+      onSuccess: () => {
+        setOpen(false);
+        setName("");
+        setInit("");
+        setHp("");
+        setAc("");
+      }
+    });
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button size="sm" variant="outline" className="gap-1"><Plus className="w-4 h-4"/> Add</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Add Combatant</DialogTitle>
+        </DialogHeader>
+        <div className="grid gap-4 py-4">
+          <div className="grid grid-cols-4 items-center gap-4">
+            <Label className="text-right">Name</Label>
+            <Input className="col-span-3" value={name} onChange={e => setName(e.target.value)} />
+          </div>
+          <div className="grid grid-cols-4 items-center gap-4">
+            <Label className="text-right">Initiative</Label>
+            <Input type="number" className="col-span-3" value={init} onChange={e => setInit(e.target.value)} />
+          </div>
+          <div className="grid grid-cols-4 items-center gap-4">
+            <Label className="text-right">HP (Opt)</Label>
+            <Input type="number" className="col-span-3" value={hp} onChange={e => setHp(e.target.value)} />
+          </div>
+          <div className="grid grid-cols-4 items-center gap-4">
+            <Label className="text-right">AC (Opt)</Label>
+            <Input type="number" className="col-span-3" value={ac} onChange={e => setAc(e.target.value)} />
+          </div>
+          <div className="grid grid-cols-4 items-center gap-4">
+            <Label className="text-right">Is Enemy</Label>
+            <Checkbox className="col-span-3" checked={isEnemy} onCheckedChange={(c) => setIsEnemy(!!c)} />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button onClick={handleAdd} disabled={!name || !init || addInit.isPending}>Add</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

@@ -1,0 +1,141 @@
+import type {
+  CharacterRow,
+  InventoryItemRow,
+  InitiativeEntryRow,
+  ChatMessage as ChatMessageRow,
+  SessionMember as SessionMemberRow,
+} from "@workspace/db";
+import { computeDerived, type EquippedItem } from "./rules";
+
+export function toApiInventoryItem(row: InventoryItemRow) {
+  return {
+    id: row.id,
+    characterId: row.characterId,
+    name: row.name,
+    itemType: row.itemType as
+      | "weapon"
+      | "armor"
+      | "shield"
+      | "gear"
+      | "consumable"
+      | "treasure",
+    quantity: row.quantity,
+    equipped: row.equipped,
+    description: row.description,
+    weight: row.weight ?? undefined,
+    armorClass: row.armorClass,
+    armorClassBonus: row.armorClassBonus,
+    maxDexBonus: row.maxDexBonus,
+    damage: row.damage,
+    damageType: row.damageType,
+    properties: row.properties ?? [],
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+export function toApiCharacter(
+  row: CharacterRow,
+  items: InventoryItemRow[],
+  ownerName?: string | null,
+) {
+  const equipped: EquippedItem[] = items.map((i) => ({
+    itemType: i.itemType,
+    equipped: i.equipped,
+    armorClass: i.armorClass,
+    armorClassBonus: i.armorClassBonus,
+    maxDexBonus: i.maxDexBonus,
+  }));
+
+  const derived = computeDerived(
+    {
+      strength: row.strength,
+      dexterity: row.dexterity,
+      constitution: row.constitution,
+      intelligence: row.intelligence,
+      wisdom: row.wisdom,
+      charisma: row.charisma,
+    },
+    row.level,
+    row.skillProficiencies ?? [],
+    row.savingThrowProficiencies ?? [],
+    equipped,
+  );
+
+  return {
+    id: row.id,
+    userId: row.userId,
+    ownerName: ownerName ?? null,
+    sessionId: row.sessionId,
+    name: row.name,
+    race: row.race,
+    className: row.className,
+    background: row.background,
+    alignment: row.alignment,
+    level: row.level,
+    strength: row.strength,
+    dexterity: row.dexterity,
+    constitution: row.constitution,
+    intelligence: row.intelligence,
+    wisdom: row.wisdom,
+    charisma: row.charisma,
+    maxHp: row.maxHp,
+    currentHp: row.currentHp,
+    tempHp: row.tempHp,
+    speed: row.speed,
+    skillProficiencies: row.skillProficiencies ?? [],
+    savingThrowProficiencies: row.savingThrowProficiencies ?? [],
+    backstory: row.backstory,
+    portraitUrl: row.portraitUrl,
+    derived,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt ? row.updatedAt.toISOString() : null,
+  };
+}
+
+export function toApiMessage(row: ChatMessageRow) {
+  return {
+    id: row.id,
+    sessionId: row.sessionId,
+    userId: row.userId,
+    authorName: row.authorName,
+    content: row.content,
+    kind: row.kind as "text" | "roll" | "system",
+    roll: row.roll ?? null,
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+export function toApiMember(
+  row: SessionMemberRow,
+  displayName: string,
+  characterName: string | null,
+) {
+  return {
+    id: row.id,
+    sessionId: row.sessionId,
+    userId: row.userId,
+    displayName,
+    role: row.role as "dm" | "player",
+    characterId: row.characterId,
+    characterName,
+    joinedAt: row.joinedAt.toISOString(),
+  };
+}
+
+export function toApiInitiative(row: InitiativeEntryRow) {
+  return {
+    id: row.id,
+    sessionId: row.sessionId,
+    name: row.name,
+    initiative: row.initiative,
+    characterId: row.characterId,
+    currentHp: row.currentHp,
+    maxHp: row.maxHp,
+    armorClass: row.armorClass,
+    isActive: row.isActive,
+    isEnemy: row.isEnemy,
+    sortOrder: row.sortOrder,
+    conditions: row.conditions ?? [],
+    createdAt: row.createdAt.toISOString(),
+  };
+}

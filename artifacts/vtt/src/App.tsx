@@ -1,0 +1,105 @@
+import { useEffect, useRef } from "react";
+import { ClerkProvider, SignIn, SignUp, Show, useClerk, useUser } from "@clerk/react";
+import { publishableKeyFromHost } from "@clerk/react/internal";
+import { shadcn } from "@clerk/themes";
+import { Switch, Route, Redirect, useLocation, Router as WouterRouter } from "wouter";
+import { QueryClientProvider, useQueryClient } from "@tanstack/react-query";
+import { queryClient } from "./lib/queryClient";
+
+import { LandingPage } from "./pages/landing";
+import { AppLayout } from "./components/layout/app-layout";
+import NotFound from "./pages/not-found";
+
+// Ensure these pages are created
+import { AppPortal } from "./pages/portal";
+import { CharactersPage } from "./pages/characters";
+import { CharacterCreatorPage } from "./pages/character-creator";
+import { CharacterSheetPage } from "./pages/character-sheet";
+import { SessionRoomPage } from "./pages/session-room";
+
+const clerkPubKey = publishableKeyFromHost(window.location.hostname, import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
+const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
+function stripBase(path: string): string { return basePath && path.startsWith(basePath) ? path.slice(basePath.length) || "/" : path; }
+if (!clerkPubKey) { throw new Error("Missing VITE_CLERK_PUBLISHABLE_KEY"); }
+
+const clerkAppearance = {
+  theme: shadcn,
+  cssLayerName: "clerk",
+  options: {
+    logoPlacement: "inside" as const,
+    logoLinkUrl: basePath || "/",
+    logoImageUrl: `${window.location.origin}${basePath}/logo.svg`
+  },
+  variables: {
+    colorPrimary: "hsl(270 60% 60%)",
+    colorBackground: "hsl(260 20% 8%)",
+    colorInputBackground: "hsl(260 20% 24%)",
+    colorInputText: "hsl(0 0% 98%)",
+    colorText: "hsl(0 0% 98%)",
+    colorTextSecondary: "hsl(260 10% 70%)",
+  },
+  elements: {
+    cardBox: "bg-card border border-border shadow-xl",
+    card: "bg-transparent",
+    footer: "bg-transparent",
+    formButtonPrimary: "bg-primary text-primary-foreground hover:bg-primary/90",
+  }
+};
+
+function SignInPage() { return (<div className="flex min-h-[100dvh] items-center justify-center bg-background px-4"><SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} /></div>); }
+function SignUpPage() { return (<div className="flex min-h-[100dvh] items-center justify-center bg-background px-4"><SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} /></div>); }
+
+function HomeRedirect() { return (<><Show when="signed-in"><Redirect to="/app" /></Show><Show when="signed-out"><LandingPage /></Show></>); }
+function RequireAuth({ children }: { children: React.ReactNode }) { return (<><Show when="signed-in"><AppLayout>{children}</AppLayout></Show><Show when="signed-out"><Redirect to="/" /></Show></>); }
+
+function ClerkQueryClientCacheInvalidator() { 
+  const { addListener } = useClerk(); 
+  const qc = useQueryClient(); 
+  const prev = useRef<string | null | undefined>(undefined); 
+  useEffect(() => { 
+    const unsub = addListener(({ user }) => { 
+      const id = user?.id ?? null; 
+      if (prev.current !== undefined && prev.current !== id) qc.clear(); 
+      prev.current = id; 
+    }); 
+    return unsub; 
+  }, [addListener, qc]); 
+  return null; 
+}
+
+function ClerkProviderWithRoutes() {
+  const [, setLocation] = useLocation();
+  return (
+    <ClerkProvider 
+      publishableKey={clerkPubKey} 
+      proxyUrl={clerkProxyUrl} 
+      appearance={clerkAppearance} 
+      signInUrl={`${basePath}/sign-in`} 
+      signUpUrl={`${basePath}/sign-up`} 
+      localization={{ 
+        signIn: { start: { title: "Welcome back", subtitle: "Return to your realms" } }, 
+        signUp: { start: { title: "Create your account", subtitle: "Begin your adventure" } } 
+      }} 
+      routerPush={(to) => setLocation(stripBase(to))} 
+      routerReplace={(to) => setLocation(stripBase(to), { replace: true })}
+    >
+      <QueryClientProvider client={queryClient}>
+        <ClerkQueryClientCacheInvalidator />
+        <Switch>
+          <Route path="/" component={HomeRedirect} />
+          <Route path="/sign-in/*?" component={SignInPage} />
+          <Route path="/sign-up/*?" component={SignUpPage} />
+          <Route path="/app">{() => <RequireAuth><AppPortal /></RequireAuth>}</Route>
+          <Route path="/characters">{() => <RequireAuth><CharactersPage /></RequireAuth>}</Route>
+          <Route path="/characters/new">{() => <RequireAuth><CharacterCreatorPage /></RequireAuth>}</Route>
+          <Route path="/characters/:id">{(p) => <RequireAuth><CharacterSheetPage id={p.id} /></RequireAuth>}</Route>
+          <Route path="/sessions/:id">{(p) => <RequireAuth><SessionRoomPage id={p.id} /></RequireAuth>}</Route>
+          <Route component={NotFound} />
+        </Switch>
+      </QueryClientProvider>
+    </ClerkProvider>
+  );
+}
+
+export default function App() { return (<WouterRouter base={basePath}><ClerkProviderWithRoutes /></WouterRouter>); }

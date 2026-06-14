@@ -1,0 +1,100 @@
+import { Link } from "wouter";
+import { Plus, Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useListCharacters } from "@workspace/api-client-react";
+import { useState } from "react";
+
+export function CharactersPage() {
+  const { data: characters, isLoading } = useListCharacters();
+  const [search, setSearch] = useState("");
+
+  if (isLoading) {
+    return (
+      <div className="p-8 animate-pulse flex flex-col gap-8 max-w-7xl mx-auto">
+        <div className="h-10 bg-muted w-1/4 rounded-lg"></div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="h-32 bg-muted rounded-xl"></div>
+          <div className="h-32 bg-muted rounded-xl"></div>
+          <div className="h-32 bg-muted rounded-xl"></div>
+        </div>
+      </div>
+    );
+  }
+
+  const filtered = characters?.filter(c => c.name.toLowerCase().includes(search.toLowerCase()) || c.className.toLowerCase().includes(search.toLowerCase())) || [];
+
+  return (
+    <div className="p-8 max-w-7xl mx-auto space-y-8 animate-in fade-in duration-500">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-4xl font-bold font-serif tracking-tight text-foreground">Characters</h1>
+          <p className="text-muted-foreground mt-1">Manage your heroes across all campaigns.</p>
+        </div>
+        <Link href="/characters/new">
+          <Button className="gap-2">
+            <Plus className="w-4 h-4" /> Create Character
+          </Button>
+        </Link>
+      </div>
+
+      <div className="relative max-w-md">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+        <Input 
+          placeholder="Search characters..." 
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          className="pl-9"
+        />
+      </div>
+
+      {filtered.length === 0 ? (
+        <div className="text-center py-20 bg-muted/20 rounded-xl border border-dashed border-border">
+          <h3 className="text-lg font-medium text-foreground">No characters found</h3>
+          <p className="text-muted-foreground mb-4">You don't have any characters matching your search.</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          {filtered.map(char => (
+            <Link key={char.id} href={`/characters/${char.id}`}>
+              <Card className="hover-elevate cursor-pointer transition-colors hover:border-primary/50 group h-full flex flex-col">
+                <CardHeader className="flex flex-row items-center gap-4 space-y-0 pb-4">
+                  <div className="w-16 h-16 rounded-lg bg-muted overflow-hidden flex-shrink-0 border border-border">
+                    {char.portraitUrl ? (
+                      <img src={char.portraitUrl} alt={char.name} className="w-full h-full object-cover" />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center bg-primary/10 text-primary font-bold text-xl">
+                        {char.name.charAt(0)}
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <CardTitle className="truncate group-hover:text-primary transition-colors text-xl font-serif">{char.name}</CardTitle>
+                    <CardDescription className="truncate mt-1">Level {char.level} {char.race} {char.className}</CardDescription>
+                  </div>
+                </CardHeader>
+                <CardContent className="flex-1 bg-muted/10 pt-4 rounded-b-xl border-t border-border mt-auto">
+                  <div className="grid grid-cols-3 gap-2 text-center text-sm">
+                    <div>
+                      <div className="text-muted-foreground text-xs font-semibold uppercase tracking-wider">HP</div>
+                      <div className="font-medium">{char.currentHp}/{char.maxHp}</div>
+                    </div>
+                    <div>
+                      <div className="text-muted-foreground text-xs font-semibold uppercase tracking-wider">AC</div>
+                      <div className="font-medium">{char.derived.armorClass}</div>
+                    </div>
+                    <div>
+                      <div className="text-muted-foreground text-xs font-semibold uppercase tracking-wider">Init</div>
+                      <div className="font-medium">{char.derived.initiative >= 0 ? `+${char.derived.initiative}` : char.derived.initiative}</div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
