@@ -830,6 +830,123 @@ export interface PortraitResult {
   portraitUrl: string;
 }
 
+export type CompendiumEntrySource = typeof CompendiumEntrySource[keyof typeof CompendiumEntrySource];
+
+
+export const CompendiumEntrySource = {
+  srd: 'srd',
+  homebrew: 'homebrew',
+} as const;
+
+export type CompendiumEntryData = { [key: string]: unknown };
+
+export interface CompendiumEntry {
+  id: string;
+  category: string;
+  name: string;
+  source: CompendiumEntrySource;
+  /** @nullable */
+  level?: number | null;
+  /** @nullable */
+  school?: string | null;
+  classes?: string[];
+  /** @nullable */
+  challengeRating?: number | null;
+  /** @nullable */
+  monsterType?: string | null;
+  /** @nullable */
+  rarity?: string | null;
+  /** @nullable */
+  summary?: string | null;
+  data: CompendiumEntryData;
+}
+
+export interface CompendiumFacets {
+  schools: string[];
+  classes: string[];
+  monsterTypes: string[];
+  rarities: string[];
+  levels: number[];
+  challengeRatings: number[];
+}
+
+export type CompendiumEntryInputData = { [key: string]: unknown };
+
+export interface CompendiumEntryInput {
+  /** @minLength 1 */
+  name: string;
+  /** @nullable */
+  summary?: string | null;
+  /** @nullable */
+  level?: number | null;
+  /** @nullable */
+  school?: string | null;
+  classes?: string[];
+  /** @nullable */
+  challengeRating?: number | null;
+  /** @nullable */
+  monsterType?: string | null;
+  /** @nullable */
+  rarity?: string | null;
+  /** @nullable */
+  sessionId?: string | null;
+  data?: CompendiumEntryInputData;
+}
+
+export type CompendiumEntryUpdateData = { [key: string]: unknown };
+
+export interface CompendiumEntryUpdate {
+  /** @minLength 1 */
+  name?: string;
+  /** @nullable */
+  summary?: string | null;
+  /** @nullable */
+  level?: number | null;
+  /** @nullable */
+  school?: string | null;
+  classes?: string[];
+  /** @nullable */
+  challengeRating?: number | null;
+  /** @nullable */
+  monsterType?: string | null;
+  /** @nullable */
+  rarity?: string | null;
+  data?: CompendiumEntryUpdateData;
+}
+
+export type CompendiumImportEntryData = { [key: string]: unknown };
+
+export interface CompendiumImportEntry {
+  category: string;
+  /** @minLength 1 */
+  name: string;
+  /** @nullable */
+  summary?: string | null;
+  /** @nullable */
+  level?: number | null;
+  /** @nullable */
+  school?: string | null;
+  classes?: string[];
+  /** @nullable */
+  challengeRating?: number | null;
+  /** @nullable */
+  monsterType?: string | null;
+  /** @nullable */
+  rarity?: string | null;
+  data?: CompendiumImportEntryData;
+}
+
+export interface CompendiumImport {
+  /** @nullable */
+  sessionId?: string | null;
+  entries: CompendiumImportEntry[];
+}
+
+export interface CompendiumImportResult {
+  imported: number;
+  errors: string[];
+}
+
 /**
  * Unauthorized
  */
@@ -844,4 +961,23 @@ export type NotFoundResponse = Error;
  * Bad request
  */
 export type BadRequestResponse = Error;
+
+export type ListCompendiumParams = {
+search?: string;
+source?: ListCompendiumSource;
+level?: number;
+school?: string;
+className?: string;
+challengeRating?: number;
+monsterType?: string;
+rarity?: string;
+};
+
+export type ListCompendiumSource = typeof ListCompendiumSource[keyof typeof ListCompendiumSource];
+
+
+export const ListCompendiumSource = {
+  srd: 'srd',
+  homebrew: 'homebrew',
+} as const;
 

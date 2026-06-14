@@ -1726,3 +1726,179 @@ export const GeneratePortraitResponse = zod.object({
 })
 
 
+/**
+ * @summary Bulk import homebrew compendium entries from a JSON payload
+ */
+
+
+
+export const ImportCompendiumBody = zod.object({
+  "sessionId": zod.string().nullish(),
+  "entries": zod.array(zod.object({
+  "category": zod.string(),
+  "name": zod.string().min(1),
+  "summary": zod.string().nullish(),
+  "level": zod.number().nullish(),
+  "school": zod.string().nullish(),
+  "classes": zod.array(zod.string()).optional(),
+  "challengeRating": zod.number().nullish(),
+  "monsterType": zod.string().nullish(),
+  "rarity": zod.string().nullish(),
+  "data": zod.record(zod.string(), zod.unknown()).optional()
+}))
+})
+
+export const ImportCompendiumResponse = zod.object({
+  "imported": zod.number(),
+  "errors": zod.array(zod.string())
+})
+
+
+/**
+ * @summary List compendium entries (SRD + homebrew) in a category
+ */
+export const ListCompendiumParams = zod.object({
+  "category": zod.coerce.string()
+})
+
+export const ListCompendiumQueryParams = zod.object({
+  "search": zod.coerce.string().optional(),
+  "source": zod.enum(['srd', 'homebrew']).optional(),
+  "level": zod.coerce.number().optional(),
+  "school": zod.coerce.string().optional(),
+  "className": zod.coerce.string().optional(),
+  "challengeRating": zod.coerce.number().optional(),
+  "monsterType": zod.coerce.string().optional(),
+  "rarity": zod.coerce.string().optional()
+})
+
+export const ListCompendiumResponseItem = zod.object({
+  "id": zod.string(),
+  "category": zod.string(),
+  "name": zod.string(),
+  "source": zod.enum(['srd', 'homebrew']),
+  "level": zod.number().nullish(),
+  "school": zod.string().nullish(),
+  "classes": zod.array(zod.string()).optional(),
+  "challengeRating": zod.number().nullish(),
+  "monsterType": zod.string().nullish(),
+  "rarity": zod.string().nullish(),
+  "summary": zod.string().nullish(),
+  "data": zod.record(zod.string(), zod.unknown())
+})
+export const ListCompendiumResponse = zod.array(ListCompendiumResponseItem)
+
+
+/**
+ * @summary Create a homebrew compendium entry
+ */
+export const CreateCompendiumEntryParams = zod.object({
+  "category": zod.coerce.string()
+})
+
+
+
+
+export const CreateCompendiumEntryBody = zod.object({
+  "name": zod.string().min(1),
+  "summary": zod.string().nullish(),
+  "level": zod.number().nullish(),
+  "school": zod.string().nullish(),
+  "classes": zod.array(zod.string()).optional(),
+  "challengeRating": zod.number().nullish(),
+  "monsterType": zod.string().nullish(),
+  "rarity": zod.string().nullish(),
+  "sessionId": zod.string().nullish(),
+  "data": zod.record(zod.string(), zod.unknown()).optional()
+})
+
+
+/**
+ * @summary Distinct filter facet values for a category
+ */
+export const GetCompendiumFacetsParams = zod.object({
+  "category": zod.coerce.string()
+})
+
+export const GetCompendiumFacetsResponse = zod.object({
+  "schools": zod.array(zod.string()),
+  "classes": zod.array(zod.string()),
+  "monsterTypes": zod.array(zod.string()),
+  "rarities": zod.array(zod.string()),
+  "levels": zod.array(zod.number()),
+  "challengeRatings": zod.array(zod.number())
+})
+
+
+/**
+ * @summary Get a single compendium entry
+ */
+export const GetCompendiumEntryParams = zod.object({
+  "category": zod.coerce.string(),
+  "entryId": zod.coerce.string()
+})
+
+export const GetCompendiumEntryResponse = zod.object({
+  "id": zod.string(),
+  "category": zod.string(),
+  "name": zod.string(),
+  "source": zod.enum(['srd', 'homebrew']),
+  "level": zod.number().nullish(),
+  "school": zod.string().nullish(),
+  "classes": zod.array(zod.string()).optional(),
+  "challengeRating": zod.number().nullish(),
+  "monsterType": zod.string().nullish(),
+  "rarity": zod.string().nullish(),
+  "summary": zod.string().nullish(),
+  "data": zod.record(zod.string(), zod.unknown())
+})
+
+
+/**
+ * @summary Update a homebrew compendium entry
+ */
+export const UpdateCompendiumEntryParams = zod.object({
+  "category": zod.coerce.string(),
+  "entryId": zod.coerce.string()
+})
+
+
+
+
+export const UpdateCompendiumEntryBody = zod.object({
+  "name": zod.string().min(1).optional(),
+  "summary": zod.string().nullish(),
+  "level": zod.number().nullish(),
+  "school": zod.string().nullish(),
+  "classes": zod.array(zod.string()).optional(),
+  "challengeRating": zod.number().nullish(),
+  "monsterType": zod.string().nullish(),
+  "rarity": zod.string().nullish(),
+  "data": zod.record(zod.string(), zod.unknown()).optional()
+})
+
+export const UpdateCompendiumEntryResponse = zod.object({
+  "id": zod.string(),
+  "category": zod.string(),
+  "name": zod.string(),
+  "source": zod.enum(['srd', 'homebrew']),
+  "level": zod.number().nullish(),
+  "school": zod.string().nullish(),
+  "classes": zod.array(zod.string()).optional(),
+  "challengeRating": zod.number().nullish(),
+  "monsterType": zod.string().nullish(),
+  "rarity": zod.string().nullish(),
+  "summary": zod.string().nullish(),
+  "data": zod.record(zod.string(), zod.unknown())
+})
+
+
+/**
+ * @summary Delete a homebrew compendium entry
+ */
+export const DeleteCompendiumEntryParams = zod.object({
+  "category": zod.coerce.string(),
+  "entryId": zod.coerce.string()
+})
+
+

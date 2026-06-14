@@ -1,0 +1,50 @@
+[
+  {
+    "category": "spells",
+    "count": 319
+  },
+  {
+    "category": "monsters",
+    "count": 334
+  },
+  {
+    "category": "magic-items",
+    "count": 362
+  },
+  {
+    "category": "equipment",
+    "count": 237
+  },
+  {
+    "category": "feats",
+    "count": 1
+  },
+  {
+    "category": "conditions",
+    "count": 15
+  },
+  {
+    "category": "damage-types",
+    "count": 13
+  },
+  {
+    "category": "races",
+    "count": 9
+  },
+  {
+    "category": "subraces",
+    "count": 4
+  },
+  {
+    "category": "classes",
+    "count": 12
+  },
+  {
+    "category": "subclasses",
+    "count": 12
+  },
+  {
+    "category": "backgrounds",
+    "count": 1
+  }
+]

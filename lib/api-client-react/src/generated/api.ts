@@ -30,6 +30,12 @@ import type {
   CharacterUpdate,
   ChatMessage,
   ClassRef,
+  CompendiumEntry,
+  CompendiumEntryInput,
+  CompendiumEntryUpdate,
+  CompendiumFacets,
+  CompendiumImport,
+  CompendiumImportResult,
   Dashboard,
   EncounterInput,
   EquipmentRef,
@@ -46,6 +52,7 @@ import type {
   InventoryItem,
   InventoryItemInput,
   InventoryItemUpdate,
+  ListCompendiumParams,
   MapInput,
   MapToken,
   MapTokenInput,
@@ -4436,5 +4443,542 @@ export const useGeneratePortrait = <TError = ErrorType<BadRequestResponse | Unau
         TContext
       > => {
       return useMutation(getGeneratePortraitMutationOptions(options));
+    }
+
+export const getImportCompendiumUrl = () => {
+
+
+
+
+  return `/api/compendium/import`
+}
+
+/**
+ * @summary Bulk import homebrew compendium entries from a JSON payload
+ */
+export const importCompendium = async (compendiumImport: CompendiumImport, options?: RequestInit): Promise<CompendiumImportResult> => {
+
+  return customFetch<CompendiumImportResult>(getImportCompendiumUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      compendiumImport,)
+  }
+);}
+
+
+
+
+export const getImportCompendiumMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof importCompendium>>, TError,{data: BodyType<CompendiumImport>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof importCompendium>>, TError,{data: BodyType<CompendiumImport>}, TContext> => {
+
+const mutationKey = ['importCompendium'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof importCompendium>>, {data: BodyType<CompendiumImport>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  importCompendium(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ImportCompendiumMutationResult = NonNullable<Awaited<ReturnType<typeof importCompendium>>>
+    export type ImportCompendiumMutationBody = BodyType<CompendiumImport>
+    export type ImportCompendiumMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse>
+
+    /**
+ * @summary Bulk import homebrew compendium entries from a JSON payload
+ */
+export const useImportCompendium = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof importCompendium>>, TError,{data: BodyType<CompendiumImport>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof importCompendium>>,
+        TError,
+        {data: BodyType<CompendiumImport>},
+        TContext
+      > => {
+      return useMutation(getImportCompendiumMutationOptions(options));
+    }
+
+export const getListCompendiumUrl = (category: string,
+    params?: ListCompendiumParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/compendium/${category}?${stringifiedParams}` : `/api/compendium/${category}`
+}
+
+/**
+ * @summary List compendium entries (SRD + homebrew) in a category
+ */
+export const listCompendium = async (category: string,
+    params?: ListCompendiumParams, options?: RequestInit): Promise<CompendiumEntry[]> => {
+
+  return customFetch<CompendiumEntry[]>(getListCompendiumUrl(category,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListCompendiumQueryKey = (category: string,
+    params?: ListCompendiumParams,) => {
+    return [
+    `/api/compendium/${category}`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListCompendiumQueryOptions = <TData = Awaited<ReturnType<typeof listCompendium>>, TError = ErrorType<BadRequestResponse | UnauthorizedResponse>>(category: string,
+    params?: ListCompendiumParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCompendium>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListCompendiumQueryKey(category,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCompendium>>> = ({ signal }) => listCompendium(category,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(category), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCompendium>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListCompendiumQueryResult = NonNullable<Awaited<ReturnType<typeof listCompendium>>>
+export type ListCompendiumQueryError = ErrorType<BadRequestResponse | UnauthorizedResponse>
+
+
+/**
+ * @summary List compendium entries (SRD + homebrew) in a category
+ */
+
+export function useListCompendium<TData = Awaited<ReturnType<typeof listCompendium>>, TError = ErrorType<BadRequestResponse | UnauthorizedResponse>>(
+ category: string,
+    params?: ListCompendiumParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCompendium>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListCompendiumQueryOptions(category,params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreateCompendiumEntryUrl = (category: string,) => {
+
+
+
+
+  return `/api/compendium/${category}`
+}
+
+/**
+ * @summary Create a homebrew compendium entry
+ */
+export const createCompendiumEntry = async (category: string,
+    compendiumEntryInput: CompendiumEntryInput, options?: RequestInit): Promise<CompendiumEntry> => {
+
+  return customFetch<CompendiumEntry>(getCreateCompendiumEntryUrl(category),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      compendiumEntryInput,)
+  }
+);}
+
+
+
+
+export const getCreateCompendiumEntryMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCompendiumEntry>>, TError,{category: string;data: BodyType<CompendiumEntryInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createCompendiumEntry>>, TError,{category: string;data: BodyType<CompendiumEntryInput>}, TContext> => {
+
+const mutationKey = ['createCompendiumEntry'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createCompendiumEntry>>, {category: string;data: BodyType<CompendiumEntryInput>}> = (props) => {
+          const {category,data} = props ?? {};
+
+          return  createCompendiumEntry(category,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateCompendiumEntryMutationResult = NonNullable<Awaited<ReturnType<typeof createCompendiumEntry>>>
+    export type CreateCompendiumEntryMutationBody = BodyType<CompendiumEntryInput>
+    export type CreateCompendiumEntryMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse>
+
+    /**
+ * @summary Create a homebrew compendium entry
+ */
+export const useCreateCompendiumEntry = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCompendiumEntry>>, TError,{category: string;data: BodyType<CompendiumEntryInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createCompendiumEntry>>,
+        TError,
+        {category: string;data: BodyType<CompendiumEntryInput>},
+        TContext
+      > => {
+      return useMutation(getCreateCompendiumEntryMutationOptions(options));
+    }
+
+export const getGetCompendiumFacetsUrl = (category: string,) => {
+
+
+
+
+  return `/api/compendium/${category}/facets`
+}
+
+/**
+ * @summary Distinct filter facet values for a category
+ */
+export const getCompendiumFacets = async (category: string, options?: RequestInit): Promise<CompendiumFacets> => {
+
+  return customFetch<CompendiumFacets>(getGetCompendiumFacetsUrl(category),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCompendiumFacetsQueryKey = (category: string,) => {
+    return [
+    `/api/compendium/${category}/facets`
+    ] as const;
+    }
+
+
+export const getGetCompendiumFacetsQueryOptions = <TData = Awaited<ReturnType<typeof getCompendiumFacets>>, TError = ErrorType<BadRequestResponse | UnauthorizedResponse>>(category: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCompendiumFacets>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCompendiumFacetsQueryKey(category);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCompendiumFacets>>> = ({ signal }) => getCompendiumFacets(category, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(category), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCompendiumFacets>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCompendiumFacetsQueryResult = NonNullable<Awaited<ReturnType<typeof getCompendiumFacets>>>
+export type GetCompendiumFacetsQueryError = ErrorType<BadRequestResponse | UnauthorizedResponse>
+
+
+/**
+ * @summary Distinct filter facet values for a category
+ */
+
+export function useGetCompendiumFacets<TData = Awaited<ReturnType<typeof getCompendiumFacets>>, TError = ErrorType<BadRequestResponse | UnauthorizedResponse>>(
+ category: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCompendiumFacets>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCompendiumFacetsQueryOptions(category,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetCompendiumEntryUrl = (category: string,
+    entryId: string,) => {
+
+
+
+
+  return `/api/compendium/${category}/${entryId}`
+}
+
+/**
+ * @summary Get a single compendium entry
+ */
+export const getCompendiumEntry = async (category: string,
+    entryId: string, options?: RequestInit): Promise<CompendiumEntry> => {
+
+  return customFetch<CompendiumEntry>(getGetCompendiumEntryUrl(category,entryId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCompendiumEntryQueryKey = (category: string,
+    entryId: string,) => {
+    return [
+    `/api/compendium/${category}/${entryId}`
+    ] as const;
+    }
+
+
+export const getGetCompendiumEntryQueryOptions = <TData = Awaited<ReturnType<typeof getCompendiumEntry>>, TError = ErrorType<UnauthorizedResponse | NotFoundResponse>>(category: string,
+    entryId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCompendiumEntry>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCompendiumEntryQueryKey(category,entryId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCompendiumEntry>>> = ({ signal }) => getCompendiumEntry(category,entryId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(category && entryId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCompendiumEntry>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCompendiumEntryQueryResult = NonNullable<Awaited<ReturnType<typeof getCompendiumEntry>>>
+export type GetCompendiumEntryQueryError = ErrorType<UnauthorizedResponse | NotFoundResponse>
+
+
+/**
+ * @summary Get a single compendium entry
+ */
+
+export function useGetCompendiumEntry<TData = Awaited<ReturnType<typeof getCompendiumEntry>>, TError = ErrorType<UnauthorizedResponse | NotFoundResponse>>(
+ category: string,
+    entryId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCompendiumEntry>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCompendiumEntryQueryOptions(category,entryId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getUpdateCompendiumEntryUrl = (category: string,
+    entryId: string,) => {
+
+
+
+
+  return `/api/compendium/${category}/${entryId}`
+}
+
+/**
+ * @summary Update a homebrew compendium entry
+ */
+export const updateCompendiumEntry = async (category: string,
+    entryId: string,
+    compendiumEntryUpdate: CompendiumEntryUpdate, options?: RequestInit): Promise<CompendiumEntry> => {
+
+  return customFetch<CompendiumEntry>(getUpdateCompendiumEntryUrl(category,entryId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      compendiumEntryUpdate,)
+  }
+);}
+
+
+
+
+export const getUpdateCompendiumEntryMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCompendiumEntry>>, TError,{category: string;entryId: string;data: BodyType<CompendiumEntryUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateCompendiumEntry>>, TError,{category: string;entryId: string;data: BodyType<CompendiumEntryUpdate>}, TContext> => {
+
+const mutationKey = ['updateCompendiumEntry'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateCompendiumEntry>>, {category: string;entryId: string;data: BodyType<CompendiumEntryUpdate>}> = (props) => {
+          const {category,entryId,data} = props ?? {};
+
+          return  updateCompendiumEntry(category,entryId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateCompendiumEntryMutationResult = NonNullable<Awaited<ReturnType<typeof updateCompendiumEntry>>>
+    export type UpdateCompendiumEntryMutationBody = BodyType<CompendiumEntryUpdate>
+    export type UpdateCompendiumEntryMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse | NotFoundResponse>
+
+    /**
+ * @summary Update a homebrew compendium entry
+ */
+export const useUpdateCompendiumEntry = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCompendiumEntry>>, TError,{category: string;entryId: string;data: BodyType<CompendiumEntryUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateCompendiumEntry>>,
+        TError,
+        {category: string;entryId: string;data: BodyType<CompendiumEntryUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateCompendiumEntryMutationOptions(options));
+    }
+
+export const getDeleteCompendiumEntryUrl = (category: string,
+    entryId: string,) => {
+
+
+
+
+  return `/api/compendium/${category}/${entryId}`
+}
+
+/**
+ * @summary Delete a homebrew compendium entry
+ */
+export const deleteCompendiumEntry = async (category: string,
+    entryId: string, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteCompendiumEntryUrl(category,entryId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteCompendiumEntryMutationOptions = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCompendiumEntry>>, TError,{category: string;entryId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteCompendiumEntry>>, TError,{category: string;entryId: string}, TContext> => {
+
+const mutationKey = ['deleteCompendiumEntry'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteCompendiumEntry>>, {category: string;entryId: string}> = (props) => {
+          const {category,entryId} = props ?? {};
+
+          return  deleteCompendiumEntry(category,entryId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteCompendiumEntryMutationResult = NonNullable<Awaited<ReturnType<typeof deleteCompendiumEntry>>>
+
+    export type DeleteCompendiumEntryMutationError = ErrorType<UnauthorizedResponse | NotFoundResponse>
+
+    /**
+ * @summary Delete a homebrew compendium entry
+ */
+export const useDeleteCompendiumEntry = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCompendiumEntry>>, TError,{category: string;entryId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteCompendiumEntry>>,
+        TError,
+        {category: string;entryId: string},
+        TContext
+      > => {
+      return useMutation(getDeleteCompendiumEntryMutationOptions(options));
     }
 

@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build as esbuild } from "esbuild";
 import esbuildPluginPino from "esbuild-plugin-pino";
-import { rm } from "node:fs/promises";
+import { rm, cp } from "node:fs/promises";
 
 // Plugins (e.g. 'esbuild-plugin-pino') may use `require` to resolve dependencies
 globalThis.require = createRequire(import.meta.url);
@@ -118,6 +118,14 @@ globalThis.__dirname = __bannerPath.dirname(globalThis.__filename);
     `,
     },
   });
+
+  // Ship the static SRD 5.1 compendium JSON alongside the bundle. The runtime
+  // loader reads these from dist/srd (see src/lib/dnd/srd/index.ts).
+  await cp(
+    path.resolve(artifactDir, "src/lib/dnd/srd"),
+    path.resolve(distDir, "srd"),
+    { recursive: true },
+  );
 }
 
 buildAll().catch((err) => {

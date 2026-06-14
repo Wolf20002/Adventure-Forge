@@ -10,6 +10,7 @@ import referenceRouter from "./reference";
 import mapsRouter from "./maps";
 import storageRouter from "./storage";
 import aiRouter from "./ai";
+import compendiumRouter from "./compendium";
 
 const router: IRouter = Router();
 
@@ -25,5 +26,6 @@ router.use(referenceRouter);
 router.use(mapsRouter);
 router.use(storageRouter);
 router.use(aiRouter);
+router.use(compendiumRouter);
 
 export default router;

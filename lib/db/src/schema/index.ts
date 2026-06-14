@@ -10,3 +10,4 @@ export * from "./mapTokens";
 export * from "./npcs";
 export * from "./sessionRecaps";
 export * from "./adventureHooks";
+export * from "./compendiumEntries";

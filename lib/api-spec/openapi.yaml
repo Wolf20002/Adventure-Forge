@@ -26,6 +26,8 @@ tags:
     description: D&D 5E reference data
   - name: ai
     description: AI Game Master tools
+  - name: compendium
+    description: SRD 5.1 rules library and homebrew content
 paths:
   /healthz:
     get:
@@ -1174,6 +1176,229 @@ paths:
                 $ref: "#/components/schemas/PortraitResult"
         "400":
           $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /compendium/import:
+    post:
+      operationId: importCompendium
+      tags: [compendium]
+      summary: Bulk import homebrew compendium entries from a JSON payload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompendiumImport"
+      responses:
+        "200":
+          description: Import result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompendiumImportResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /compendium/{category}:
+    get:
+      operationId: listCompendium
+      tags: [compendium]
+      summary: List compendium entries (SRD + homebrew) in a category
+      parameters:
+        - name: category
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: source
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [srd, homebrew]
+        - name: level
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: school
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: className
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: challengeRating
+          in: query
+          required: false
+          schema:
+            type: number
+        - name: monsterType
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: rarity
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CompendiumEntry"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: createCompendiumEntry
+      tags: [compendium]
+      summary: Create a homebrew compendium entry
+      parameters:
+        - name: category
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompendiumEntryInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompendiumEntry"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /compendium/{category}/facets:
+    get:
+      operationId: getCompendiumFacets
+      tags: [compendium]
+      summary: Distinct filter facet values for a category
+      parameters:
+        - name: category
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Facets
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompendiumFacets"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /compendium/{category}/{entryId}:
+    get:
+      operationId: getCompendiumEntry
+      tags: [compendium]
+      summary: Get a single compendium entry
+      parameters:
+        - name: category
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: entryId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompendiumEntry"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    patch:
+      operationId: updateCompendiumEntry
+      tags: [compendium]
+      summary: Update a homebrew compendium entry
+      parameters:
+        - name: category
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: entryId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompendiumEntryUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompendiumEntry"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    delete:
+      operationId: deleteCompendiumEntry
+      tags: [compendium]
+      summary: Delete a homebrew compendium entry
+      parameters:
+        - name: category
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: entryId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
         "404":
           $ref: "#/components/responses/NotFound"
         "401":
@@ -2555,3 +2780,165 @@ components:
       properties:
         portraitUrl:
           type: string
+    CompendiumEntry:
+      type: object
+      required: [id, category, name, source, data]
+      properties:
+        id:
+          type: string
+        category:
+          type: string
+        name:
+          type: string
+        source:
+          type: string
+          enum: [srd, homebrew]
+        level:
+          type: ["integer", "null"]
+        school:
+          type: ["string", "null"]
+        classes:
+          type: array
+          items:
+            type: string
+        challengeRating:
+          type: ["number", "null"]
+        monsterType:
+          type: ["string", "null"]
+        rarity:
+          type: ["string", "null"]
+        summary:
+          type: ["string", "null"]
+        data:
+          type: object
+          additionalProperties: true
+    CompendiumFacets:
+      type: object
+      required:
+        [schools, classes, monsterTypes, rarities, levels, challengeRatings]
+      properties:
+        schools:
+          type: array
+          items:
+            type: string
+        classes:
+          type: array
+          items:
+            type: string
+        monsterTypes:
+          type: array
+          items:
+            type: string
+        rarities:
+          type: array
+          items:
+            type: string
+        levels:
+          type: array
+          items:
+            type: integer
+        challengeRatings:
+          type: array
+          items:
+            type: number
+    CompendiumEntryInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        summary:
+          type: ["string", "null"]
+        level:
+          type: ["integer", "null"]
+        school:
+          type: ["string", "null"]
+        classes:
+          type: array
+          items:
+            type: string
+        challengeRating:
+          type: ["number", "null"]
+        monsterType:
+          type: ["string", "null"]
+        rarity:
+          type: ["string", "null"]
+        sessionId:
+          type: ["string", "null"]
+        data:
+          type: object
+          additionalProperties: true
+    CompendiumEntryUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        summary:
+          type: ["string", "null"]
+        level:
+          type: ["integer", "null"]
+        school:
+          type: ["string", "null"]
+        classes:
+          type: array
+          items:
+            type: string
+        challengeRating:
+          type: ["number", "null"]
+        monsterType:
+          type: ["string", "null"]
+        rarity:
+          type: ["string", "null"]
+        data:
+          type: object
+          additionalProperties: true
+    CompendiumImport:
+      type: object
+      required: [entries]
+      properties:
+        sessionId:
+          type: ["string", "null"]
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/CompendiumImportEntry"
+    CompendiumImportEntry:
+      type: object
+      required: [category, name]
+      properties:
+        category:
+          type: string
+        name:
+          type: string
+          minLength: 1
+        summary:
+          type: ["string", "null"]
+        level:
+          type: ["integer", "null"]
+        school:
+          type: ["string", "null"]
+        classes:
+          type: array
+          items:
+            type: string
+        challengeRating:
+          type: ["number", "null"]
+        monsterType:
+          type: ["string", "null"]
+        rarity:
+          type: ["string", "null"]
+        data:
+          type: object
+          additionalProperties: true
+    CompendiumImportResult:
+      type: object
+      required: [imported, errors]
+      properties:
+        imported:
+          type: integer
+        errors:
+          type: array
+          items:
+            type: string
