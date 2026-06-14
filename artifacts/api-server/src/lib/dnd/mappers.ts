@@ -7,6 +7,7 @@ import type {
   GameMapRow,
   MapTokenRow,
   NpcRow,
+  MonsterLibraryRow,
   SessionRecapRow,
   AdventureHookRow,
 } from "@workspace/db";
@@ -191,6 +192,22 @@ export function toApiNpc(row: NpcRow) {
     source: row.source as "manual" | "chat",
     locationKeyword: row.locationKeyword,
     createdAt: row.createdAt.toISOString(),
+  };
+}
+
+export function toApiMonster(row: MonsterLibraryRow) {
+  return {
+    id: row.id,
+    ownerUserId: row.ownerUserId,
+    name: row.name,
+    imageUrl: row.imageUrl,
+    color: row.color,
+    size: row.size,
+    maxHp: row.maxHp,
+    description: row.description,
+    source: row.source as "ai" | "upload",
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt ? row.updatedAt.toISOString() : null,
   };
 }
 

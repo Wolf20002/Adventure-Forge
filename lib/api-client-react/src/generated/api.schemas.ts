@@ -453,6 +453,73 @@ export interface MapTokenUpdate {
   hiddenFromPlayers?: boolean;
 }
 
+export type MonsterSource = typeof MonsterSource[keyof typeof MonsterSource];
+
+
+export const MonsterSource = {
+  ai: 'ai',
+  upload: 'upload',
+} as const;
+
+export interface Monster {
+  id: string;
+  ownerUserId: string;
+  name: string;
+  /** @nullable */
+  imageUrl?: string | null;
+  color: string;
+  size: number;
+  /** @nullable */
+  maxHp?: number | null;
+  /** @nullable */
+  description?: string | null;
+  source: MonsterSource;
+  createdAt: string;
+  /** @nullable */
+  updatedAt?: string | null;
+}
+
+export type MonsterInputSource = typeof MonsterInputSource[keyof typeof MonsterInputSource];
+
+
+export const MonsterInputSource = {
+  ai: 'ai',
+  upload: 'upload',
+} as const;
+
+export interface MonsterInput {
+  /** @minLength 1 */
+  name: string;
+  imageUrl?: string;
+  color?: string;
+  size?: number;
+  maxHp?: number;
+  description?: string;
+  source?: MonsterInputSource;
+}
+
+export interface MonsterUpdate {
+  /** @minLength 1 */
+  name?: string;
+  /** @nullable */
+  imageUrl?: string | null;
+  color?: string;
+  size?: number;
+  /** @nullable */
+  maxHp?: number | null;
+  /** @nullable */
+  description?: string | null;
+}
+
+export interface MonsterImageGenerateInput {
+  /** @minLength 1 */
+  description: string;
+}
+
+export interface MonsterImageResult {
+  imageUrl: string;
+}
+
 export interface CharacterUpdate {
   /** @minLength 1 */
   name?: string;

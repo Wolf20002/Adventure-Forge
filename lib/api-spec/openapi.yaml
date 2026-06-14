@@ -868,6 +868,25 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
 
+  /tokens/{tokenId}/duplicate:
+    post:
+      operationId: duplicateMapToken
+      tags: [maps]
+      summary: Duplicate a token with an auto-incremented name (DM only)
+      parameters:
+        - $ref: "#/components/parameters/TokenId"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MapToken"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
   /sessions/{sessionId}/recap:
     post:
       operationId: generateRecap
@@ -1404,6 +1423,107 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
 
+  /monster-library/generate-image:
+    post:
+      operationId: generateMonsterImage
+      tags: [monster-library]
+      summary: Generate monster token artwork from a description (not persisted)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MonsterImageGenerateInput"
+      responses:
+        "200":
+          description: Generated image
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MonsterImageResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /monster-library:
+    get:
+      operationId: listMonsters
+      tags: [monster-library]
+      summary: List the current user's saved monsters
+      responses:
+        "200":
+          description: Monsters
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Monster"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: createMonster
+      tags: [monster-library]
+      summary: Save a monster to the current user's library
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MonsterInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Monster"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /monster-library/{monsterId}:
+    patch:
+      operationId: updateMonster
+      tags: [monster-library]
+      summary: Update a saved monster (DM owner only)
+      parameters:
+        - $ref: "#/components/parameters/MonsterId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MonsterUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Monster"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    delete:
+      operationId: deleteMonster
+      tags: [monster-library]
+      summary: Delete a saved monster (DM owner only)
+      parameters:
+        - $ref: "#/components/parameters/MonsterId"
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
 components:
   parameters:
     SessionId:
@@ -1438,6 +1558,12 @@ components:
         type: string
     TokenId:
       name: tokenId
+      in: path
+      required: true
+      schema:
+        type: string
+    MonsterId:
+      name: monsterId
       in: path
       required: true
       schema:
@@ -2227,6 +2353,82 @@ components:
             type: string
         hiddenFromPlayers:
           type: boolean
+    Monster:
+      type: object
+      required: [id, ownerUserId, name, color, size, source, createdAt]
+      properties:
+        id:
+          type: string
+        ownerUserId:
+          type: string
+        name:
+          type: string
+        imageUrl:
+          type: ["string", "null"]
+        color:
+          type: string
+        size:
+          type: integer
+        maxHp:
+          type: ["integer", "null"]
+        description:
+          type: ["string", "null"]
+        source:
+          type: string
+          enum: [ai, upload]
+        createdAt:
+          type: string
+        updatedAt:
+          type: ["string", "null"]
+    MonsterInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        imageUrl:
+          type: string
+        color:
+          type: string
+        size:
+          type: integer
+        maxHp:
+          type: integer
+        description:
+          type: string
+        source:
+          type: string
+          enum: [ai, upload]
+    MonsterUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        imageUrl:
+          type: ["string", "null"]
+        color:
+          type: string
+        size:
+          type: integer
+        maxHp:
+          type: ["integer", "null"]
+        description:
+          type: ["string", "null"]
+    MonsterImageGenerateInput:
+      type: object
+      required: [description]
+      properties:
+        description:
+          type: string
+          minLength: 1
+    MonsterImageResult:
+      type: object
+      required: [imageUrl]
+      properties:
+        imageUrl:
+          type: string
     CharacterUpdate:
       type: object
       properties:

@@ -59,6 +59,11 @@ import type {
   MapTokenUpdate,
   MapUpdate,
   MessageInput,
+  Monster,
+  MonsterImageGenerateInput,
+  MonsterImageResult,
+  MonsterInput,
+  MonsterUpdate,
   NotFoundResponse,
   Npc,
   NpcGenerateInput,
@@ -3359,6 +3364,76 @@ export const useDeleteMapToken = <TError = ErrorType<UnauthorizedResponse | NotF
       return useMutation(getDeleteMapTokenMutationOptions(options));
     }
 
+export const getDuplicateMapTokenUrl = (tokenId: string,) => {
+
+
+
+
+  return `/api/tokens/${tokenId}/duplicate`
+}
+
+/**
+ * @summary Duplicate a token with an auto-incremented name (DM only)
+ */
+export const duplicateMapToken = async (tokenId: string, options?: RequestInit): Promise<MapToken> => {
+
+  return customFetch<MapToken>(getDuplicateMapTokenUrl(tokenId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getDuplicateMapTokenMutationOptions = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof duplicateMapToken>>, TError,{tokenId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof duplicateMapToken>>, TError,{tokenId: string}, TContext> => {
+
+const mutationKey = ['duplicateMapToken'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof duplicateMapToken>>, {tokenId: string}> = (props) => {
+          const {tokenId} = props ?? {};
+
+          return  duplicateMapToken(tokenId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DuplicateMapTokenMutationResult = NonNullable<Awaited<ReturnType<typeof duplicateMapToken>>>
+
+    export type DuplicateMapTokenMutationError = ErrorType<UnauthorizedResponse | NotFoundResponse>
+
+    /**
+ * @summary Duplicate a token with an auto-incremented name (DM only)
+ */
+export const useDuplicateMapToken = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof duplicateMapToken>>, TError,{tokenId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof duplicateMapToken>>,
+        TError,
+        {tokenId: string},
+        TContext
+      > => {
+      return useMutation(getDuplicateMapTokenMutationOptions(options));
+    }
+
 export const getGenerateRecapUrl = (sessionId: string,) => {
 
 
@@ -4980,5 +5055,366 @@ export const useDeleteCompendiumEntry = <TError = ErrorType<UnauthorizedResponse
         TContext
       > => {
       return useMutation(getDeleteCompendiumEntryMutationOptions(options));
+    }
+
+export const getGenerateMonsterImageUrl = () => {
+
+
+
+
+  return `/api/monster-library/generate-image`
+}
+
+/**
+ * @summary Generate monster token artwork from a description (not persisted)
+ */
+export const generateMonsterImage = async (monsterImageGenerateInput: MonsterImageGenerateInput, options?: RequestInit): Promise<MonsterImageResult> => {
+
+  return customFetch<MonsterImageResult>(getGenerateMonsterImageUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      monsterImageGenerateInput,)
+  }
+);}
+
+
+
+
+export const getGenerateMonsterImageMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateMonsterImage>>, TError,{data: BodyType<MonsterImageGenerateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateMonsterImage>>, TError,{data: BodyType<MonsterImageGenerateInput>}, TContext> => {
+
+const mutationKey = ['generateMonsterImage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateMonsterImage>>, {data: BodyType<MonsterImageGenerateInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  generateMonsterImage(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateMonsterImageMutationResult = NonNullable<Awaited<ReturnType<typeof generateMonsterImage>>>
+    export type GenerateMonsterImageMutationBody = BodyType<MonsterImageGenerateInput>
+    export type GenerateMonsterImageMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse>
+
+    /**
+ * @summary Generate monster token artwork from a description (not persisted)
+ */
+export const useGenerateMonsterImage = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateMonsterImage>>, TError,{data: BodyType<MonsterImageGenerateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateMonsterImage>>,
+        TError,
+        {data: BodyType<MonsterImageGenerateInput>},
+        TContext
+      > => {
+      return useMutation(getGenerateMonsterImageMutationOptions(options));
+    }
+
+export const getListMonstersUrl = () => {
+
+
+
+
+  return `/api/monster-library`
+}
+
+/**
+ * @summary List the current user's saved monsters
+ */
+export const listMonsters = async ( options?: RequestInit): Promise<Monster[]> => {
+
+  return customFetch<Monster[]>(getListMonstersUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListMonstersQueryKey = () => {
+    return [
+    `/api/monster-library`
+    ] as const;
+    }
+
+
+export const getListMonstersQueryOptions = <TData = Awaited<ReturnType<typeof listMonsters>>, TError = ErrorType<UnauthorizedResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMonsters>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListMonstersQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMonsters>>> = ({ signal }) => listMonsters({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listMonsters>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListMonstersQueryResult = NonNullable<Awaited<ReturnType<typeof listMonsters>>>
+export type ListMonstersQueryError = ErrorType<UnauthorizedResponse>
+
+
+/**
+ * @summary List the current user's saved monsters
+ */
+
+export function useListMonsters<TData = Awaited<ReturnType<typeof listMonsters>>, TError = ErrorType<UnauthorizedResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMonsters>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListMonstersQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreateMonsterUrl = () => {
+
+
+
+
+  return `/api/monster-library`
+}
+
+/**
+ * @summary Save a monster to the current user's library
+ */
+export const createMonster = async (monsterInput: MonsterInput, options?: RequestInit): Promise<Monster> => {
+
+  return customFetch<Monster>(getCreateMonsterUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      monsterInput,)
+  }
+);}
+
+
+
+
+export const getCreateMonsterMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMonster>>, TError,{data: BodyType<MonsterInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createMonster>>, TError,{data: BodyType<MonsterInput>}, TContext> => {
+
+const mutationKey = ['createMonster'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createMonster>>, {data: BodyType<MonsterInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createMonster(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateMonsterMutationResult = NonNullable<Awaited<ReturnType<typeof createMonster>>>
+    export type CreateMonsterMutationBody = BodyType<MonsterInput>
+    export type CreateMonsterMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse>
+
+    /**
+ * @summary Save a monster to the current user's library
+ */
+export const useCreateMonster = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMonster>>, TError,{data: BodyType<MonsterInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createMonster>>,
+        TError,
+        {data: BodyType<MonsterInput>},
+        TContext
+      > => {
+      return useMutation(getCreateMonsterMutationOptions(options));
+    }
+
+export const getUpdateMonsterUrl = (monsterId: string,) => {
+
+
+
+
+  return `/api/monster-library/${monsterId}`
+}
+
+/**
+ * @summary Update a saved monster (DM owner only)
+ */
+export const updateMonster = async (monsterId: string,
+    monsterUpdate: MonsterUpdate, options?: RequestInit): Promise<Monster> => {
+
+  return customFetch<Monster>(getUpdateMonsterUrl(monsterId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      monsterUpdate,)
+  }
+);}
+
+
+
+
+export const getUpdateMonsterMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMonster>>, TError,{monsterId: string;data: BodyType<MonsterUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateMonster>>, TError,{monsterId: string;data: BodyType<MonsterUpdate>}, TContext> => {
+
+const mutationKey = ['updateMonster'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateMonster>>, {monsterId: string;data: BodyType<MonsterUpdate>}> = (props) => {
+          const {monsterId,data} = props ?? {};
+
+          return  updateMonster(monsterId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateMonsterMutationResult = NonNullable<Awaited<ReturnType<typeof updateMonster>>>
+    export type UpdateMonsterMutationBody = BodyType<MonsterUpdate>
+    export type UpdateMonsterMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse | NotFoundResponse>
+
+    /**
+ * @summary Update a saved monster (DM owner only)
+ */
+export const useUpdateMonster = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMonster>>, TError,{monsterId: string;data: BodyType<MonsterUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateMonster>>,
+        TError,
+        {monsterId: string;data: BodyType<MonsterUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateMonsterMutationOptions(options));
+    }
+
+export const getDeleteMonsterUrl = (monsterId: string,) => {
+
+
+
+
+  return `/api/monster-library/${monsterId}`
+}
+
+/**
+ * @summary Delete a saved monster (DM owner only)
+ */
+export const deleteMonster = async (monsterId: string, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteMonsterUrl(monsterId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteMonsterMutationOptions = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMonster>>, TError,{monsterId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteMonster>>, TError,{monsterId: string}, TContext> => {
+
+const mutationKey = ['deleteMonster'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteMonster>>, {monsterId: string}> = (props) => {
+          const {monsterId} = props ?? {};
+
+          return  deleteMonster(monsterId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteMonsterMutationResult = NonNullable<Awaited<ReturnType<typeof deleteMonster>>>
+
+    export type DeleteMonsterMutationError = ErrorType<UnauthorizedResponse | NotFoundResponse>
+
+    /**
+ * @summary Delete a saved monster (DM owner only)
+ */
+export const useDeleteMonster = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMonster>>, TError,{monsterId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteMonster>>,
+        TError,
+        {monsterId: string},
+        TContext
+      > => {
+      return useMutation(getDeleteMonsterMutationOptions(options));
     }
 

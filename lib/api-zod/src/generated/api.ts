@@ -1485,6 +1485,14 @@ export const DeleteMapTokenParams = zod.object({
 
 
 /**
+ * @summary Duplicate a token with an auto-incremented name (DM only)
+ */
+export const DuplicateMapTokenParams = zod.object({
+  "tokenId": zod.coerce.string()
+})
+
+
+/**
  * @summary Generate a session recap from the chat log (DM only)
  */
 export const GenerateRecapParams = zod.object({
@@ -1969,6 +1977,99 @@ export const UpdateCompendiumEntryResponse = zod.object({
 export const DeleteCompendiumEntryParams = zod.object({
   "category": zod.coerce.string(),
   "entryId": zod.coerce.string()
+})
+
+
+/**
+ * @summary Generate monster token artwork from a description (not persisted)
+ */
+
+
+
+export const GenerateMonsterImageBody = zod.object({
+  "description": zod.string().min(1)
+})
+
+export const GenerateMonsterImageResponse = zod.object({
+  "imageUrl": zod.string()
+})
+
+
+/**
+ * @summary List the current user's saved monsters
+ */
+export const ListMonstersResponseItem = zod.object({
+  "id": zod.string(),
+  "ownerUserId": zod.string(),
+  "name": zod.string(),
+  "imageUrl": zod.string().nullish(),
+  "color": zod.string(),
+  "size": zod.number(),
+  "maxHp": zod.number().nullish(),
+  "description": zod.string().nullish(),
+  "source": zod.enum(['ai', 'upload']),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string().nullish()
+})
+export const ListMonstersResponse = zod.array(ListMonstersResponseItem)
+
+
+/**
+ * @summary Save a monster to the current user's library
+ */
+
+
+
+export const CreateMonsterBody = zod.object({
+  "name": zod.string().min(1),
+  "imageUrl": zod.string().optional(),
+  "color": zod.string().optional(),
+  "size": zod.number().optional(),
+  "maxHp": zod.number().optional(),
+  "description": zod.string().optional(),
+  "source": zod.enum(['ai', 'upload']).optional()
+})
+
+
+/**
+ * @summary Update a saved monster (DM owner only)
+ */
+export const UpdateMonsterParams = zod.object({
+  "monsterId": zod.coerce.string()
+})
+
+
+
+
+export const UpdateMonsterBody = zod.object({
+  "name": zod.string().min(1).optional(),
+  "imageUrl": zod.string().nullish(),
+  "color": zod.string().optional(),
+  "size": zod.number().optional(),
+  "maxHp": zod.number().nullish(),
+  "description": zod.string().nullish()
+})
+
+export const UpdateMonsterResponse = zod.object({
+  "id": zod.string(),
+  "ownerUserId": zod.string(),
+  "name": zod.string(),
+  "imageUrl": zod.string().nullish(),
+  "color": zod.string(),
+  "size": zod.number(),
+  "maxHp": zod.number().nullish(),
+  "description": zod.string().nullish(),
+  "source": zod.enum(['ai', 'upload']),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string().nullish()
+})
+
+
+/**
+ * @summary Delete a saved monster (DM owner only)
+ */
+export const DeleteMonsterParams = zod.object({
+  "monsterId": zod.coerce.string()
 })
 
 

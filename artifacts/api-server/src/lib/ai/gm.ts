@@ -108,6 +108,10 @@ export function buildPortraitPrompt(description: string): string {
   return `A high quality fantasy character portrait for a Dungeons & Dragons character. ${description}. Painterly digital art, head and shoulders framing, dramatic lighting, neutral background. No text, no watermark, no border.`;
 }
 
+export function buildMonsterPrompt(description: string): string {
+  return `A high quality fantasy creature token for a Dungeons & Dragons battle map. ${description}. Full-body, centered subject facing the viewer, painterly digital art, dramatic lighting, plain neutral background suitable for cropping into a circular token. No text, no watermark, no border.`;
+}
+
 const LOCATION_KEYWORDS = [
   "tavern",
   "blacksmith",
