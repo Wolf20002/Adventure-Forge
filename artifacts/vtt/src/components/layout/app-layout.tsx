@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import { useClerk, useUser } from "@clerk/react";
 import { LogOut, Home, Users, ScrollText, Dice6 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ModeToggle } from "@/components/mode-toggle";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const { signOut } = useClerk();
@@ -32,9 +33,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             <img src={user?.imageUrl} alt={user?.fullName || "User"} className="w-8 h-8 rounded-full bg-muted" />
             <span className="text-sm font-medium truncate">{user?.fullName}</span>
           </div>
-          <Button variant="ghost" size="icon" onClick={() => signOut({ redirectUrl: basePath || "/" })} title="Sign Out">
-            <LogOut className="w-4 h-4" />
-          </Button>
+          <div className="flex items-center gap-1 shrink-0">
+            <ModeToggle />
+            <Button variant="ghost" size="icon" onClick={() => signOut({ redirectUrl: basePath || "/" })} title="Sign Out">
+              <LogOut className="w-4 h-4" />
+            </Button>
+          </div>
         </div>
       </aside>
       <main className="flex-1 overflow-auto">

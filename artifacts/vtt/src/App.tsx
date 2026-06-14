@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useTheme } from "next-themes";
 import { ClerkProvider, SignIn, SignUp, Show, useClerk, useUser } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
 import { shadcn } from "@clerk/themes";
@@ -23,15 +24,8 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 function stripBase(path: string): string { return basePath && path.startsWith(basePath) ? path.slice(basePath.length) || "/" : path; }
 if (!clerkPubKey) { throw new Error("Missing VITE_CLERK_PUBLISHABLE_KEY"); }
 
-const clerkAppearance = {
-  theme: shadcn,
-  cssLayerName: "clerk",
-  options: {
-    logoPlacement: "inside" as const,
-    logoLinkUrl: basePath || "/",
-    logoImageUrl: `${window.location.origin}${basePath}/logo.svg`
-  },
-  variables: {
+const clerkThemeVariables = {
+  dark: {
     colorPrimary: "hsl(270 60% 60%)",
     colorBackground: "hsl(260 20% 8%)",
     colorInputBackground: "hsl(260 20% 24%)",
@@ -39,13 +33,34 @@ const clerkAppearance = {
     colorText: "hsl(0 0% 98%)",
     colorTextSecondary: "hsl(260 10% 70%)",
   },
-  elements: {
-    cardBox: "bg-card border border-border shadow-xl",
-    card: "bg-transparent",
-    footer: "bg-transparent",
-    formButtonPrimary: "bg-primary text-primary-foreground hover:bg-primary/90",
-  }
+  light: {
+    colorPrimary: "hsl(270 50% 40%)",
+    colorBackground: "hsl(0 0% 100%)",
+    colorInputBackground: "hsl(0 0% 100%)",
+    colorInputText: "hsl(240 10% 3.9%)",
+    colorText: "hsl(240 10% 3.9%)",
+    colorTextSecondary: "hsl(240 3.8% 46.1%)",
+  },
 };
+
+function buildClerkAppearance(mode: "light" | "dark") {
+  return {
+    theme: shadcn,
+    cssLayerName: "clerk",
+    options: {
+      logoPlacement: "inside" as const,
+      logoLinkUrl: basePath || "/",
+      logoImageUrl: `${window.location.origin}${basePath}/logo.svg`
+    },
+    variables: clerkThemeVariables[mode],
+    elements: {
+      cardBox: "bg-card border border-border shadow-xl",
+      card: "bg-transparent",
+      footer: "bg-transparent",
+      formButtonPrimary: "bg-primary text-primary-foreground hover:bg-primary/90",
+    }
+  };
+}
 
 function SignInPage() { return (<div className="flex min-h-[100dvh] items-center justify-center bg-background px-4"><SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} /></div>); }
 function SignUpPage() { return (<div className="flex min-h-[100dvh] items-center justify-center bg-background px-4"><SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} /></div>); }
@@ -70,11 +85,13 @@ function ClerkQueryClientCacheInvalidator() {
 
 function ClerkProviderWithRoutes() {
   const [, setLocation] = useLocation();
+  const { resolvedTheme } = useTheme();
+  const appearance = buildClerkAppearance(resolvedTheme === "light" ? "light" : "dark");
   return (
     <ClerkProvider 
       publishableKey={clerkPubKey} 
       proxyUrl={clerkProxyUrl} 
-      appearance={clerkAppearance} 
+      appearance={appearance} 
       signInUrl={`${basePath}/sign-in`} 
       signUpUrl={`${basePath}/sign-up`} 
       localization={{ 
