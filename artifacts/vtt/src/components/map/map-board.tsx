@@ -10,6 +10,8 @@ import {
   useAddMapToken,
   useUpdateMapToken,
   useDeleteMapToken,
+  useListCompendium,
+  useGetCompendiumFacets,
   getListMapsQueryKey,
   getGetMapQueryKey,
 } from "@workspace/api-client-react";
@@ -19,6 +21,8 @@ import type {
   DrawingShape,
   DrawingShapeTool,
   Character,
+  CompendiumEntry,
+  ListCompendiumParams,
   LootCache,
   LootItem,
 } from "@workspace/api-client-react";
@@ -47,8 +51,11 @@ import {
   ZoomOut,
   Map as MapIcon,
   Gem,
+  Search,
+  Copy,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
@@ -91,6 +98,42 @@ const CONDITIONS = [
 
 function uid() {
   return Math.random().toString(36).slice(2) + Date.now().toString(36);
+}
+
+const MONSTER_ENEMY_COLOR = "#b91c1c";
+
+function monsterSizeToTokenSize(size: unknown): number {
+  switch (String(size ?? "").toLowerCase()) {
+    case "large":
+      return 2;
+    case "huge":
+      return 3;
+    case "gargantuan":
+      return 4;
+    default:
+      return 1; // tiny, small, medium
+  }
+}
+
+function monsterImageUrl(data: Record<string, unknown>): string | undefined {
+  for (const key of ["imageUrl", "image", "portraitUrl", "artUrl", "tokenUrl"]) {
+    const v = data[key];
+    if (typeof v === "string" && v.length > 0) return v;
+  }
+  return undefined;
+}
+
+function nextDuplicateName(name: string, existing: MapToken[]): string {
+  const taken = new Set(existing.map((t) => t.name));
+  const match = name.match(/^(.*?)\s*(\d+)$/);
+  const base = match ? match[1].trim() : name.trim();
+  let n = match ? parseInt(match[2], 10) + 1 : 2;
+  let candidate = `${base} ${n}`;
+  while (taken.has(candidate)) {
+    n += 1;
+    candidate = `${base} ${n}`;
+  }
+  return candidate;
 }
 
 export function MapBoard({
@@ -209,8 +252,28 @@ function MapCanvas({
   const bgImage = useHtmlImage(map.backgroundUrl);
 
   const updateMap = useUpdateMap();
+  const addToken = useAddMapToken();
   const updateToken = useUpdateMapToken();
   const deleteToken = useDeleteMapToken();
+
+  const duplicateToken = (t: MapToken) => {
+    const offset = Math.round(map.gridSize * 0.75);
+    addToken.mutate({
+      mapId: map.id,
+      data: {
+        name: nextDuplicateName(t.name, map.tokens),
+        color: t.color,
+        imageUrl: t.imageUrl ?? undefined,
+        size: t.size,
+        x: t.x + offset,
+        y: t.y + offset,
+        currentHp: t.currentHp ?? undefined,
+        maxHp: t.maxHp ?? undefined,
+        conditions: t.conditions,
+        hiddenFromPlayers: t.hiddenFromPlayers,
+      },
+    });
+  };
 
   useEffect(() => {
     const el = containerRef.current;
@@ -585,6 +648,7 @@ function MapCanvas({
               updateToken.mutate({ tokenId: ctxToken.token.id, data: { hiddenFromPlayers: !ctxToken.token.hiddenFromPlayers } });
               setCtxToken(null);
             }}
+            onDuplicate={() => { duplicateToken(ctxToken.token); setCtxToken(null); }}
             onDelete={() => { deleteToken.mutate({ tokenId: ctxToken.token.id }); setCtxToken(null); }}
           />
         )}
@@ -815,11 +879,12 @@ function DrawingShapeView({ shape, onClick, eraser }: { shape: DrawingShape; onC
   return null;
 }
 
-function TokenContextMenu({ data, onClose, onEdit, onToggleHidden, onDelete }: {
+function TokenContextMenu({ data, onClose, onEdit, onToggleHidden, onDuplicate, onDelete }: {
   data: { token: MapToken; x: number; y: number };
   onClose: () => void;
   onEdit: () => void;
   onToggleHidden: () => void;
+  onDuplicate: () => void;
   onDelete: () => void;
 }) {
   return (
@@ -828,6 +893,9 @@ function TokenContextMenu({ data, onClose, onEdit, onToggleHidden, onDelete }: {
       <div className="fixed z-50 bg-popover border border-border rounded-md shadow-lg py-1 w-44 text-sm" style={{ left: data.x, top: data.y }}>
         <div className="px-3 py-1.5 font-semibold border-b border-border truncate">{data.token.name}</div>
         <button className="w-full text-left px-3 py-1.5 hover:bg-muted" onClick={onEdit}>Edit HP / Conditions</button>
+        <button className="w-full text-left px-3 py-1.5 hover:bg-muted flex items-center gap-2" onClick={onDuplicate}>
+          <Copy className="w-3.5 h-3.5" /> Duplicate
+        </button>
         <button className="w-full text-left px-3 py-1.5 hover:bg-muted" onClick={onToggleHidden}>
           {data.token.hiddenFromPlayers ? "Show to players" : "Hide from players"}
         </button>
@@ -983,9 +1051,99 @@ function BackgroundUpload({ map, updateMap }: { map: GameMap; updateMap: ReturnT
   );
 }
 
+const ALL_FILTER = "__all__";
+
+function MonsterPicker({ onPick, disabled }: { onPick: (entry: CompendiumEntry) => void; disabled?: boolean }) {
+  const [search, setSearch] = useState("");
+  const [cr, setCr] = useState<string>(ALL_FILTER);
+  const [type, setType] = useState<string>(ALL_FILTER);
+
+  const params: ListCompendiumParams = useMemo(() => {
+    const p: ListCompendiumParams = {};
+    if (search.trim()) p.search = search.trim();
+    if (cr !== ALL_FILTER) p.challengeRating = Number(cr);
+    if (type !== ALL_FILTER) p.monsterType = type;
+    return p;
+  }, [search, cr, type]);
+
+  const { data: entries, isLoading } = useListCompendium("monsters", params);
+  const { data: facets } = useGetCompendiumFacets("monsters");
+  const list = entries ?? [];
+
+  return (
+    <div className="space-y-3">
+      <div className="relative">
+        <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+        <Input
+          placeholder="Search monsters..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="pl-8 h-9"
+        />
+      </div>
+      <div className="flex gap-2">
+        <Select value={cr} onValueChange={setCr}>
+          <SelectTrigger className="h-8 text-xs flex-1"><SelectValue placeholder="CR" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL_FILTER}>All CR</SelectItem>
+            {(facets?.challengeRatings ?? []).map((c) => (
+              <SelectItem key={c} value={String(c)}>CR {c}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={type} onValueChange={setType}>
+          <SelectTrigger className="h-8 text-xs flex-1"><SelectValue placeholder="Type" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL_FILTER}>All types</SelectItem>
+            {(facets?.monsterTypes ?? []).map((t) => (
+              <SelectItem key={t} value={t}>{t}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="space-y-1.5 max-h-72 overflow-y-auto">
+        {isLoading ? (
+          <p className="text-sm text-muted-foreground py-4 text-center">Loading...</p>
+        ) : list.length === 0 ? (
+          <p className="text-sm text-muted-foreground py-4 text-center">No monsters found.</p>
+        ) : list.map((entry) => {
+          const data = (entry.data ?? {}) as Record<string, unknown>;
+          const img = monsterImageUrl(data);
+          const hitPoints = typeof data.hitPoints === "number" ? data.hitPoints : undefined;
+          return (
+            <button
+              key={`${entry.source}:${entry.id}`}
+              onClick={() => onPick(entry)}
+              disabled={disabled}
+              className="w-full flex items-center gap-3 p-2 rounded-md border border-border hover:bg-muted text-left disabled:opacity-50"
+            >
+              {img ? (
+                <img src={resolveAssetUrl(img)} alt={entry.name} className="w-10 h-10 rounded-full object-cover shrink-0" />
+              ) : (
+                <div className="w-10 h-10 rounded-full shrink-0 flex items-center justify-center font-bold text-white" style={{ backgroundColor: MONSTER_ENEMY_COLOR }}>
+                  {entry.name.slice(0, 1)}
+                </div>
+              )}
+              <div className="min-w-0 flex-1">
+                <div className="font-medium truncate">{entry.name}</div>
+                <div className="text-xs text-muted-foreground flex items-center gap-1.5 flex-wrap">
+                  {entry.monsterType && <span>{entry.monsterType}</span>}
+                  {typeof entry.challengeRating === "number" && <span>· CR {entry.challengeRating}</span>}
+                  {hitPoints != null && <span>· {hitPoints} HP</span>}
+                </div>
+              </div>
+              {entry.source === "homebrew" && <Badge variant="default" className="shrink-0">Homebrew</Badge>}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function AddTokenDialog({ map, partyCharacters }: { map: GameMap; partyCharacters?: Character[] }) {
   const [open, setOpen] = useState(false);
-  const [mode, setMode] = useState<"character" | "custom">("character");
+  const [mode, setMode] = useState<"character" | "monster" | "custom">("character");
   const [name, setName] = useState("");
   const [color, setColor] = useState("#b91c1c");
   const [hp, setHp] = useState("");
@@ -999,6 +1157,25 @@ function AddTokenDialog({ map, partyCharacters }: { map: GameMap; partyCharacter
   const inputRef = useRef<HTMLInputElement>(null);
 
   const reset = () => { setName(""); setColor("#b91c1c"); setHp(""); setImageUrl(null); };
+
+  const addMonsterToken = (entry: CompendiumEntry) => {
+    const data = (entry.data ?? {}) as Record<string, unknown>;
+    const hitPoints = typeof data.hitPoints === "number" ? data.hitPoints : undefined;
+    addToken.mutate({
+      mapId: map.id,
+      data: {
+        name: entry.name,
+        color: MONSTER_ENEMY_COLOR,
+        imageUrl: monsterImageUrl(data),
+        size: monsterSizeToTokenSize(data.size),
+        x: Math.round(map.width / 2),
+        y: Math.round(map.height / 2),
+        currentHp: hitPoints,
+        maxHp: hitPoints,
+        hiddenFromPlayers: true,
+      },
+    }, { onSuccess: () => setOpen(false) });
+  };
 
   const addCharacterToken = (c: Character) => {
     addToken.mutate({
@@ -1041,9 +1218,12 @@ function AddTokenDialog({ map, partyCharacters }: { map: GameMap; partyCharacter
         <DialogHeader><DialogTitle>Add Token</DialogTitle></DialogHeader>
         <div className="flex gap-2 mb-3">
           <Button variant={mode === "character" ? "default" : "outline"} size="sm" onClick={() => setMode("character")}>Party Member</Button>
-          <Button variant={mode === "custom" ? "default" : "outline"} size="sm" onClick={() => setMode("custom")}>Custom / Monster</Button>
+          <Button variant={mode === "monster" ? "default" : "outline"} size="sm" onClick={() => setMode("monster")}>Monster</Button>
+          <Button variant={mode === "custom" ? "default" : "outline"} size="sm" onClick={() => setMode("custom")}>Custom</Button>
         </div>
-        {mode === "character" ? (
+        {mode === "monster" ? (
+          <MonsterPicker onPick={addMonsterToken} disabled={addToken.isPending} />
+        ) : mode === "character" ? (
           <div className="space-y-2 max-h-72 overflow-y-auto">
             {partyCharacters && partyCharacters.length > 0 ? partyCharacters.map((c) => (
               <button key={c.id} onClick={() => addCharacterToken(c)} className="w-full flex items-center gap-3 p-2 rounded-md border border-border hover:bg-muted text-left">
