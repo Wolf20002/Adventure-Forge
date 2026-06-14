@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
-import { useGetCharacter, useUpdateCharacter, getGetCharacterQueryKey, useListInventory, useAddInventoryItem, useUpdateInventoryItem, useDeleteInventoryItem, getListInventoryQueryKey } from "@workspace/api-client-react";
-import { Shield, Heart, Swords, Brain, Move, Droplets, Zap, Eye, Package, Shield as ShieldIcon, Trash, Plus } from "lucide-react";
+import { useGetCharacter, useUpdateCharacter, getGetCharacterQueryKey, useListInventory, useAddInventoryItem, useUpdateInventoryItem, useDeleteInventoryItem, getListInventoryQueryKey, useGeneratePortrait } from "@workspace/api-client-react";
+import { Shield, Heart, Swords, Brain, Move, Droplets, Zap, Eye, Package, Shield as ShieldIcon, Trash, Plus, Sparkles, Loader2 } from "lucide-react";
+import { resolveAssetUrl } from "@/components/map/use-html-image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -29,6 +30,7 @@ export function CharacterSheetPage({ id }: { id: string }) {
   const addItem = useAddInventoryItem();
   const updateItem = useUpdateInventoryItem();
   const deleteItem = useDeleteInventoryItem();
+  const generatePortrait = useGeneratePortrait();
   
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -36,6 +38,8 @@ export function CharacterSheetPage({ id }: { id: string }) {
   const [newItemName, setNewItemName] = useState("");
   const [newItemType, setNewItemType] = useState<"weapon"|"armor"|"shield"|"gear"|"consumable"|"treasure">("gear");
   const [isAddItemOpen, setIsAddItemOpen] = useState(false);
+  const [isPortraitOpen, setIsPortraitOpen] = useState(false);
+  const [portraitPrompt, setPortraitPrompt] = useState("");
 
   // Auto-save logic for HP
   const mutateFnRef = useRef(updateChar.mutate);
@@ -76,6 +80,35 @@ export function CharacterSheetPage({ id }: { id: string }) {
     });
   };
 
+  const handleGeneratePortrait = () => {
+    if (!char) return;
+    const description =
+      portraitPrompt.trim() ||
+      `${char.race} ${char.className} named ${char.name}`;
+    generatePortrait.mutate(
+      { characterId: id, data: { description } },
+      {
+        onSuccess: () => {
+          setIsPortraitOpen(false);
+          setPortraitPrompt("");
+          queryClient.invalidateQueries({ queryKey: getGetCharacterQueryKey(id) });
+          toast({ title: "Portrait generated" });
+        },
+        onError: (err) => {
+          const anyErr = err as { data?: { error?: string }; message?: string };
+          toast({
+            variant: "destructive",
+            title: "Could not generate portrait",
+            description:
+              anyErr?.data?.error ??
+              anyErr?.message ??
+              "The AI service is unavailable right now. Please try again.",
+          });
+        },
+      },
+    );
+  };
+
   if (isLoading || !char) {
     return <div className="p-8 animate-pulse text-center">Loading character...</div>;
   }
@@ -85,20 +118,65 @@ export function CharacterSheetPage({ id }: { id: string }) {
       {/* Left Column: Stats & Abilities */}
       <div className="w-full xl:w-[400px] border-r border-border bg-card p-6 flex flex-col gap-6 overflow-y-auto custom-scrollbar">
         <div className="flex gap-4 items-center">
-          <div className="w-20 h-20 rounded-xl bg-muted border-2 border-primary/20 overflow-hidden flex-shrink-0">
+          <button
+            type="button"
+            onClick={() => setIsPortraitOpen(true)}
+            className="group w-20 h-20 rounded-xl bg-muted border-2 border-primary/20 overflow-hidden flex-shrink-0 relative"
+            title="Generate portrait"
+          >
             {char.portraitUrl ? (
-              <img src={char.portraitUrl} alt={char.name} className="w-full h-full object-cover" />
+              <img src={resolveAssetUrl(char.portraitUrl)} alt={char.name} className="w-full h-full object-cover" />
             ) : (
               <div className="w-full h-full flex items-center justify-center bg-primary/10 text-primary font-bold text-3xl font-serif">
                 {char.name.charAt(0)}
               </div>
             )}
-          </div>
+            <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+              <Sparkles className="w-5 h-5 text-white" />
+            </div>
+          </button>
           <div className="flex-1 min-w-0">
             <h1 className="text-2xl font-bold font-serif truncate text-foreground">{char.name}</h1>
             <p className="text-sm text-muted-foreground truncate">{char.race} {char.className} • Lvl {char.level}</p>
+            <Button
+              size="sm"
+              variant="outline"
+              className="gap-1.5 mt-2 h-7 text-xs"
+              onClick={() => setIsPortraitOpen(true)}
+            >
+              <Sparkles className="w-3.5 h-3.5" /> {char.portraitUrl ? "Regenerate Portrait" : "Generate Portrait"}
+            </Button>
           </div>
         </div>
+
+        <Dialog open={isPortraitOpen} onOpenChange={setIsPortraitOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Generate Portrait</DialogTitle>
+              <DialogDescription>
+                Describe your character's appearance, or leave blank to use their race and class.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="py-2 space-y-2">
+              <Label>Description (optional)</Label>
+              <Input
+                value={portraitPrompt}
+                onChange={(e) => setPortraitPrompt(e.target.value)}
+                placeholder={`${char.race} ${char.className}, weathered cloak, glowing eyes...`}
+              />
+            </div>
+            <DialogFooter>
+              <Button onClick={handleGeneratePortrait} disabled={generatePortrait.isPending} className="gap-2">
+                {generatePortrait.isPending ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Sparkles className="w-4 h-4" />
+                )}
+                Generate
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
         <div className="grid grid-cols-3 gap-3">
           <div className="bg-background border border-border rounded-xl p-3 flex flex-col items-center justify-center relative">

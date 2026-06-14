@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { ArrowLeft, Save } from "lucide-react";
+import { ArrowLeft, Save, Sparkles, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,6 +16,7 @@ import {
   useListEquipment,
   useCreateCharacter,
   useAddInventoryItem,
+  useGenerateBackground,
   getListCharactersQueryKey 
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -46,6 +47,7 @@ export function CharacterCreatorPage() {
   const { data: equipment } = useListEquipment();
   const createChar = useCreateCharacter();
   const addItem = useAddInventoryItem();
+  const generateBackground = useGenerateBackground();
 
   const [name, setName] = useState("");
   const [raceId, setRaceId] = useState("");
@@ -152,6 +154,37 @@ export function CharacterCreatorPage() {
     }
   };
 
+  const handleGenerateBackground = () => {
+    if (!raceId || !classId) return;
+    generateBackground.mutate(
+      {
+        data: {
+          race: raceId,
+          className: classId,
+          personality: selectedBg?.name ?? alignment ?? "",
+          tone: alignment || "heroic",
+        },
+      },
+      {
+        onSuccess: (result) => {
+          setBackstory(result.backstory);
+          toast({ title: "Backstory generated" });
+        },
+        onError: (err) => {
+          const anyErr = err as { data?: { error?: string }; message?: string };
+          toast({
+            variant: "destructive",
+            title: "Could not generate backstory",
+            description:
+              anyErr?.data?.error ??
+              anyErr?.message ??
+              "The AI service is unavailable right now. Please try again.",
+          });
+        },
+      },
+    );
+  };
+
   return (
     <div className="p-8 max-w-5xl mx-auto space-y-8 animate-in fade-in duration-500 pb-32">
       <div className="flex items-center gap-4">
@@ -227,7 +260,28 @@ export function CharacterCreatorPage() {
 
           {/* Background & Details */}
           <div className="bg-card border border-border rounded-xl p-6 shadow-sm space-y-6">
-            <h2 className="text-xl font-serif font-semibold border-b border-border pb-2">Backstory</h2>
+            <div className="flex items-center justify-between border-b border-border pb-2">
+              <h2 className="text-xl font-serif font-semibold">Backstory</h2>
+              <Button
+                size="sm"
+                variant="outline"
+                className="gap-1.5"
+                disabled={generateBackground.isPending || !raceId || !classId}
+                onClick={handleGenerateBackground}
+              >
+                {generateBackground.isPending ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Sparkles className="w-3.5 h-3.5" />
+                )}
+                Generate
+              </Button>
+            </div>
+            {!raceId || !classId ? (
+              <p className="text-xs text-muted-foreground">
+                Select a race and class to generate a backstory.
+              </p>
+            ) : null}
             <Textarea 
               value={backstory} 
               onChange={e => setBackstory(e.target.value)} 

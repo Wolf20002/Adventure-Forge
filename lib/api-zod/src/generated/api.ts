@@ -1414,3 +1414,315 @@ export const DeleteMapTokenParams = zod.object({
 })
 
 
+/**
+ * @summary Generate a session recap from the chat log (DM only)
+ */
+export const GenerateRecapParams = zod.object({
+  "sessionId": zod.coerce.string()
+})
+
+
+/**
+ * @summary List saved session recaps (DM only)
+ */
+export const ListRecapsParams = zod.object({
+  "sessionId": zod.coerce.string()
+})
+
+export const ListRecapsResponseItem = zod.object({
+  "id": zod.string(),
+  "sessionId": zod.string(),
+  "title": zod.string(),
+  "content": zod.object({
+  "events": zod.array(zod.string()),
+  "decisions": zod.array(zod.string()),
+  "npcs": zod.array(zod.string()),
+  "loot": zod.array(zod.string()),
+  "cliffhangers": zod.array(zod.string())
+}),
+  "notes": zod.string(),
+  "createdAt": zod.string()
+})
+export const ListRecapsResponse = zod.array(ListRecapsResponseItem)
+
+
+/**
+ * @summary Edit a saved recap (DM only)
+ */
+export const UpdateRecapParams = zod.object({
+  "recapId": zod.coerce.string()
+})
+
+
+
+
+export const UpdateRecapBody = zod.object({
+  "title": zod.string().min(1).optional(),
+  "notes": zod.string().optional()
+})
+
+export const UpdateRecapResponse = zod.object({
+  "id": zod.string(),
+  "sessionId": zod.string(),
+  "title": zod.string(),
+  "content": zod.object({
+  "events": zod.array(zod.string()),
+  "decisions": zod.array(zod.string()),
+  "npcs": zod.array(zod.string()),
+  "loot": zod.array(zod.string()),
+  "cliffhangers": zod.array(zod.string())
+}),
+  "notes": zod.string(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Delete a saved recap (DM only)
+ */
+export const DeleteRecapParams = zod.object({
+  "recapId": zod.coerce.string()
+})
+
+
+/**
+ * @summary List the session NPC library (DM only)
+ */
+export const ListNpcsParams = zod.object({
+  "sessionId": zod.coerce.string()
+})
+
+export const ListNpcsResponseItem = zod.object({
+  "id": zod.string(),
+  "sessionId": zod.string(),
+  "name": zod.string(),
+  "race": zod.string(),
+  "role": zod.string(),
+  "challengeRating": zod.string(),
+  "abilityScores": zod.object({
+  "strength": zod.number(),
+  "dexterity": zod.number(),
+  "constitution": zod.number(),
+  "intelligence": zod.number(),
+  "wisdom": zod.number(),
+  "charisma": zod.number()
+}),
+  "inventory": zod.array(zod.string()),
+  "personality": zod.string(),
+  "background": zod.string(),
+  "source": zod.enum(['manual', 'chat']),
+  "locationKeyword": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+export const ListNpcsResponse = zod.array(ListNpcsResponseItem)
+
+
+/**
+ * @summary Save an NPC to the session library (DM only)
+ */
+export const SaveNpcParams = zod.object({
+  "sessionId": zod.coerce.string()
+})
+
+
+
+
+export const SaveNpcBody = zod.object({
+  "name": zod.string().min(1),
+  "race": zod.string(),
+  "role": zod.string(),
+  "challengeRating": zod.string(),
+  "abilityScores": zod.object({
+  "strength": zod.number(),
+  "dexterity": zod.number(),
+  "constitution": zod.number(),
+  "intelligence": zod.number(),
+  "wisdom": zod.number(),
+  "charisma": zod.number()
+}),
+  "inventory": zod.array(zod.string()),
+  "personality": zod.string(),
+  "background": zod.string(),
+  "source": zod.enum(['manual', 'chat']).optional(),
+  "locationKeyword": zod.string().optional()
+})
+
+
+/**
+ * @summary Generate an NPC from a prompt (DM only)
+ */
+export const GenerateNpcParams = zod.object({
+  "sessionId": zod.coerce.string()
+})
+
+
+
+
+export const GenerateNpcBody = zod.object({
+  "prompt": zod.string().min(1),
+  "locationType": zod.string().optional(),
+  "partyLevel": zod.number().optional(),
+  "tone": zod.string().optional()
+})
+
+export const GenerateNpcResponse = zod.object({
+  "name": zod.string(),
+  "race": zod.string(),
+  "role": zod.string(),
+  "challengeRating": zod.string(),
+  "abilityScores": zod.object({
+  "strength": zod.number(),
+  "dexterity": zod.number(),
+  "constitution": zod.number(),
+  "intelligence": zod.number(),
+  "wisdom": zod.number(),
+  "charisma": zod.number()
+}),
+  "inventory": zod.array(zod.string()),
+  "personality": zod.string(),
+  "background": zod.string()
+})
+
+
+/**
+ * @summary Remove an NPC from the library (DM only)
+ */
+export const DeleteNpcParams = zod.object({
+  "npcId": zod.coerce.string()
+})
+
+
+/**
+ * @summary Generate a random encounter scaled to the party (DM only)
+ */
+export const GenerateEncounterParams = zod.object({
+  "sessionId": zod.coerce.string()
+})
+
+
+
+
+
+export const GenerateEncounterBody = zod.object({
+  "partyLevel": zod.number().min(1),
+  "partySize": zod.number().min(1),
+  "terrain": zod.string(),
+  "difficulty": zod.enum(['easy', 'medium', 'hard', 'deadly']).optional()
+})
+
+export const GenerateEncounterResponse = zod.object({
+  "name": zod.string(),
+  "monsters": zod.array(zod.object({
+  "name": zod.string(),
+  "challengeRating": zod.string(),
+  "count": zod.number()
+})),
+  "tactics": zod.string(),
+  "flavor": zod.string(),
+  "xpReward": zod.number()
+})
+
+
+/**
+ * @summary List saved adventure hooks (DM only)
+ */
+export const ListHooksParams = zod.object({
+  "sessionId": zod.coerce.string()
+})
+
+export const ListHooksResponseItem = zod.object({
+  "id": zod.string(),
+  "sessionId": zod.string(),
+  "title": zod.string(),
+  "premise": zod.string(),
+  "keyNpcs": zod.array(zod.string()),
+  "consequence": zod.string(),
+  "createdAt": zod.string()
+})
+export const ListHooksResponse = zod.array(ListHooksResponseItem)
+
+
+/**
+ * @summary Save an adventure hook to the board (DM only)
+ */
+export const SaveHookParams = zod.object({
+  "sessionId": zod.coerce.string()
+})
+
+
+
+
+export const SaveHookBody = zod.object({
+  "title": zod.string().min(1),
+  "premise": zod.string(),
+  "keyNpcs": zod.array(zod.string()),
+  "consequence": zod.string()
+})
+
+
+/**
+ * @summary Generate adventure hooks (DM only)
+ */
+export const GenerateHooksParams = zod.object({
+  "sessionId": zod.coerce.string()
+})
+
+
+
+
+export const GenerateHooksBody = zod.object({
+  "theme": zod.string().min(1),
+  "recentEvents": zod.string().optional()
+})
+
+export const GenerateHooksResponseItem = zod.object({
+  "title": zod.string(),
+  "premise": zod.string(),
+  "keyNpcs": zod.array(zod.string()),
+  "consequence": zod.string()
+})
+export const GenerateHooksResponse = zod.array(GenerateHooksResponseItem)
+
+
+/**
+ * @summary Delete an adventure hook (DM only)
+ */
+export const DeleteHookParams = zod.object({
+  "hookId": zod.coerce.string()
+})
+
+
+/**
+ * @summary Generate a character backstory
+ */
+export const GenerateBackgroundBody = zod.object({
+  "race": zod.string(),
+  "className": zod.string(),
+  "personality": zod.string(),
+  "tone": zod.string()
+})
+
+export const GenerateBackgroundResponse = zod.object({
+  "backstory": zod.string()
+})
+
+
+/**
+ * @summary Generate a character portrait and save it as the avatar
+ */
+export const GeneratePortraitParams = zod.object({
+  "characterId": zod.coerce.string()
+})
+
+
+
+
+export const GeneratePortraitBody = zod.object({
+  "description": zod.string().min(1)
+})
+
+export const GeneratePortraitResponse = zod.object({
+  "portraitUrl": zod.string()
+})
+
+

@@ -12,10 +12,37 @@ import {
 
 const basePath = import.meta.env.BASE_URL;
 
-export function useSessionSocket(sessionId: string) {
+export type NpcSuggestion = {
+  sessionId: string;
+  locationKeyword: string;
+  npc: {
+    name: string;
+    race: string;
+    role: string;
+    challengeRating: string;
+    abilityScores: {
+      strength: number;
+      dexterity: number;
+      constitution: number;
+      intelligence: number;
+      wisdom: number;
+      charisma: number;
+    };
+    inventory: string[];
+    personality: string;
+    background: string;
+  };
+};
+
+export function useSessionSocket(
+  sessionId: string,
+  options?: { onNpcSuggestion?: (suggestion: NpcSuggestion) => void },
+) {
   const [isConnected, setIsConnected] = useState(false);
   const socketRef = useRef<Socket | null>(null);
   const queryClient = useQueryClient();
+  const onNpcSuggestionRef = useRef(options?.onNpcSuggestion);
+  onNpcSuggestionRef.current = options?.onNpcSuggestion;
 
   useEffect(() => {
     if (!sessionId) return;
@@ -54,6 +81,10 @@ export function useSessionSocket(sessionId: string) {
       if (payload?.mapId) {
         queryClient.invalidateQueries({ queryKey: getGetMapQueryKey(payload.mapId) });
       }
+    });
+
+    socket.on("npc_suggestion", (payload: NpcSuggestion) => {
+      onNpcSuggestionRef.current?.(payload);
     });
 
     return () => {

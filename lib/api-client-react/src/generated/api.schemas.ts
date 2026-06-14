@@ -648,6 +648,188 @@ export interface EquipmentRef {
   properties?: string[];
 }
 
+export interface NpcAbilityScores {
+  strength: number;
+  dexterity: number;
+  constitution: number;
+  intelligence: number;
+  wisdom: number;
+  charisma: number;
+}
+
+export interface GeneratedNpc {
+  name: string;
+  race: string;
+  role: string;
+  challengeRating: string;
+  abilityScores: NpcAbilityScores;
+  inventory: string[];
+  personality: string;
+  background: string;
+}
+
+export type NpcSource = typeof NpcSource[keyof typeof NpcSource];
+
+
+export const NpcSource = {
+  manual: 'manual',
+  chat: 'chat',
+} as const;
+
+export interface Npc {
+  id: string;
+  sessionId: string;
+  name: string;
+  race: string;
+  role: string;
+  challengeRating: string;
+  abilityScores: NpcAbilityScores;
+  inventory: string[];
+  personality: string;
+  background: string;
+  source: NpcSource;
+  /** @nullable */
+  locationKeyword?: string | null;
+  createdAt: string;
+}
+
+export interface NpcGenerateInput {
+  /** @minLength 1 */
+  prompt: string;
+  locationType?: string;
+  partyLevel?: number;
+  tone?: string;
+}
+
+export type NpcSaveInputSource = typeof NpcSaveInputSource[keyof typeof NpcSaveInputSource];
+
+
+export const NpcSaveInputSource = {
+  manual: 'manual',
+  chat: 'chat',
+} as const;
+
+export interface NpcSaveInput {
+  /** @minLength 1 */
+  name: string;
+  race: string;
+  role: string;
+  challengeRating: string;
+  abilityScores: NpcAbilityScores;
+  inventory: string[];
+  personality: string;
+  background: string;
+  source?: NpcSaveInputSource;
+  locationKeyword?: string;
+}
+
+export interface RecapContent {
+  events: string[];
+  decisions: string[];
+  npcs: string[];
+  loot: string[];
+  cliffhangers: string[];
+}
+
+export interface SessionRecap {
+  id: string;
+  sessionId: string;
+  title: string;
+  content: RecapContent;
+  notes: string;
+  createdAt: string;
+}
+
+export interface RecapUpdate {
+  /** @minLength 1 */
+  title?: string;
+  notes?: string;
+}
+
+export interface EncounterMonster {
+  name: string;
+  challengeRating: string;
+  count: number;
+}
+
+export interface GeneratedEncounter {
+  name: string;
+  monsters: EncounterMonster[];
+  tactics: string;
+  flavor: string;
+  xpReward: number;
+}
+
+export type EncounterInputDifficulty = typeof EncounterInputDifficulty[keyof typeof EncounterInputDifficulty];
+
+
+export const EncounterInputDifficulty = {
+  easy: 'easy',
+  medium: 'medium',
+  hard: 'hard',
+  deadly: 'deadly',
+} as const;
+
+export interface EncounterInput {
+  /** @minimum 1 */
+  partyLevel: number;
+  /** @minimum 1 */
+  partySize: number;
+  terrain: string;
+  difficulty?: EncounterInputDifficulty;
+}
+
+export interface GeneratedHook {
+  title: string;
+  premise: string;
+  keyNpcs: string[];
+  consequence: string;
+}
+
+export interface AdventureHook {
+  id: string;
+  sessionId: string;
+  title: string;
+  premise: string;
+  keyNpcs: string[];
+  consequence: string;
+  createdAt: string;
+}
+
+export interface HookGenerateInput {
+  /** @minLength 1 */
+  theme: string;
+  recentEvents?: string;
+}
+
+export interface HookSaveInput {
+  /** @minLength 1 */
+  title: string;
+  premise: string;
+  keyNpcs: string[];
+  consequence: string;
+}
+
+export interface BackgroundGenerateInput {
+  race: string;
+  className: string;
+  personality: string;
+  tone: string;
+}
+
+export interface BackgroundResult {
+  backstory: string;
+}
+
+export interface PortraitGenerateInput {
+  /** @minLength 1 */
+  description: string;
+}
+
+export interface PortraitResult {
+  portraitUrl: string;
+}
+
 /**
  * Unauthorized
  */

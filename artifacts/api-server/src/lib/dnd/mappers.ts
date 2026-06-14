@@ -6,6 +6,9 @@ import type {
   SessionMember as SessionMemberRow,
   GameMapRow,
   MapTokenRow,
+  NpcRow,
+  SessionRecapRow,
+  AdventureHookRow,
 } from "@workspace/db";
 import { computeDerived, type EquippedItem } from "./rules";
 
@@ -163,6 +166,47 @@ export function toApiToken(row: MapTokenRow) {
     maxHp: row.maxHp,
     conditions: row.conditions ?? [],
     hiddenFromPlayers: row.hiddenFromPlayers,
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+export function toApiNpc(row: NpcRow) {
+  return {
+    id: row.id,
+    sessionId: row.sessionId,
+    name: row.name,
+    race: row.race,
+    role: row.role,
+    challengeRating: row.challengeRating,
+    abilityScores: row.abilityScores,
+    inventory: row.inventory ?? [],
+    personality: row.personality,
+    background: row.background,
+    source: row.source as "manual" | "chat",
+    locationKeyword: row.locationKeyword,
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+export function toApiRecap(row: SessionRecapRow) {
+  return {
+    id: row.id,
+    sessionId: row.sessionId,
+    title: row.title,
+    content: row.content,
+    notes: row.notes,
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+export function toApiHook(row: AdventureHookRow) {
+  return {
+    id: row.id,
+    sessionId: row.sessionId,
+    title: row.title,
+    premise: row.premise,
+    keyNpcs: row.keyNpcs ?? [],
+    consequence: row.consequence,
     createdAt: row.createdAt.toISOString(),
   };
 }

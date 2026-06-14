@@ -1,9 +1,10 @@
 import { useState, useRef, useEffect } from "react";
 import { Link } from "wouter";
-import { useGetSession, useListMessages, useListSessionMembers, useListInitiative, useListSessionCharacters, useCreateMessage, useRollDice, useAddInitiativeEntry, useAdvanceInitiative, useUpdateInitiativeEntry, useDeleteInitiativeEntry, getGetSessionQueryKey, getListMessagesQueryKey, getListSessionMembersQueryKey, getListInitiativeQueryKey, getListSessionCharactersQueryKey } from "@workspace/api-client-react";
-import { useSessionSocket } from "@/hooks/use-socket";
+import { useGetSession, useListMessages, useListSessionMembers, useListInitiative, useListSessionCharacters, useCreateMessage, useRollDice, useAddInitiativeEntry, useAdvanceInitiative, useUpdateInitiativeEntry, useDeleteInitiativeEntry, useSaveNpc, getGetSessionQueryKey, getListMessagesQueryKey, getListSessionMembersQueryKey, getListInitiativeQueryKey, getListSessionCharactersQueryKey, getListNpcsQueryKey } from "@workspace/api-client-react";
+import { useSessionSocket, type NpcSuggestion } from "@/hooks/use-socket";
 import { MapBoard } from "@/components/map/map-board";
-import { Send, Dice6, Users, Menu, Shield, Sword, Plus, ArrowRight, Trash, MessageSquare, Map as MapIcon } from "lucide-react";
+import { AiToolsPanel } from "@/components/ai/ai-tools-panel";
+import { Send, Dice6, Users, Menu, Shield, Sword, Plus, ArrowRight, Trash, MessageSquare, Map as MapIcon, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -20,10 +21,37 @@ export function SessionRoomPage({ id }: { id: string }) {
   const { data: members } = useListSessionMembers(id, { query: { enabled: !!id, queryKey: getListSessionMembersQueryKey(id) } });
   const { data: initiativeList } = useListInitiative(id, { query: { enabled: !!id, queryKey: getListInitiativeQueryKey(id) } });
 
-  const { isConnected } = useSessionSocket(id);
+  const [npcSuggestions, setNpcSuggestions] = useState<NpcSuggestion[]>([]);
+  const { isConnected } = useSessionSocket(id, {
+    onNpcSuggestion: (s) => setNpcSuggestions((prev) => [s, ...prev].slice(0, 5)),
+  });
   const isDM = session?.role === "dm";
   const { data: partyCharacters } = useListSessionCharacters(id, { query: { enabled: !!id && isDM, queryKey: getListSessionCharactersQueryKey(id) } });
   const queryClient = useQueryClient();
+  const saveNpc = useSaveNpc();
+
+  const dismissSuggestion = (index: number) => {
+    setNpcSuggestions((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const acceptSuggestion = (suggestion: NpcSuggestion, index: number) => {
+    saveNpc.mutate(
+      {
+        sessionId: id,
+        data: {
+          ...suggestion.npc,
+          source: "chat",
+          locationKeyword: suggestion.locationKeyword,
+        },
+      },
+      {
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: getListNpcsQueryKey(id) });
+          dismissSuggestion(index);
+        },
+      },
+    );
+  };
 
   const createMsg = useCreateMessage();
   const rollDice = useRollDice();
@@ -33,7 +61,7 @@ export function SessionRoomPage({ id }: { id: string }) {
   const deleteInit = useDeleteInitiativeEntry();
 
   const [msgInput, setMsgInput] = useState("");
-  const [view, setView] = useState<"chat" | "map">("chat");
+  const [view, setView] = useState<"chat" | "map" | "ai">("chat");
   const scrollRef = useRef<HTMLDivElement>(null);
 
   // Auto-scroll chat
@@ -102,8 +130,18 @@ export function SessionRoomPage({ id }: { id: string }) {
             >
               <MapIcon className="w-4 h-4" /> Battle Map
             </button>
+            {isDM && (
+              <button
+                onClick={() => setView("ai")}
+                className={`flex items-center gap-1.5 px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors ${view === "ai" ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+              >
+                <Sparkles className="w-4 h-4" /> AI Tools
+              </button>
+            )}
           </div>
-          {view === "map" ? (
+          {view === "ai" && isDM ? (
+            <AiToolsPanel sessionId={id} />
+          ) : view === "map" ? (
             <div className="flex-1 min-h-0">
               <MapBoard sessionId={id} isDM={isDM} partyCharacters={partyCharacters} />
             </div>
@@ -285,6 +323,64 @@ export function SessionRoomPage({ id }: { id: string }) {
           </ScrollArea>
         </div>
       </div>
+
+      {isDM && npcSuggestions.length > 0 && (
+        <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-3 w-[340px] max-w-[calc(100vw-2rem)]">
+          {npcSuggestions.map((s, i) => (
+            <div
+              key={`${s.npc.name}-${i}`}
+              className="bg-card border border-primary/40 rounded-xl shadow-lg p-4 space-y-3 animate-in fade-in slide-in-from-right-4"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2 text-sm font-semibold text-primary">
+                  <Sparkles className="w-4 h-4" /> NPC Suggestion
+                </div>
+                <button
+                  onClick={() => dismissSuggestion(i)}
+                  className="text-muted-foreground hover:text-foreground"
+                  aria-label="Dismiss"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Triggered by "{s.locationKeyword}" in chat
+              </p>
+              <div>
+                <div className="flex items-baseline gap-2 flex-wrap">
+                  <span className="font-serif font-bold">{s.npc.name}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {s.npc.race} {s.npc.role}
+                  </span>
+                  <span className="text-xs font-mono bg-muted px-1.5 py-0.5 rounded">
+                    CR {s.npc.challengeRating}
+                  </span>
+                </div>
+                <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                  {s.npc.personality}
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  size="sm"
+                  className="flex-1"
+                  disabled={saveNpc.isPending}
+                  onClick={() => acceptSuggestion(s, i)}
+                >
+                  Add to Library
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => dismissSuggestion(i)}
+                >
+                  Dismiss
+                </Button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

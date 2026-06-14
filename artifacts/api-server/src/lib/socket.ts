@@ -49,6 +49,7 @@ export function initSocket(server: HttpServer): Server {
 
   io.on("connection", (socket) => {
     const userId = socket.data.userId as string;
+    socket.join(`user:${userId}`);
 
     socket.on("session:join", async (sessionId: unknown) => {
       if (typeof sessionId !== "string" || !sessionId) return;
@@ -74,4 +75,12 @@ export function emitToSession(
   payload: unknown,
 ): void {
   io?.to(`session:${sessionId}`).emit(event, payload);
+}
+
+export function emitToUser(
+  userId: string,
+  event: string,
+  payload: unknown,
+): void {
+  io?.to(`user:${userId}`).emit(event, payload);
 }

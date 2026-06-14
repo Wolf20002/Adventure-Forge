@@ -1,0 +1,856 @@
+import { useState } from "react";
+import {
+  useGenerateRecap,
+  useListRecaps,
+  useUpdateRecap,
+  useDeleteRecap,
+  useListNpcs,
+  useGenerateNpc,
+  useSaveNpc,
+  useDeleteNpc,
+  useGenerateEncounter,
+  useListHooks,
+  useGenerateHooks,
+  useSaveHook,
+  useDeleteHook,
+  useAddInitiativeEntry,
+  getListRecapsQueryKey,
+  getListNpcsQueryKey,
+  getListHooksQueryKey,
+  getListInitiativeQueryKey,
+} from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  ScrollText,
+  UserPlus,
+  Swords,
+  Lightbulb,
+  Trash,
+  Save,
+  Sparkles,
+  Loader2,
+} from "lucide-react";
+
+type Section = "scribe" | "npc" | "encounter" | "hooks";
+
+const ABILITY_KEYS = [
+  "strength",
+  "dexterity",
+  "constitution",
+  "intelligence",
+  "wisdom",
+  "charisma",
+] as const;
+
+function aiErrorMessage(err: unknown): string {
+  const anyErr = err as { data?: { error?: string }; message?: string };
+  return (
+    anyErr?.data?.error ??
+    anyErr?.message ??
+    "The AI service is unavailable right now. Please try again."
+  );
+}
+
+export function AiToolsPanel({ sessionId }: { sessionId: string }) {
+  const [section, setSection] = useState<Section>("scribe");
+
+  const tabs: { key: Section; label: string; icon: typeof ScrollText }[] = [
+    { key: "scribe", label: "Scribe", icon: ScrollText },
+    { key: "npc", label: "NPCs", icon: UserPlus },
+    { key: "encounter", label: "Encounter", icon: Swords },
+    { key: "hooks", label: "Hooks", icon: Lightbulb },
+  ];
+
+  return (
+    <div className="flex-1 flex flex-col min-h-0">
+      <div className="flex items-center gap-1 px-4 py-2 border-b border-border bg-muted/20 shrink-0">
+        {tabs.map((t) => (
+          <button
+            key={t.key}
+            onClick={() => setSection(t.key)}
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
+              section === t.key
+                ? "bg-primary text-primary-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground hover:bg-muted"
+            }`}
+          >
+            <t.icon className="w-4 h-4" /> {t.label}
+          </button>
+        ))}
+      </div>
+      <ScrollArea className="flex-1">
+        <div className="p-6 max-w-3xl mx-auto">
+          {section === "scribe" && <SessionScribe sessionId={sessionId} />}
+          {section === "npc" && <NpcGenerator sessionId={sessionId} />}
+          {section === "encounter" && (
+            <EncounterGenerator sessionId={sessionId} />
+          )}
+          {section === "hooks" && <HookBoard sessionId={sessionId} />}
+        </div>
+      </ScrollArea>
+    </div>
+  );
+}
+
+// --- Session Scribe -------------------------------------------------------
+
+function SessionScribe({ sessionId }: { sessionId: string }) {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const { data: recaps } = useListRecaps(sessionId, {
+    query: { queryKey: getListRecapsQueryKey(sessionId) },
+  });
+  const generate = useGenerateRecap();
+  const update = useUpdateRecap();
+  const remove = useDeleteRecap();
+
+  const invalidate = () =>
+    queryClient.invalidateQueries({
+      queryKey: getListRecapsQueryKey(sessionId),
+    });
+
+  const handleGenerate = () => {
+    generate.mutate(
+      { sessionId },
+      {
+        onSuccess: () => {
+          toast({ title: "Recap generated" });
+          invalidate();
+        },
+        onError: (err) =>
+          toast({
+            title: "Could not generate recap",
+            description: aiErrorMessage(err),
+            variant: "destructive",
+          }),
+      },
+    );
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-serif font-semibold flex items-center gap-2">
+            <ScrollText className="w-5 h-5 text-primary" /> Session Scribe
+          </h2>
+          <p className="text-sm text-muted-foreground mt-1">
+            Summarize the session chat log into a structured recap.
+          </p>
+        </div>
+        <Button onClick={handleGenerate} disabled={generate.isPending} className="gap-2 shrink-0">
+          {generate.isPending ? (
+            <Loader2 className="w-4 h-4 animate-spin" />
+          ) : (
+            <Sparkles className="w-4 h-4" />
+          )}
+          Generate Recap
+        </Button>
+      </div>
+
+      {recaps?.length === 0 && (
+        <p className="text-sm text-muted-foreground text-center py-8">
+          No recaps yet. Generate one from the session chat.
+        </p>
+      )}
+
+      <div className="space-y-4">
+        {recaps?.map((recap) => (
+          <RecapCard
+            key={recap.id}
+            recap={recap}
+            onSaveNotes={(notes) =>
+              update.mutate(
+                { recapId: recap.id, data: { notes } },
+                {
+                  onSuccess: () => {
+                    toast({ title: "Notes saved" });
+                    invalidate();
+                  },
+                },
+              )
+            }
+            onDelete={() =>
+              remove.mutate(
+                { recapId: recap.id },
+                { onSuccess: invalidate },
+              )
+            }
+            saving={update.isPending}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+type RecapDto = {
+  id: string;
+  title: string;
+  notes: string;
+  createdAt: string;
+  content: {
+    events: string[];
+    decisions: string[];
+    npcs: string[];
+    loot: string[];
+    cliffhangers: string[];
+  };
+};
+
+function RecapCard({
+  recap,
+  onSaveNotes,
+  onDelete,
+  saving,
+}: {
+  recap: RecapDto;
+  onSaveNotes: (notes: string) => void;
+  onDelete: () => void;
+  saving: boolean;
+}) {
+  const [notes, setNotes] = useState(recap.notes);
+  const sections: { label: string; items: string[] }[] = [
+    { label: "Events", items: recap.content.events },
+    { label: "Decisions", items: recap.content.decisions },
+    { label: "NPCs", items: recap.content.npcs },
+    { label: "Loot", items: recap.content.loot },
+    { label: "Cliffhangers", items: recap.content.cliffhangers },
+  ];
+
+  return (
+    <div className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-4">
+      <div className="flex items-start justify-between gap-2">
+        <h3 className="font-serif font-bold text-lg">{recap.title}</h3>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="w-8 h-8 text-muted-foreground hover:text-destructive shrink-0"
+          onClick={onDelete}
+        >
+          <Trash className="w-4 h-4" />
+        </Button>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {sections
+          .filter((s) => s.items.length > 0)
+          .map((s) => (
+            <div key={s.label}>
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">
+                {s.label}
+              </h4>
+              <ul className="list-disc list-inside text-sm space-y-0.5">
+                {s.items.map((item, i) => (
+                  <li key={i}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+      </div>
+      <div className="space-y-2 pt-2 border-t border-border">
+        <Label className="text-xs">DM Notes</Label>
+        <Textarea
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          placeholder="Add private notes for this recap..."
+          className="min-h-[80px]"
+        />
+        <Button
+          size="sm"
+          variant="outline"
+          className="gap-1"
+          disabled={saving || notes === recap.notes}
+          onClick={() => onSaveNotes(notes)}
+        >
+          <Save className="w-3.5 h-3.5" /> Save Notes
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+// --- NPC Generator + library ---------------------------------------------
+
+type GeneratedNpc = {
+  name: string;
+  race: string;
+  role: string;
+  challengeRating: string;
+  abilityScores: Record<(typeof ABILITY_KEYS)[number], number>;
+  inventory: string[];
+  personality: string;
+  background: string;
+};
+
+function NpcGenerator({ sessionId }: { sessionId: string }) {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const { data: npcs } = useListNpcs(sessionId, {
+    query: { queryKey: getListNpcsQueryKey(sessionId) },
+  });
+  const generate = useGenerateNpc();
+  const save = useSaveNpc();
+  const remove = useDeleteNpc();
+
+  const [prompt, setPrompt] = useState("");
+  const [locationType, setLocationType] = useState("");
+  const [tone, setTone] = useState("");
+  const [draft, setDraft] = useState<GeneratedNpc | null>(null);
+
+  const invalidate = () =>
+    queryClient.invalidateQueries({ queryKey: getListNpcsQueryKey(sessionId) });
+
+  const handleGenerate = () => {
+    if (!prompt.trim()) return;
+    generate.mutate(
+      {
+        sessionId,
+        data: {
+          prompt,
+          locationType: locationType || undefined,
+          tone: tone || undefined,
+        },
+      },
+      {
+        onSuccess: (npc) => setDraft(npc as GeneratedNpc),
+        onError: (err) =>
+          toast({
+            title: "Could not generate NPC",
+            description: aiErrorMessage(err),
+            variant: "destructive",
+          }),
+      },
+    );
+  };
+
+  const handleSaveDraft = () => {
+    if (!draft) return;
+    save.mutate(
+      { sessionId, data: { ...draft, source: "manual" } },
+      {
+        onSuccess: () => {
+          toast({ title: `${draft.name} saved to library` });
+          setDraft(null);
+          invalidate();
+        },
+      },
+    );
+  };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-xl font-serif font-semibold flex items-center gap-2">
+          <UserPlus className="w-5 h-5 text-primary" /> NPC Generator
+        </h2>
+        <p className="text-sm text-muted-foreground mt-1">
+          Conjure a fully statted NPC from a short prompt.
+        </p>
+      </div>
+
+      <div className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-4">
+        <div className="space-y-2">
+          <Label>Prompt</Label>
+          <Input
+            value={prompt}
+            onChange={(e) => setPrompt(e.target.value)}
+            placeholder="e.g. A grizzled dwarven blacksmith with a secret"
+          />
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label>Location (optional)</Label>
+            <Input
+              value={locationType}
+              onChange={(e) => setLocationType(e.target.value)}
+              placeholder="Tavern, temple..."
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>Tone (optional)</Label>
+            <Input
+              value={tone}
+              onChange={(e) => setTone(e.target.value)}
+              placeholder="Sinister, comedic..."
+            />
+          </div>
+        </div>
+        <Button
+          onClick={handleGenerate}
+          disabled={generate.isPending || !prompt.trim()}
+          className="gap-2"
+        >
+          {generate.isPending ? (
+            <Loader2 className="w-4 h-4 animate-spin" />
+          ) : (
+            <Sparkles className="w-4 h-4" />
+          )}
+          Generate NPC
+        </Button>
+      </div>
+
+      {draft && (
+        <div className="bg-primary/5 border border-primary/30 rounded-xl p-5 shadow-sm space-y-3">
+          <div className="flex items-start justify-between gap-2">
+            <NpcDetails npc={draft} />
+            <div className="flex flex-col gap-2 shrink-0">
+              <Button size="sm" onClick={handleSaveDraft} disabled={save.isPending} className="gap-1">
+                <Save className="w-3.5 h-3.5" /> Save
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => setDraft(null)}>
+                Discard
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="space-y-3">
+        <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+          NPC Library
+        </h3>
+        {npcs?.length === 0 && (
+          <p className="text-sm text-muted-foreground text-center py-6">
+            No saved NPCs yet.
+          </p>
+        )}
+        {npcs?.map((npc) => (
+          <div
+            key={npc.id}
+            className="bg-card border border-border rounded-xl p-4 shadow-sm flex items-start justify-between gap-2"
+          >
+            <NpcDetails npc={npc as GeneratedNpc} source={npc.source} />
+            <Button
+              variant="ghost"
+              size="icon"
+              className="w-8 h-8 text-muted-foreground hover:text-destructive shrink-0"
+              onClick={() =>
+                remove.mutate({ npcId: npc.id }, { onSuccess: invalidate })
+              }
+            >
+              <Trash className="w-4 h-4" />
+            </Button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function NpcDetails({
+  npc,
+  source,
+}: {
+  npc: GeneratedNpc;
+  source?: "manual" | "chat";
+}) {
+  return (
+    <div className="space-y-2 min-w-0">
+      <div className="flex items-baseline gap-2 flex-wrap">
+        <h3 className="font-serif font-bold text-lg">{npc.name}</h3>
+        <span className="text-sm text-muted-foreground">
+          {npc.race} {npc.role}
+        </span>
+        <span className="text-xs font-mono bg-muted px-1.5 py-0.5 rounded">
+          CR {npc.challengeRating}
+        </span>
+        {source === "chat" && (
+          <span className="text-xs bg-primary/10 text-primary px-1.5 py-0.5 rounded">
+            from chat
+          </span>
+        )}
+      </div>
+      <div className="grid grid-cols-6 gap-1 text-center max-w-md">
+        {ABILITY_KEYS.map((ab) => (
+          <div key={ab} className="bg-muted/50 rounded px-1 py-0.5">
+            <div className="text-[10px] text-muted-foreground uppercase">
+              {ab.slice(0, 3)}
+            </div>
+            <div className="text-xs font-mono font-bold">
+              {npc.abilityScores[ab]}
+            </div>
+          </div>
+        ))}
+      </div>
+      {npc.inventory.length > 0 && (
+        <p className="text-sm">
+          <span className="font-semibold">Inventory: </span>
+          {npc.inventory.join(", ")}
+        </p>
+      )}
+      <p className="text-sm">
+        <span className="font-semibold">Personality: </span>
+        {npc.personality}
+      </p>
+      <p className="text-sm text-muted-foreground">{npc.background}</p>
+    </div>
+  );
+}
+
+// --- Encounter generator --------------------------------------------------
+
+type GeneratedEncounter = {
+  name: string;
+  monsters: { name: string; challengeRating: string; count: number }[];
+  tactics: string;
+  flavor: string;
+  xpReward: number;
+};
+
+function rollD20() {
+  return Math.floor(Math.random() * 20) + 1;
+}
+
+function EncounterGenerator({ sessionId }: { sessionId: string }) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const generate = useGenerateEncounter();
+  const addInit = useAddInitiativeEntry();
+
+  const [partyLevel, setPartyLevel] = useState("3");
+  const [partySize, setPartySize] = useState("4");
+  const [terrain, setTerrain] = useState("forest");
+  const [difficulty, setDifficulty] = useState<
+    "easy" | "medium" | "hard" | "deadly"
+  >("medium");
+  const [result, setResult] = useState<GeneratedEncounter | null>(null);
+
+  const handleGenerate = () => {
+    generate.mutate(
+      {
+        sessionId,
+        data: {
+          partyLevel: parseInt(partyLevel) || 1,
+          partySize: parseInt(partySize) || 1,
+          terrain,
+          difficulty,
+        },
+      },
+      {
+        onSuccess: (enc) => setResult(enc as GeneratedEncounter),
+        onError: (err) =>
+          toast({
+            title: "Could not generate encounter",
+            description: aiErrorMessage(err),
+            variant: "destructive",
+          }),
+      },
+    );
+  };
+
+  const handleAddToInitiative = async () => {
+    if (!result) return;
+    for (const monster of result.monsters) {
+      for (let i = 0; i < monster.count; i++) {
+        const name =
+          monster.count > 1 ? `${monster.name} ${i + 1}` : monster.name;
+        await addInit.mutateAsync({
+          sessionId,
+          data: { name, initiative: rollD20(), isEnemy: true },
+        });
+      }
+    }
+    queryClient.invalidateQueries({
+      queryKey: getListInitiativeQueryKey(sessionId),
+    });
+    toast({ title: "Monsters added to initiative" });
+  };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-xl font-serif font-semibold flex items-center gap-2">
+          <Swords className="w-5 h-5 text-primary" /> Random Encounter
+        </h2>
+        <p className="text-sm text-muted-foreground mt-1">
+          Build a balanced combat encounter and drop it into initiative.
+        </p>
+      </div>
+
+      <div className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-4">
+        <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label>Party Level</Label>
+            <Input
+              type="number"
+              value={partyLevel}
+              onChange={(e) => setPartyLevel(e.target.value)}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>Party Size</Label>
+            <Input
+              type="number"
+              value={partySize}
+              onChange={(e) => setPartySize(e.target.value)}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>Terrain</Label>
+            <Input
+              value={terrain}
+              onChange={(e) => setTerrain(e.target.value)}
+              placeholder="Forest, dungeon, swamp..."
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>Difficulty</Label>
+            <Select
+              value={difficulty}
+              onValueChange={(v) =>
+                setDifficulty(v as "easy" | "medium" | "hard" | "deadly")
+              }
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="easy">Easy</SelectItem>
+                <SelectItem value="medium">Medium</SelectItem>
+                <SelectItem value="hard">Hard</SelectItem>
+                <SelectItem value="deadly">Deadly</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        <Button onClick={handleGenerate} disabled={generate.isPending} className="gap-2">
+          {generate.isPending ? (
+            <Loader2 className="w-4 h-4 animate-spin" />
+          ) : (
+            <Sparkles className="w-4 h-4" />
+          )}
+          Generate Encounter
+        </Button>
+      </div>
+
+      {result && (
+        <div className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-3">
+          <div className="flex items-start justify-between gap-2">
+            <h3 className="font-serif font-bold text-lg">{result.name}</h3>
+            <span className="text-xs font-mono bg-muted px-2 py-1 rounded shrink-0">
+              {result.xpReward} XP
+            </span>
+          </div>
+          <p className="text-sm text-muted-foreground italic">{result.flavor}</p>
+          <div className="space-y-1">
+            {result.monsters.map((m, i) => (
+              <div
+                key={`${m.name}-${i}`}
+                className="flex items-center justify-between text-sm bg-muted/30 rounded px-3 py-1.5"
+              >
+                <span className="font-medium">{m.name}</span>
+                <span className="font-mono text-muted-foreground">
+                  CR {m.challengeRating} x{m.count}
+                </span>
+              </div>
+            ))}
+          </div>
+          <p className="text-sm">
+            <span className="font-semibold">Tactics: </span>
+            {result.tactics}
+          </p>
+          <Button
+            onClick={handleAddToInitiative}
+            disabled={addInit.isPending}
+            className="gap-2"
+          >
+            <Swords className="w-4 h-4" /> Add to Initiative
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// --- Adventure hook board -------------------------------------------------
+
+type GeneratedHook = {
+  title: string;
+  premise: string;
+  keyNpcs: string[];
+  consequence: string;
+};
+
+function HookBoard({ sessionId }: { sessionId: string }) {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const { data: hooks } = useListHooks(sessionId, {
+    query: { queryKey: getListHooksQueryKey(sessionId) },
+  });
+  const generate = useGenerateHooks();
+  const save = useSaveHook();
+  const remove = useDeleteHook();
+
+  const [theme, setTheme] = useState("");
+  const [recentEvents, setRecentEvents] = useState("");
+  const [drafts, setDrafts] = useState<GeneratedHook[]>([]);
+
+  const invalidate = () =>
+    queryClient.invalidateQueries({ queryKey: getListHooksQueryKey(sessionId) });
+
+  const handleGenerate = () => {
+    if (!theme.trim()) return;
+    generate.mutate(
+      {
+        sessionId,
+        data: { theme, recentEvents: recentEvents || undefined },
+      },
+      {
+        onSuccess: (result) => setDrafts(result as GeneratedHook[]),
+        onError: (err) =>
+          toast({
+            title: "Could not generate hooks",
+            description: aiErrorMessage(err),
+            variant: "destructive",
+          }),
+      },
+    );
+  };
+
+  const handlePin = (hook: GeneratedHook) => {
+    save.mutate(
+      { sessionId, data: hook },
+      {
+        onSuccess: () => {
+          toast({ title: "Hook pinned to board" });
+          setDrafts((d) => d.filter((h) => h !== hook));
+          invalidate();
+        },
+      },
+    );
+  };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-xl font-serif font-semibold flex items-center gap-2">
+          <Lightbulb className="w-5 h-5 text-primary" /> Adventure Hooks
+        </h2>
+        <p className="text-sm text-muted-foreground mt-1">
+          Spin up plot hooks and pin your favorites to the board.
+        </p>
+      </div>
+
+      <div className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-4">
+        <div className="space-y-2">
+          <Label>Campaign Theme</Label>
+          <Input
+            value={theme}
+            onChange={(e) => setTheme(e.target.value)}
+            placeholder="e.g. Political intrigue in a coastal city"
+          />
+        </div>
+        <div className="space-y-2">
+          <Label>Recent Events (optional)</Label>
+          <Textarea
+            value={recentEvents}
+            onChange={(e) => setRecentEvents(e.target.value)}
+            placeholder="What just happened in the campaign?"
+            className="min-h-[60px]"
+          />
+        </div>
+        <Button
+          onClick={handleGenerate}
+          disabled={generate.isPending || !theme.trim()}
+          className="gap-2"
+        >
+          {generate.isPending ? (
+            <Loader2 className="w-4 h-4 animate-spin" />
+          ) : (
+            <Sparkles className="w-4 h-4" />
+          )}
+          Generate Hooks
+        </Button>
+      </div>
+
+      {drafts.length > 0 && (
+        <div className="space-y-3">
+          <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+            Suggestions
+          </h3>
+          {drafts.map((hook, i) => (
+            <HookCard
+              key={`${hook.title}-${i}`}
+              hook={hook}
+              action={
+                <Button size="sm" onClick={() => handlePin(hook)} disabled={save.isPending} className="gap-1">
+                  <Save className="w-3.5 h-3.5" /> Pin
+                </Button>
+              }
+            />
+          ))}
+        </div>
+      )}
+
+      <div className="space-y-3">
+        <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+          Pinned Hooks
+        </h3>
+        {hooks?.length === 0 && (
+          <p className="text-sm text-muted-foreground text-center py-6">
+            No pinned hooks yet.
+          </p>
+        )}
+        {hooks?.map((hook) => (
+          <HookCard
+            key={hook.id}
+            hook={hook}
+            action={
+              <Button
+                variant="ghost"
+                size="icon"
+                className="w-8 h-8 text-muted-foreground hover:text-destructive"
+                onClick={() =>
+                  remove.mutate({ hookId: hook.id }, { onSuccess: invalidate })
+                }
+              >
+                <Trash className="w-4 h-4" />
+              </Button>
+            }
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function HookCard({
+  hook,
+  action,
+}: {
+  hook: GeneratedHook;
+  action: React.ReactNode;
+}) {
+  return (
+    <div className="bg-card border border-border rounded-xl p-4 shadow-sm space-y-2">
+      <div className="flex items-start justify-between gap-2">
+        <h3 className="font-serif font-bold">{hook.title}</h3>
+        <div className="shrink-0">{action}</div>
+      </div>
+      <p className="text-sm">{hook.premise}</p>
+      {hook.keyNpcs.length > 0 && (
+        <p className="text-sm">
+          <span className="font-semibold">Key NPCs: </span>
+          {hook.keyNpcs.join(", ")}
+        </p>
+      )}
+      <p className="text-sm text-muted-foreground">
+        <span className="font-semibold">If ignored: </span>
+        {hook.consequence}
+      </p>
+    </div>
+  );
+}

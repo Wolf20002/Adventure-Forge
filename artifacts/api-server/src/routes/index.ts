@@ -9,6 +9,7 @@ import initiativeRouter from "./initiative";
 import referenceRouter from "./reference";
 import mapsRouter from "./maps";
 import storageRouter from "./storage";
+import aiRouter from "./ai";
 
 const router: IRouter = Router();
 
@@ -23,5 +24,6 @@ router.use(initiativeRouter);
 router.use(referenceRouter);
 router.use(mapsRouter);
 router.use(storageRouter);
+router.use(aiRouter);
 
 export default router;

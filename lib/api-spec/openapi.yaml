@@ -24,6 +24,8 @@ tags:
     description: Initiative tracker
   - name: reference
     description: D&D 5E reference data
+  - name: ai
+    description: AI Game Master tools
 paths:
   /healthz:
     get:
@@ -864,6 +866,319 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
 
+  /sessions/{sessionId}/recap:
+    post:
+      operationId: generateRecap
+      tags: [ai]
+      summary: Generate a session recap from the chat log (DM only)
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      responses:
+        "201":
+          description: Saved recap
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionRecap"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /sessions/{sessionId}/recaps:
+    get:
+      operationId: listRecaps
+      tags: [ai]
+      summary: List saved session recaps (DM only)
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      responses:
+        "200":
+          description: Recaps
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SessionRecap"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /recaps/{recapId}:
+    patch:
+      operationId: updateRecap
+      tags: [ai]
+      summary: Edit a saved recap (DM only)
+      parameters:
+        - $ref: "#/components/parameters/RecapId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecapUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionRecap"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    delete:
+      operationId: deleteRecap
+      tags: [ai]
+      summary: Delete a saved recap (DM only)
+      parameters:
+        - $ref: "#/components/parameters/RecapId"
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /sessions/{sessionId}/npcs:
+    get:
+      operationId: listNpcs
+      tags: [ai]
+      summary: List the session NPC library (DM only)
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      responses:
+        "200":
+          description: NPCs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Npc"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: saveNpc
+      tags: [ai]
+      summary: Save an NPC to the session library (DM only)
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NpcSaveInput"
+      responses:
+        "201":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Npc"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /sessions/{sessionId}/npcs/generate:
+    post:
+      operationId: generateNpc
+      tags: [ai]
+      summary: Generate an NPC from a prompt (DM only)
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NpcGenerateInput"
+      responses:
+        "200":
+          description: Generated NPC (not yet saved)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedNpc"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /npcs/{npcId}:
+    delete:
+      operationId: deleteNpc
+      tags: [ai]
+      summary: Remove an NPC from the library (DM only)
+      parameters:
+        - $ref: "#/components/parameters/NpcId"
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /sessions/{sessionId}/encounter:
+    post:
+      operationId: generateEncounter
+      tags: [ai]
+      summary: Generate a random encounter scaled to the party (DM only)
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EncounterInput"
+      responses:
+        "200":
+          description: Generated encounter
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedEncounter"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /sessions/{sessionId}/hooks:
+    get:
+      operationId: listHooks
+      tags: [ai]
+      summary: List saved adventure hooks (DM only)
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      responses:
+        "200":
+          description: Hooks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdventureHook"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: saveHook
+      tags: [ai]
+      summary: Save an adventure hook to the board (DM only)
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HookSaveInput"
+      responses:
+        "201":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdventureHook"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /sessions/{sessionId}/hooks/generate:
+    post:
+      operationId: generateHooks
+      tags: [ai]
+      summary: Generate adventure hooks (DM only)
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HookGenerateInput"
+      responses:
+        "200":
+          description: Generated hooks (not yet saved)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GeneratedHook"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /hooks/{hookId}:
+    delete:
+      operationId: deleteHook
+      tags: [ai]
+      summary: Delete an adventure hook (DM only)
+      parameters:
+        - $ref: "#/components/parameters/HookId"
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /characters/background:
+    post:
+      operationId: generateBackground
+      tags: [ai]
+      summary: Generate a character backstory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BackgroundGenerateInput"
+      responses:
+        "200":
+          description: Generated backstory
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BackgroundResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /characters/{characterId}/portrait:
+    post:
+      operationId: generatePortrait
+      tags: [ai]
+      summary: Generate a character portrait and save it as the avatar
+      parameters:
+        - $ref: "#/components/parameters/CharacterId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PortraitGenerateInput"
+      responses:
+        "200":
+          description: Generated portrait
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortraitResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
 components:
   parameters:
     SessionId:
@@ -898,6 +1213,24 @@ components:
         type: string
     TokenId:
       name: tokenId
+      in: path
+      required: true
+      schema:
+        type: string
+    RecapId:
+      name: recapId
+      in: path
+      required: true
+      schema:
+        type: string
+    NpcId:
+      name: npcId
+      in: path
+      required: true
+      schema:
+        type: string
+    HookId:
+      name: hookId
       in: path
       required: true
       schema:
@@ -1932,3 +2265,293 @@ components:
           type: array
           items:
             type: string
+    NpcAbilityScores:
+      type: object
+      required: [strength, dexterity, constitution, intelligence, wisdom, charisma]
+      properties:
+        strength:
+          type: integer
+        dexterity:
+          type: integer
+        constitution:
+          type: integer
+        intelligence:
+          type: integer
+        wisdom:
+          type: integer
+        charisma:
+          type: integer
+    GeneratedNpc:
+      type: object
+      required: [name, race, role, challengeRating, abilityScores, inventory, personality, background]
+      properties:
+        name:
+          type: string
+        race:
+          type: string
+        role:
+          type: string
+        challengeRating:
+          type: string
+        abilityScores:
+          $ref: "#/components/schemas/NpcAbilityScores"
+        inventory:
+          type: array
+          items:
+            type: string
+        personality:
+          type: string
+        background:
+          type: string
+    Npc:
+      type: object
+      required: [id, sessionId, name, race, role, challengeRating, abilityScores, inventory, personality, background, source, createdAt]
+      properties:
+        id:
+          type: string
+        sessionId:
+          type: string
+        name:
+          type: string
+        race:
+          type: string
+        role:
+          type: string
+        challengeRating:
+          type: string
+        abilityScores:
+          $ref: "#/components/schemas/NpcAbilityScores"
+        inventory:
+          type: array
+          items:
+            type: string
+        personality:
+          type: string
+        background:
+          type: string
+        source:
+          type: string
+          enum: [manual, chat]
+        locationKeyword:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+    NpcGenerateInput:
+      type: object
+      required: [prompt]
+      properties:
+        prompt:
+          type: string
+          minLength: 1
+        locationType:
+          type: string
+        partyLevel:
+          type: integer
+        tone:
+          type: string
+    NpcSaveInput:
+      type: object
+      required: [name, race, role, challengeRating, abilityScores, inventory, personality, background]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        race:
+          type: string
+        role:
+          type: string
+        challengeRating:
+          type: string
+        abilityScores:
+          $ref: "#/components/schemas/NpcAbilityScores"
+        inventory:
+          type: array
+          items:
+            type: string
+        personality:
+          type: string
+        background:
+          type: string
+        source:
+          type: string
+          enum: [manual, chat]
+        locationKeyword:
+          type: string
+    RecapContent:
+      type: object
+      required: [events, decisions, npcs, loot, cliffhangers]
+      properties:
+        events:
+          type: array
+          items:
+            type: string
+        decisions:
+          type: array
+          items:
+            type: string
+        npcs:
+          type: array
+          items:
+            type: string
+        loot:
+          type: array
+          items:
+            type: string
+        cliffhangers:
+          type: array
+          items:
+            type: string
+    SessionRecap:
+      type: object
+      required: [id, sessionId, title, content, notes, createdAt]
+      properties:
+        id:
+          type: string
+        sessionId:
+          type: string
+        title:
+          type: string
+        content:
+          $ref: "#/components/schemas/RecapContent"
+        notes:
+          type: string
+        createdAt:
+          type: string
+    RecapUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        notes:
+          type: string
+    EncounterMonster:
+      type: object
+      required: [name, challengeRating, count]
+      properties:
+        name:
+          type: string
+        challengeRating:
+          type: string
+        count:
+          type: integer
+    GeneratedEncounter:
+      type: object
+      required: [name, monsters, tactics, flavor, xpReward]
+      properties:
+        name:
+          type: string
+        monsters:
+          type: array
+          items:
+            $ref: "#/components/schemas/EncounterMonster"
+        tactics:
+          type: string
+        flavor:
+          type: string
+        xpReward:
+          type: integer
+    EncounterInput:
+      type: object
+      required: [partyLevel, partySize, terrain]
+      properties:
+        partyLevel:
+          type: integer
+          minimum: 1
+        partySize:
+          type: integer
+          minimum: 1
+        terrain:
+          type: string
+        difficulty:
+          type: string
+          enum: [easy, medium, hard, deadly]
+    GeneratedHook:
+      type: object
+      required: [title, premise, keyNpcs, consequence]
+      properties:
+        title:
+          type: string
+        premise:
+          type: string
+        keyNpcs:
+          type: array
+          items:
+            type: string
+        consequence:
+          type: string
+    AdventureHook:
+      type: object
+      required: [id, sessionId, title, premise, keyNpcs, consequence, createdAt]
+      properties:
+        id:
+          type: string
+        sessionId:
+          type: string
+        title:
+          type: string
+        premise:
+          type: string
+        keyNpcs:
+          type: array
+          items:
+            type: string
+        consequence:
+          type: string
+        createdAt:
+          type: string
+    HookGenerateInput:
+      type: object
+      required: [theme]
+      properties:
+        theme:
+          type: string
+          minLength: 1
+        recentEvents:
+          type: string
+    HookSaveInput:
+      type: object
+      required: [title, premise, keyNpcs, consequence]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        premise:
+          type: string
+        keyNpcs:
+          type: array
+          items:
+            type: string
+        consequence:
+          type: string
+    BackgroundGenerateInput:
+      type: object
+      required: [race, className, personality, tone]
+      properties:
+        race:
+          type: string
+        className:
+          type: string
+        personality:
+          type: string
+        tone:
+          type: string
+    BackgroundResult:
+      type: object
+      required: [backstory]
+      properties:
+        backstory:
+          type: string
+    PortraitGenerateInput:
+      type: object
+      required: [description]
+      properties:
+        description:
+          type: string
+          minLength: 1
+    PortraitResult:
+      type: object
+      required: [portraitUrl]
+      properties:
+        portraitUrl:
+          type: string

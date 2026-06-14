@@ -49,9 +49,39 @@ import {
   toApiInitiative,
 } from "../lib/dnd/mappers";
 import { rollDice, generateInviteCode, DiceNotationError } from "../lib/dnd/rules";
-import { emitToSession } from "../lib/socket";
+import { emitToSession, emitToUser } from "../lib/socket";
+import { detectLocationKeyword, generateNpc } from "../lib/ai/gm";
+import { logger } from "../lib/logger";
 
 const router: IRouter = Router();
+
+/**
+ * When a chat message mentions a location (tavern, smithy, temple, ...),
+ * generate a fitting NPC in the background and push it to the DM as a
+ * suggestion via the "npc_suggestion" socket event. Best-effort: any AI
+ * failure is logged and swallowed so chat is never blocked.
+ */
+function maybeSuggestNpc(sessionId: string, content: string): void {
+  const keyword = detectLocationKeyword(content);
+  if (!keyword) return;
+  void (async () => {
+    try {
+      const session = await loadSession(sessionId);
+      if (!session) return;
+      const npc = await generateNpc(
+        `Create an NPC a party might meet at a ${keyword}.`,
+        `Location: ${keyword}`,
+      );
+      emitToUser(session.dmUserId, "npc_suggestion", {
+        sessionId,
+        locationKeyword: keyword,
+        npc,
+      });
+    } catch (err) {
+      logger.warn({ err, sessionId, keyword }, "NPC suggestion generation failed");
+    }
+  })();
+}
 
 async function loadSession(sessionId: string) {
   const [session] = await db
@@ -401,6 +431,7 @@ router.post("/sessions/:sessionId/messages", async (req, res): Promise<void> => 
     .returning();
   const dto = toApiMessage(message);
   emitToSession(params.data.sessionId, "message:new", dto);
+  maybeSuggestNpc(params.data.sessionId, parsed.data.content);
   res.status(201).json(ListMessagesResponseItem.parse(dto));
 });
 

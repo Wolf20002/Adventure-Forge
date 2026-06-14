@@ -20,7 +20,10 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AdventureHook,
   Background,
+  BackgroundGenerateInput,
+  BackgroundResult,
   BadRequestResponse,
   Character,
   CharacterInput,
@@ -28,9 +31,15 @@ import type {
   ChatMessage,
   ClassRef,
   Dashboard,
+  EncounterInput,
   EquipmentRef,
   GameMap,
+  GeneratedEncounter,
+  GeneratedHook,
+  GeneratedNpc,
   HealthStatus,
+  HookGenerateInput,
+  HookSaveInput,
   InitiativeEntry,
   InitiativeInput,
   InitiativeUpdate,
@@ -44,12 +53,19 @@ import type {
   MapUpdate,
   MessageInput,
   NotFoundResponse,
+  Npc,
+  NpcGenerateInput,
+  NpcSaveInput,
+  PortraitGenerateInput,
+  PortraitResult,
   Race,
+  RecapUpdate,
   RollInput,
   Session,
   SessionInput,
   SessionJoin,
   SessionMember,
+  SessionRecap,
   SessionUpdate,
   SkillRef,
   UnauthorizedResponse,
@@ -3334,5 +3350,1091 @@ export const useDeleteMapToken = <TError = ErrorType<UnauthorizedResponse | NotF
         TContext
       > => {
       return useMutation(getDeleteMapTokenMutationOptions(options));
+    }
+
+export const getGenerateRecapUrl = (sessionId: string,) => {
+
+
+
+
+  return `/api/sessions/${sessionId}/recap`
+}
+
+/**
+ * @summary Generate a session recap from the chat log (DM only)
+ */
+export const generateRecap = async (sessionId: string, options?: RequestInit): Promise<SessionRecap> => {
+
+  return customFetch<SessionRecap>(getGenerateRecapUrl(sessionId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getGenerateRecapMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateRecap>>, TError,{sessionId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateRecap>>, TError,{sessionId: string}, TContext> => {
+
+const mutationKey = ['generateRecap'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateRecap>>, {sessionId: string}> = (props) => {
+          const {sessionId} = props ?? {};
+
+          return  generateRecap(sessionId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateRecapMutationResult = NonNullable<Awaited<ReturnType<typeof generateRecap>>>
+
+    export type GenerateRecapMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse>
+
+    /**
+ * @summary Generate a session recap from the chat log (DM only)
+ */
+export const useGenerateRecap = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateRecap>>, TError,{sessionId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateRecap>>,
+        TError,
+        {sessionId: string},
+        TContext
+      > => {
+      return useMutation(getGenerateRecapMutationOptions(options));
+    }
+
+export const getListRecapsUrl = (sessionId: string,) => {
+
+
+
+
+  return `/api/sessions/${sessionId}/recaps`
+}
+
+/**
+ * @summary List saved session recaps (DM only)
+ */
+export const listRecaps = async (sessionId: string, options?: RequestInit): Promise<SessionRecap[]> => {
+
+  return customFetch<SessionRecap[]>(getListRecapsUrl(sessionId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListRecapsQueryKey = (sessionId: string,) => {
+    return [
+    `/api/sessions/${sessionId}/recaps`
+    ] as const;
+    }
+
+
+export const getListRecapsQueryOptions = <TData = Awaited<ReturnType<typeof listRecaps>>, TError = ErrorType<UnauthorizedResponse>>(sessionId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listRecaps>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListRecapsQueryKey(sessionId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listRecaps>>> = ({ signal }) => listRecaps(sessionId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(sessionId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listRecaps>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListRecapsQueryResult = NonNullable<Awaited<ReturnType<typeof listRecaps>>>
+export type ListRecapsQueryError = ErrorType<UnauthorizedResponse>
+
+
+/**
+ * @summary List saved session recaps (DM only)
+ */
+
+export function useListRecaps<TData = Awaited<ReturnType<typeof listRecaps>>, TError = ErrorType<UnauthorizedResponse>>(
+ sessionId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listRecaps>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListRecapsQueryOptions(sessionId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getUpdateRecapUrl = (recapId: string,) => {
+
+
+
+
+  return `/api/recaps/${recapId}`
+}
+
+/**
+ * @summary Edit a saved recap (DM only)
+ */
+export const updateRecap = async (recapId: string,
+    recapUpdate: RecapUpdate, options?: RequestInit): Promise<SessionRecap> => {
+
+  return customFetch<SessionRecap>(getUpdateRecapUrl(recapId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      recapUpdate,)
+  }
+);}
+
+
+
+
+export const getUpdateRecapMutationOptions = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRecap>>, TError,{recapId: string;data: BodyType<RecapUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateRecap>>, TError,{recapId: string;data: BodyType<RecapUpdate>}, TContext> => {
+
+const mutationKey = ['updateRecap'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateRecap>>, {recapId: string;data: BodyType<RecapUpdate>}> = (props) => {
+          const {recapId,data} = props ?? {};
+
+          return  updateRecap(recapId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateRecapMutationResult = NonNullable<Awaited<ReturnType<typeof updateRecap>>>
+    export type UpdateRecapMutationBody = BodyType<RecapUpdate>
+    export type UpdateRecapMutationError = ErrorType<UnauthorizedResponse | NotFoundResponse>
+
+    /**
+ * @summary Edit a saved recap (DM only)
+ */
+export const useUpdateRecap = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRecap>>, TError,{recapId: string;data: BodyType<RecapUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateRecap>>,
+        TError,
+        {recapId: string;data: BodyType<RecapUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateRecapMutationOptions(options));
+    }
+
+export const getDeleteRecapUrl = (recapId: string,) => {
+
+
+
+
+  return `/api/recaps/${recapId}`
+}
+
+/**
+ * @summary Delete a saved recap (DM only)
+ */
+export const deleteRecap = async (recapId: string, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteRecapUrl(recapId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteRecapMutationOptions = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteRecap>>, TError,{recapId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteRecap>>, TError,{recapId: string}, TContext> => {
+
+const mutationKey = ['deleteRecap'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteRecap>>, {recapId: string}> = (props) => {
+          const {recapId} = props ?? {};
+
+          return  deleteRecap(recapId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteRecapMutationResult = NonNullable<Awaited<ReturnType<typeof deleteRecap>>>
+
+    export type DeleteRecapMutationError = ErrorType<UnauthorizedResponse | NotFoundResponse>
+
+    /**
+ * @summary Delete a saved recap (DM only)
+ */
+export const useDeleteRecap = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteRecap>>, TError,{recapId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteRecap>>,
+        TError,
+        {recapId: string},
+        TContext
+      > => {
+      return useMutation(getDeleteRecapMutationOptions(options));
+    }
+
+export const getListNpcsUrl = (sessionId: string,) => {
+
+
+
+
+  return `/api/sessions/${sessionId}/npcs`
+}
+
+/**
+ * @summary List the session NPC library (DM only)
+ */
+export const listNpcs = async (sessionId: string, options?: RequestInit): Promise<Npc[]> => {
+
+  return customFetch<Npc[]>(getListNpcsUrl(sessionId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListNpcsQueryKey = (sessionId: string,) => {
+    return [
+    `/api/sessions/${sessionId}/npcs`
+    ] as const;
+    }
+
+
+export const getListNpcsQueryOptions = <TData = Awaited<ReturnType<typeof listNpcs>>, TError = ErrorType<UnauthorizedResponse>>(sessionId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listNpcs>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListNpcsQueryKey(sessionId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listNpcs>>> = ({ signal }) => listNpcs(sessionId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(sessionId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listNpcs>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListNpcsQueryResult = NonNullable<Awaited<ReturnType<typeof listNpcs>>>
+export type ListNpcsQueryError = ErrorType<UnauthorizedResponse>
+
+
+/**
+ * @summary List the session NPC library (DM only)
+ */
+
+export function useListNpcs<TData = Awaited<ReturnType<typeof listNpcs>>, TError = ErrorType<UnauthorizedResponse>>(
+ sessionId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listNpcs>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListNpcsQueryOptions(sessionId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getSaveNpcUrl = (sessionId: string,) => {
+
+
+
+
+  return `/api/sessions/${sessionId}/npcs`
+}
+
+/**
+ * @summary Save an NPC to the session library (DM only)
+ */
+export const saveNpc = async (sessionId: string,
+    npcSaveInput: NpcSaveInput, options?: RequestInit): Promise<Npc> => {
+
+  return customFetch<Npc>(getSaveNpcUrl(sessionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      npcSaveInput,)
+  }
+);}
+
+
+
+
+export const getSaveNpcMutationOptions = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveNpc>>, TError,{sessionId: string;data: BodyType<NpcSaveInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveNpc>>, TError,{sessionId: string;data: BodyType<NpcSaveInput>}, TContext> => {
+
+const mutationKey = ['saveNpc'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveNpc>>, {sessionId: string;data: BodyType<NpcSaveInput>}> = (props) => {
+          const {sessionId,data} = props ?? {};
+
+          return  saveNpc(sessionId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveNpcMutationResult = NonNullable<Awaited<ReturnType<typeof saveNpc>>>
+    export type SaveNpcMutationBody = BodyType<NpcSaveInput>
+    export type SaveNpcMutationError = ErrorType<UnauthorizedResponse>
+
+    /**
+ * @summary Save an NPC to the session library (DM only)
+ */
+export const useSaveNpc = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveNpc>>, TError,{sessionId: string;data: BodyType<NpcSaveInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveNpc>>,
+        TError,
+        {sessionId: string;data: BodyType<NpcSaveInput>},
+        TContext
+      > => {
+      return useMutation(getSaveNpcMutationOptions(options));
+    }
+
+export const getGenerateNpcUrl = (sessionId: string,) => {
+
+
+
+
+  return `/api/sessions/${sessionId}/npcs/generate`
+}
+
+/**
+ * @summary Generate an NPC from a prompt (DM only)
+ */
+export const generateNpc = async (sessionId: string,
+    npcGenerateInput: NpcGenerateInput, options?: RequestInit): Promise<GeneratedNpc> => {
+
+  return customFetch<GeneratedNpc>(getGenerateNpcUrl(sessionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      npcGenerateInput,)
+  }
+);}
+
+
+
+
+export const getGenerateNpcMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateNpc>>, TError,{sessionId: string;data: BodyType<NpcGenerateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateNpc>>, TError,{sessionId: string;data: BodyType<NpcGenerateInput>}, TContext> => {
+
+const mutationKey = ['generateNpc'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateNpc>>, {sessionId: string;data: BodyType<NpcGenerateInput>}> = (props) => {
+          const {sessionId,data} = props ?? {};
+
+          return  generateNpc(sessionId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateNpcMutationResult = NonNullable<Awaited<ReturnType<typeof generateNpc>>>
+    export type GenerateNpcMutationBody = BodyType<NpcGenerateInput>
+    export type GenerateNpcMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse>
+
+    /**
+ * @summary Generate an NPC from a prompt (DM only)
+ */
+export const useGenerateNpc = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateNpc>>, TError,{sessionId: string;data: BodyType<NpcGenerateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateNpc>>,
+        TError,
+        {sessionId: string;data: BodyType<NpcGenerateInput>},
+        TContext
+      > => {
+      return useMutation(getGenerateNpcMutationOptions(options));
+    }
+
+export const getDeleteNpcUrl = (npcId: string,) => {
+
+
+
+
+  return `/api/npcs/${npcId}`
+}
+
+/**
+ * @summary Remove an NPC from the library (DM only)
+ */
+export const deleteNpc = async (npcId: string, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteNpcUrl(npcId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteNpcMutationOptions = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteNpc>>, TError,{npcId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteNpc>>, TError,{npcId: string}, TContext> => {
+
+const mutationKey = ['deleteNpc'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteNpc>>, {npcId: string}> = (props) => {
+          const {npcId} = props ?? {};
+
+          return  deleteNpc(npcId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteNpcMutationResult = NonNullable<Awaited<ReturnType<typeof deleteNpc>>>
+
+    export type DeleteNpcMutationError = ErrorType<UnauthorizedResponse | NotFoundResponse>
+
+    /**
+ * @summary Remove an NPC from the library (DM only)
+ */
+export const useDeleteNpc = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteNpc>>, TError,{npcId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteNpc>>,
+        TError,
+        {npcId: string},
+        TContext
+      > => {
+      return useMutation(getDeleteNpcMutationOptions(options));
+    }
+
+export const getGenerateEncounterUrl = (sessionId: string,) => {
+
+
+
+
+  return `/api/sessions/${sessionId}/encounter`
+}
+
+/**
+ * @summary Generate a random encounter scaled to the party (DM only)
+ */
+export const generateEncounter = async (sessionId: string,
+    encounterInput: EncounterInput, options?: RequestInit): Promise<GeneratedEncounter> => {
+
+  return customFetch<GeneratedEncounter>(getGenerateEncounterUrl(sessionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      encounterInput,)
+  }
+);}
+
+
+
+
+export const getGenerateEncounterMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateEncounter>>, TError,{sessionId: string;data: BodyType<EncounterInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateEncounter>>, TError,{sessionId: string;data: BodyType<EncounterInput>}, TContext> => {
+
+const mutationKey = ['generateEncounter'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateEncounter>>, {sessionId: string;data: BodyType<EncounterInput>}> = (props) => {
+          const {sessionId,data} = props ?? {};
+
+          return  generateEncounter(sessionId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateEncounterMutationResult = NonNullable<Awaited<ReturnType<typeof generateEncounter>>>
+    export type GenerateEncounterMutationBody = BodyType<EncounterInput>
+    export type GenerateEncounterMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse>
+
+    /**
+ * @summary Generate a random encounter scaled to the party (DM only)
+ */
+export const useGenerateEncounter = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateEncounter>>, TError,{sessionId: string;data: BodyType<EncounterInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateEncounter>>,
+        TError,
+        {sessionId: string;data: BodyType<EncounterInput>},
+        TContext
+      > => {
+      return useMutation(getGenerateEncounterMutationOptions(options));
+    }
+
+export const getListHooksUrl = (sessionId: string,) => {
+
+
+
+
+  return `/api/sessions/${sessionId}/hooks`
+}
+
+/**
+ * @summary List saved adventure hooks (DM only)
+ */
+export const listHooks = async (sessionId: string, options?: RequestInit): Promise<AdventureHook[]> => {
+
+  return customFetch<AdventureHook[]>(getListHooksUrl(sessionId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListHooksQueryKey = (sessionId: string,) => {
+    return [
+    `/api/sessions/${sessionId}/hooks`
+    ] as const;
+    }
+
+
+export const getListHooksQueryOptions = <TData = Awaited<ReturnType<typeof listHooks>>, TError = ErrorType<UnauthorizedResponse>>(sessionId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listHooks>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListHooksQueryKey(sessionId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listHooks>>> = ({ signal }) => listHooks(sessionId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(sessionId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listHooks>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListHooksQueryResult = NonNullable<Awaited<ReturnType<typeof listHooks>>>
+export type ListHooksQueryError = ErrorType<UnauthorizedResponse>
+
+
+/**
+ * @summary List saved adventure hooks (DM only)
+ */
+
+export function useListHooks<TData = Awaited<ReturnType<typeof listHooks>>, TError = ErrorType<UnauthorizedResponse>>(
+ sessionId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listHooks>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListHooksQueryOptions(sessionId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getSaveHookUrl = (sessionId: string,) => {
+
+
+
+
+  return `/api/sessions/${sessionId}/hooks`
+}
+
+/**
+ * @summary Save an adventure hook to the board (DM only)
+ */
+export const saveHook = async (sessionId: string,
+    hookSaveInput: HookSaveInput, options?: RequestInit): Promise<AdventureHook> => {
+
+  return customFetch<AdventureHook>(getSaveHookUrl(sessionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      hookSaveInput,)
+  }
+);}
+
+
+
+
+export const getSaveHookMutationOptions = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveHook>>, TError,{sessionId: string;data: BodyType<HookSaveInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveHook>>, TError,{sessionId: string;data: BodyType<HookSaveInput>}, TContext> => {
+
+const mutationKey = ['saveHook'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveHook>>, {sessionId: string;data: BodyType<HookSaveInput>}> = (props) => {
+          const {sessionId,data} = props ?? {};
+
+          return  saveHook(sessionId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveHookMutationResult = NonNullable<Awaited<ReturnType<typeof saveHook>>>
+    export type SaveHookMutationBody = BodyType<HookSaveInput>
+    export type SaveHookMutationError = ErrorType<UnauthorizedResponse>
+
+    /**
+ * @summary Save an adventure hook to the board (DM only)
+ */
+export const useSaveHook = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveHook>>, TError,{sessionId: string;data: BodyType<HookSaveInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveHook>>,
+        TError,
+        {sessionId: string;data: BodyType<HookSaveInput>},
+        TContext
+      > => {
+      return useMutation(getSaveHookMutationOptions(options));
+    }
+
+export const getGenerateHooksUrl = (sessionId: string,) => {
+
+
+
+
+  return `/api/sessions/${sessionId}/hooks/generate`
+}
+
+/**
+ * @summary Generate adventure hooks (DM only)
+ */
+export const generateHooks = async (sessionId: string,
+    hookGenerateInput: HookGenerateInput, options?: RequestInit): Promise<GeneratedHook[]> => {
+
+  return customFetch<GeneratedHook[]>(getGenerateHooksUrl(sessionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      hookGenerateInput,)
+  }
+);}
+
+
+
+
+export const getGenerateHooksMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateHooks>>, TError,{sessionId: string;data: BodyType<HookGenerateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateHooks>>, TError,{sessionId: string;data: BodyType<HookGenerateInput>}, TContext> => {
+
+const mutationKey = ['generateHooks'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateHooks>>, {sessionId: string;data: BodyType<HookGenerateInput>}> = (props) => {
+          const {sessionId,data} = props ?? {};
+
+          return  generateHooks(sessionId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateHooksMutationResult = NonNullable<Awaited<ReturnType<typeof generateHooks>>>
+    export type GenerateHooksMutationBody = BodyType<HookGenerateInput>
+    export type GenerateHooksMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse>
+
+    /**
+ * @summary Generate adventure hooks (DM only)
+ */
+export const useGenerateHooks = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateHooks>>, TError,{sessionId: string;data: BodyType<HookGenerateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateHooks>>,
+        TError,
+        {sessionId: string;data: BodyType<HookGenerateInput>},
+        TContext
+      > => {
+      return useMutation(getGenerateHooksMutationOptions(options));
+    }
+
+export const getDeleteHookUrl = (hookId: string,) => {
+
+
+
+
+  return `/api/hooks/${hookId}`
+}
+
+/**
+ * @summary Delete an adventure hook (DM only)
+ */
+export const deleteHook = async (hookId: string, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteHookUrl(hookId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteHookMutationOptions = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteHook>>, TError,{hookId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteHook>>, TError,{hookId: string}, TContext> => {
+
+const mutationKey = ['deleteHook'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteHook>>, {hookId: string}> = (props) => {
+          const {hookId} = props ?? {};
+
+          return  deleteHook(hookId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteHookMutationResult = NonNullable<Awaited<ReturnType<typeof deleteHook>>>
+
+    export type DeleteHookMutationError = ErrorType<UnauthorizedResponse | NotFoundResponse>
+
+    /**
+ * @summary Delete an adventure hook (DM only)
+ */
+export const useDeleteHook = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteHook>>, TError,{hookId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteHook>>,
+        TError,
+        {hookId: string},
+        TContext
+      > => {
+      return useMutation(getDeleteHookMutationOptions(options));
+    }
+
+export const getGenerateBackgroundUrl = () => {
+
+
+
+
+  return `/api/characters/background`
+}
+
+/**
+ * @summary Generate a character backstory
+ */
+export const generateBackground = async (backgroundGenerateInput: BackgroundGenerateInput, options?: RequestInit): Promise<BackgroundResult> => {
+
+  return customFetch<BackgroundResult>(getGenerateBackgroundUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      backgroundGenerateInput,)
+  }
+);}
+
+
+
+
+export const getGenerateBackgroundMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateBackground>>, TError,{data: BodyType<BackgroundGenerateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateBackground>>, TError,{data: BodyType<BackgroundGenerateInput>}, TContext> => {
+
+const mutationKey = ['generateBackground'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateBackground>>, {data: BodyType<BackgroundGenerateInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  generateBackground(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateBackgroundMutationResult = NonNullable<Awaited<ReturnType<typeof generateBackground>>>
+    export type GenerateBackgroundMutationBody = BodyType<BackgroundGenerateInput>
+    export type GenerateBackgroundMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse>
+
+    /**
+ * @summary Generate a character backstory
+ */
+export const useGenerateBackground = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateBackground>>, TError,{data: BodyType<BackgroundGenerateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateBackground>>,
+        TError,
+        {data: BodyType<BackgroundGenerateInput>},
+        TContext
+      > => {
+      return useMutation(getGenerateBackgroundMutationOptions(options));
+    }
+
+export const getGeneratePortraitUrl = (characterId: string,) => {
+
+
+
+
+  return `/api/characters/${characterId}/portrait`
+}
+
+/**
+ * @summary Generate a character portrait and save it as the avatar
+ */
+export const generatePortrait = async (characterId: string,
+    portraitGenerateInput: PortraitGenerateInput, options?: RequestInit): Promise<PortraitResult> => {
+
+  return customFetch<PortraitResult>(getGeneratePortraitUrl(characterId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      portraitGenerateInput,)
+  }
+);}
+
+
+
+
+export const getGeneratePortraitMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generatePortrait>>, TError,{characterId: string;data: BodyType<PortraitGenerateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generatePortrait>>, TError,{characterId: string;data: BodyType<PortraitGenerateInput>}, TContext> => {
+
+const mutationKey = ['generatePortrait'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generatePortrait>>, {characterId: string;data: BodyType<PortraitGenerateInput>}> = (props) => {
+          const {characterId,data} = props ?? {};
+
+          return  generatePortrait(characterId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GeneratePortraitMutationResult = NonNullable<Awaited<ReturnType<typeof generatePortrait>>>
+    export type GeneratePortraitMutationBody = BodyType<PortraitGenerateInput>
+    export type GeneratePortraitMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse | NotFoundResponse>
+
+    /**
+ * @summary Generate a character portrait and save it as the avatar
+ */
+export const useGeneratePortrait = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generatePortrait>>, TError,{characterId: string;data: BodyType<PortraitGenerateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generatePortrait>>,
+        TError,
+        {characterId: string;data: BodyType<PortraitGenerateInput>},
+        TContext
+      > => {
+      return useMutation(getGeneratePortraitMutationOptions(options));
     }
 
