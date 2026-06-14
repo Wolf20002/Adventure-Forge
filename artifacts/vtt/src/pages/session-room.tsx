@@ -4,7 +4,8 @@ import { useGetSession, useListMessages, useListSessionMembers, useListInitiativ
 import { useSessionSocket, type NpcSuggestion } from "@/hooks/use-socket";
 import { MapBoard } from "@/components/map/map-board";
 import { AiToolsPanel } from "@/components/ai/ai-tools-panel";
-import { Send, Dice6, Users, Menu, Shield, Sword, Plus, ArrowRight, Trash, MessageSquare, Map as MapIcon, Sparkles, X } from "lucide-react";
+import { Send, Users, Menu, Shield, Sword, Plus, ArrowRight, Trash, MessageSquare, Map as MapIcon, Sparkles, X } from "lucide-react";
+import { D20Icon } from "@/components/icons/d20-icon";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -150,7 +151,7 @@ export function SessionRoomPage({ id }: { id: string }) {
           <div className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar" ref={scrollRef}>
             {messages?.length === 0 && (
               <div className="h-full flex flex-col items-center justify-center text-muted-foreground space-y-4 opacity-50">
-                <Dice6 className="w-12 h-12" />
+                <D20Icon className="w-12 h-12" />
                 <p>The adventure begins...</p>
               </div>
             )}

@@ -1,13 +1,14 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Dice6, Shield, Scroll } from "lucide-react";
+import { Shield, Scroll } from "lucide-react";
+import { D20Icon } from "@/components/icons/d20-icon";
 
 export function LandingPage() {
   return (
     <div className="min-h-[100dvh] bg-background text-foreground flex flex-col">
       <header className="py-6 px-8 flex justify-between items-center border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-10">
         <div className="flex items-center gap-2 text-primary font-bold text-2xl">
-          <Dice6 className="w-8 h-8" />
+          <D20Icon className="w-8 h-8" />
           <span>Realms</span>
         </div>
         <div className="flex gap-4">
@@ -46,7 +47,7 @@ export function LandingPage() {
           </div>
           <div className="bg-card p-6 rounded-xl border border-border shadow-md text-left flex flex-col gap-4">
             <div className="w-12 h-12 rounded-lg bg-primary/20 flex items-center justify-center text-primary">
-              <Dice6 className="w-6 h-6" />
+              <D20Icon className="w-6 h-6" />
             </div>
             <h3 className="text-xl font-semibold">Real-time Rolling</h3>
             <p className="text-muted-foreground leading-relaxed">Satisfying 3D dice rolls synchronized across the party instantly. No refreshing needed.</p>

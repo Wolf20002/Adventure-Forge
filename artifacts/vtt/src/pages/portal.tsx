@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { Plus, Users, Dice6, ChevronRight } from "lucide-react";
+import { Plus, Users, ChevronRight } from "lucide-react";
+import { D20Icon } from "@/components/icons/d20-icon";
 import { format } from "date-fns";
 
 import { Button } from "@/components/ui/button";
@@ -143,7 +144,7 @@ export function AppPortal() {
           <CardHeader className="pb-2">
             <CardTitle className="text-lg font-medium text-primary flex justify-between">
               Sessions
-              <Dice6 className="w-5 h-5 opacity-50" />
+              <D20Icon className="w-5 h-5 opacity-50" />
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -173,7 +174,7 @@ export function AppPortal() {
         <TabsContent value="sessions" className="mt-6">
           {dashboard.recentSessions.length === 0 ? (
             <div className="text-center py-12 bg-muted/30 rounded-xl border border-dashed border-border">
-              <Dice6 className="w-12 h-12 mx-auto text-muted-foreground opacity-50 mb-4" />
+              <D20Icon className="w-12 h-12 mx-auto text-muted-foreground opacity-50 mb-4" />
               <h3 className="text-lg font-medium text-foreground">No sessions yet</h3>
               <p className="text-muted-foreground">Create a session or join an existing one.</p>
             </div>

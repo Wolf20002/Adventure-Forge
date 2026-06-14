@@ -1,6 +1,7 @@
 import { Link } from "wouter";
 import { useClerk, useUser } from "@clerk/react";
-import { LogOut, Home, Users, ScrollText, Dice6 } from "lucide-react";
+import { LogOut, Home, Users, ScrollText } from "lucide-react";
+import { D20Icon } from "@/components/icons/d20-icon";
 import { Button } from "@/components/ui/button";
 import { ModeToggle } from "@/components/mode-toggle";
 
@@ -14,7 +15,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <aside className="w-64 border-r border-border bg-card flex flex-col">
         <div className="p-4 border-b border-border">
           <Link href="/app" className="flex items-center gap-2 text-primary font-bold text-xl">
-            <Dice6 className="w-6 h-6" />
+            <D20Icon className="w-6 h-6" />
             <span>Realms</span>
           </Link>
         </div>
