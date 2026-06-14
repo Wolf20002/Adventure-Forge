@@ -216,6 +216,7 @@ router.patch("/maps/:mapId", async (req, res): Promise<void> => {
   if (d.annotations !== undefined) updates.annotations = d.annotations;
   if (d.fog !== undefined) updates.fog = d.fog;
   if (d.fogEnabled !== undefined) updates.fogEnabled = d.fogEnabled;
+  if (d.lootCaches !== undefined) updates.lootCaches = d.lootCaches;
   if (d.isActive === true) {
     await db
       .update(gameMapsTable)

@@ -8,6 +8,7 @@
 import type { DrawingShape } from './drawingShape';
 import type { FogData } from './fogData';
 import type { GameMapGridType } from './gameMapGridType';
+import type { LootCache } from './lootCache';
 import type { MapToken } from './mapToken';
 
 export interface GameMap {
@@ -25,6 +26,7 @@ export interface GameMap {
   annotations: DrawingShape[];
   fog: FogData;
   fogEnabled: boolean;
+  lootCaches: LootCache[];
   isActive: boolean;
   tokens: MapToken[];
   createdAt: string;

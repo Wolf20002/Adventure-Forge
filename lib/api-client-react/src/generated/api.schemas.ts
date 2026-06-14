@@ -349,6 +349,20 @@ export interface MapToken {
   createdAt: string;
 }
 
+export interface LootItem {
+  name: string;
+  quantity: number;
+  value: string;
+}
+
+export interface LootCache {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+  items: LootItem[];
+}
+
 export type GameMapGridType = typeof GameMapGridType[keyof typeof GameMapGridType];
 
 
@@ -372,9 +386,31 @@ export interface GameMap {
   annotations: DrawingShape[];
   fog: FogData;
   fogEnabled: boolean;
+  lootCaches: LootCache[];
   isActive: boolean;
   tokens: MapToken[];
   createdAt: string;
+}
+
+export type MapGenerateInputSize = typeof MapGenerateInputSize[keyof typeof MapGenerateInputSize];
+
+
+export const MapGenerateInputSize = {
+  small: 'small',
+  medium: 'medium',
+  large: 'large',
+} as const;
+
+export interface MapGenerateInput {
+  /** @minLength 1 */
+  description: string;
+  /**
+     * @minimum 1
+     * @maximum 20
+     */
+  level: number;
+  size: MapGenerateInputSize;
+  environment?: string;
 }
 
 export type MapInputGridType = typeof MapInputGridType[keyof typeof MapInputGridType];
@@ -418,6 +454,7 @@ export interface MapUpdate {
   annotations?: DrawingShape[];
   fog?: FogData;
   fogEnabled?: boolean;
+  lootCaches?: LootCache[];
   isActive?: boolean;
 }
 

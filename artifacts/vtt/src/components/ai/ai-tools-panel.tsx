@@ -14,10 +14,12 @@ import {
   useSaveHook,
   useDeleteHook,
   useAddInitiativeEntry,
+  useGenerateMap,
   getListRecapsQueryKey,
   getListNpcsQueryKey,
   getListHooksQueryKey,
   getListInitiativeQueryKey,
+  getListMapsQueryKey,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -42,9 +44,10 @@ import {
   Save,
   Sparkles,
   Loader2,
+  Map as MapIcon,
 } from "lucide-react";
 
-type Section = "scribe" | "npc" | "encounter" | "hooks";
+type Section = "scribe" | "npc" | "encounter" | "hooks" | "map";
 
 const ABILITY_KEYS = [
   "strength",
@@ -72,6 +75,7 @@ export function AiToolsPanel({ sessionId }: { sessionId: string }) {
     { key: "npc", label: "NPCs", icon: UserPlus },
     { key: "encounter", label: "Encounter", icon: Swords },
     { key: "hooks", label: "Hooks", icon: Lightbulb },
+    { key: "map", label: "Map", icon: MapIcon },
   ];
 
   return (
@@ -99,6 +103,7 @@ export function AiToolsPanel({ sessionId }: { sessionId: string }) {
             <EncounterGenerator sessionId={sessionId} />
           )}
           {section === "hooks" && <HookBoard sessionId={sessionId} />}
+          {section === "map" && <MapGenerator sessionId={sessionId} />}
         </div>
       </ScrollArea>
     </div>
@@ -851,6 +856,133 @@ function HookCard({
         <span className="font-semibold">If ignored: </span>
         {hook.consequence}
       </p>
+    </div>
+  );
+}
+
+// --- AI Map generator -----------------------------------------------------
+
+function MapGenerator({ sessionId }: { sessionId: string }) {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const generate = useGenerateMap();
+
+  const [description, setDescription] = useState("");
+  const [level, setLevel] = useState("3");
+  const [size, setSize] = useState<"small" | "medium" | "large">("medium");
+  const [environment, setEnvironment] = useState("");
+
+  const handleGenerate = () => {
+    if (!description.trim()) return;
+    generate.mutate(
+      {
+        sessionId,
+        data: {
+          description: description.trim(),
+          level: parseInt(level) || 1,
+          size,
+          environment: environment.trim() || undefined,
+        },
+      },
+      {
+        onSuccess: (map) => {
+          toast({
+            title: "Battle map generated",
+            description: `"${map.name}" is now the active map.`,
+          });
+          queryClient.invalidateQueries({
+            queryKey: getListMapsQueryKey(sessionId),
+          });
+        },
+        onError: (err) =>
+          toast({
+            title: "Could not generate map",
+            description: aiErrorMessage(err),
+            variant: "destructive",
+          }),
+      },
+    );
+  };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-xl font-serif font-semibold flex items-center gap-2">
+          <MapIcon className="w-5 h-5 text-primary" /> Map Generator
+        </h2>
+        <p className="text-sm text-muted-foreground mt-1">
+          Describe a location and the AI paints a full battle map with a labeled
+          layout, hidden monsters, and loot — auto-placed and made active.
+        </p>
+      </div>
+
+      <div className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-4">
+        <div className="space-y-2">
+          <Label>Description</Label>
+          <Textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="e.g. A ruined goblin warren in a flooded cave system"
+            className="min-h-[80px]"
+          />
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label>Party Level</Label>
+            <Input
+              type="number"
+              min={1}
+              max={20}
+              value={level}
+              onChange={(e) => setLevel(e.target.value)}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>Size</Label>
+            <Select
+              value={size}
+              onValueChange={(v) =>
+                setSize(v as "small" | "medium" | "large")
+              }
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="small">Small (16×12)</SelectItem>
+                <SelectItem value="medium">Medium (22×15)</SelectItem>
+                <SelectItem value="large">Large (30×20)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        <div className="space-y-2">
+          <Label>Environment (optional)</Label>
+          <Input
+            value={environment}
+            onChange={(e) => setEnvironment(e.target.value)}
+            placeholder="Override the inferred setting — cavern, forest, crypt..."
+          />
+        </div>
+        <Button
+          onClick={handleGenerate}
+          disabled={generate.isPending || !description.trim()}
+          className="gap-2"
+        >
+          {generate.isPending ? (
+            <Loader2 className="w-4 h-4 animate-spin" />
+          ) : (
+            <Sparkles className="w-4 h-4" />
+          )}
+          {generate.isPending ? "Painting the map…" : "Generate Map"}
+        </Button>
+        {generate.isPending && (
+          <p className="text-xs text-muted-foreground">
+            Designing the layout, painting the background, and conjuring monster
+            art. This can take up to a minute.
+          </p>
+        )}
+      </div>
     </div>
   );
 }

@@ -19,6 +19,8 @@ import type {
   DrawingShape,
   DrawingShapeTool,
   Character,
+  LootCache,
+  LootItem,
 } from "@workspace/api-client-react";
 import { useUpload } from "@workspace/object-storage-web";
 import { useQueryClient } from "@tanstack/react-query";
@@ -44,6 +46,7 @@ import {
   ZoomIn,
   ZoomOut,
   Map as MapIcon,
+  Gem,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -191,6 +194,7 @@ function MapCanvas({
     tokens: true,
     annotations: true,
     fog: true,
+    loot: true,
   });
 
   const [draft, setDraft] = useState<DrawingShape | null>(null);
@@ -200,6 +204,7 @@ function MapCanvas({
 
   const [ctxToken, setCtxToken] = useState<{ token: MapToken; x: number; y: number } | null>(null);
   const [editToken, setEditToken] = useState<MapToken | null>(null);
+  const [editLoot, setEditLoot] = useState<LootCache | null>(null);
 
   const bgImage = useHtmlImage(map.backgroundUrl);
 
@@ -226,6 +231,9 @@ function MapCanvas({
   };
   const persistAnnotations = (annotations: DrawingShape[]) => {
     updateMap.mutate({ mapId: map.id, data: { annotations } });
+  };
+  const persistLootCaches = (lootCaches: LootCache[]) => {
+    updateMap.mutate({ mapId: map.id, data: { lootCaches } });
   };
   const persistShape = (shape: DrawingShape) => {
     if (drawTarget === "annotation") {
@@ -435,6 +443,7 @@ function MapCanvas({
                 <DropdownMenuCheckboxItem checked={layers.object} onCheckedChange={(v) => setLayers((p) => ({ ...p, object: !!v }))}>Drawings</DropdownMenuCheckboxItem>
                 <DropdownMenuCheckboxItem checked={layers.tokens} onCheckedChange={(v) => setLayers((p) => ({ ...p, tokens: !!v }))}>Tokens</DropdownMenuCheckboxItem>
                 <DropdownMenuCheckboxItem checked={layers.annotations} onCheckedChange={(v) => setLayers((p) => ({ ...p, annotations: !!v }))}>DM Annotations</DropdownMenuCheckboxItem>
+                {isDM && <DropdownMenuCheckboxItem checked={layers.loot} onCheckedChange={(v) => setLayers((p) => ({ ...p, loot: !!v }))}>Loot Caches</DropdownMenuCheckboxItem>}
                 <DropdownMenuCheckboxItem checked={layers.fog} onCheckedChange={(v) => setLayers((p) => ({ ...p, fog: !!v }))}>Fog</DropdownMenuCheckboxItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -499,6 +508,51 @@ function MapCanvas({
           </Layer>
           )}
 
+          {/* DM-only loot caches */}
+          {isDM && layers.loot && map.lootCaches.length > 0 && (
+            <Layer>
+              {map.lootCaches.map((cache) => (
+                <Group
+                  key={cache.id}
+                  x={cache.x}
+                  y={cache.y}
+                  onClick={() => setEditLoot(cache)}
+                  onTap={() => setEditLoot(cache)}
+                  onMouseEnter={(e) => {
+                    const c = e.target.getStage()?.container();
+                    if (c) c.style.cursor = "pointer";
+                  }}
+                  onMouseLeave={(e) => {
+                    const c = e.target.getStage()?.container();
+                    if (c) c.style.cursor = "default";
+                  }}
+                >
+                  <Circle
+                    radius={map.gridSize * 0.35}
+                    fill="#a16207"
+                    stroke="#fde047"
+                    strokeWidth={3}
+                  />
+                  <Text
+                    text="💰"
+                    fontSize={map.gridSize * 0.4}
+                    offsetX={map.gridSize * 0.2}
+                    offsetY={map.gridSize * 0.22}
+                  />
+                  <Text
+                    text={cache.label}
+                    fontSize={14}
+                    fill="#fde047"
+                    align="center"
+                    width={map.gridSize * 2.5}
+                    offsetX={map.gridSize * 1.25}
+                    y={map.gridSize * 0.4}
+                  />
+                </Group>
+              ))}
+            </Layer>
+          )}
+
           {/* Fog */}
           {map.fogEnabled && layers.fog && (
             <Layer listening={false}>
@@ -539,7 +593,134 @@ function MapCanvas({
       {editToken && (
         <EditTokenDialog token={editToken} onClose={() => setEditToken(null)} />
       )}
+
+      {editLoot && (
+        <EditLootDialog
+          cache={editLoot}
+          onClose={() => setEditLoot(null)}
+          onSave={(updated) => {
+            persistLootCaches(
+              map.lootCaches.map((c) => (c.id === updated.id ? updated : c)),
+            );
+            setEditLoot(null);
+          }}
+          onDelete={() => {
+            persistLootCaches(
+              map.lootCaches.filter((c) => c.id !== editLoot.id),
+            );
+            setEditLoot(null);
+          }}
+        />
+      )}
     </div>
+  );
+}
+
+function EditLootDialog({
+  cache,
+  onClose,
+  onSave,
+  onDelete,
+}: {
+  cache: LootCache;
+  onClose: () => void;
+  onSave: (cache: LootCache) => void;
+  onDelete: () => void;
+}) {
+  const [label, setLabel] = useState(cache.label);
+  const [items, setItems] = useState<LootItem[]>(cache.items);
+
+  const updateItem = (i: number, patch: Partial<LootItem>) =>
+    setItems((prev) => prev.map((it, idx) => (idx === i ? { ...it, ...patch } : it)));
+  const addItem = () =>
+    setItems((prev) => [...prev, { name: "", quantity: 1, value: "" }]);
+  const removeItem = (i: number) =>
+    setItems((prev) => prev.filter((_, idx) => idx !== i));
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Gem className="w-4 h-4 text-amber-500" /> Loot Cache
+          </DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Label>Label</Label>
+            <Input value={label} onChange={(e) => setLabel(e.target.value)} />
+          </div>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <Label>Items</Label>
+              <Button size="sm" variant="outline" className="h-7 gap-1" onClick={addItem}>
+                <Plus className="w-3.5 h-3.5" /> Add
+              </Button>
+            </div>
+            {items.length === 0 && (
+              <p className="text-sm text-muted-foreground">No items in this cache.</p>
+            )}
+            <div className="space-y-2">
+              {items.map((it, i) => (
+                <div key={i} className="flex items-center gap-2">
+                  <Input
+                    className="flex-1"
+                    placeholder="Item name"
+                    value={it.name}
+                    onChange={(e) => updateItem(i, { name: e.target.value })}
+                  />
+                  <Input
+                    type="number"
+                    className="w-16"
+                    min={1}
+                    value={it.quantity}
+                    onChange={(e) =>
+                      updateItem(i, { quantity: parseInt(e.target.value) || 1 })
+                    }
+                  />
+                  <Input
+                    className="w-28"
+                    placeholder="Value"
+                    value={it.value}
+                    onChange={(e) => updateItem(i, { value: e.target.value })}
+                  />
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="w-8 h-8 text-muted-foreground hover:text-destructive shrink-0"
+                    onClick={() => removeItem(i)}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        <DialogFooter className="gap-2 sm:justify-between">
+          <Button variant="destructive" className="gap-1" onClick={onDelete}>
+            <Trash2 className="w-4 h-4" /> Delete Cache
+          </Button>
+          <Button
+            onClick={() =>
+              onSave({
+                ...cache,
+                label: label.trim() || "Loot",
+                items: items
+                  .filter((it) => it.name.trim().length > 0)
+                  .map((it) => ({
+                    name: it.name.trim(),
+                    quantity: it.quantity,
+                    value: it.value.trim(),
+                  })),
+              })
+            }
+          >
+            Save
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 

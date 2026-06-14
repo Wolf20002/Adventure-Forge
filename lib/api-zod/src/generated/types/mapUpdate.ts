@@ -7,6 +7,7 @@
  */
 import type { DrawingShape } from './drawingShape';
 import type { FogData } from './fogData';
+import type { LootCache } from './lootCache';
 import type { MapUpdateGridType } from './mapUpdateGridType';
 
 export interface MapUpdate {
@@ -23,5 +24,6 @@ export interface MapUpdate {
   annotations?: DrawingShape[];
   fog?: FogData;
   fogEnabled?: boolean;
+  lootCaches?: LootCache[];
   isActive?: boolean;
 }

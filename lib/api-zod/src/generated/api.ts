@@ -1151,6 +1151,17 @@ export const ListMapsResponseItem = zod.object({
 }))
 }),
   "fogEnabled": zod.boolean(),
+  "lootCaches": zod.array(zod.object({
+  "id": zod.string(),
+  "label": zod.string(),
+  "x": zod.number(),
+  "y": zod.number(),
+  "items": zod.array(zod.object({
+  "name": zod.string(),
+  "quantity": zod.number(),
+  "value": zod.string()
+}))
+})),
   "isActive": zod.boolean(),
   "tokens": zod.array(zod.object({
   "id": zod.string(),
@@ -1192,6 +1203,26 @@ export const CreateMapBody = zod.object({
   "gridVisible": zod.boolean().optional(),
   "width": zod.number().optional(),
   "height": zod.number().optional()
+})
+
+
+/**
+ * @summary Generate a full battle map from a description (DM only)
+ */
+export const GenerateMapParams = zod.object({
+  "sessionId": zod.coerce.string()
+})
+
+
+export const generateMapBodyLevelMax = 20;
+
+
+
+export const GenerateMapBody = zod.object({
+  "description": zod.string().min(1),
+  "level": zod.number().min(1).max(generateMapBodyLevelMax),
+  "size": zod.enum(['small', 'medium', 'large']),
+  "environment": zod.string().optional()
 })
 
 
@@ -1250,6 +1281,17 @@ export const GetMapResponse = zod.object({
 }))
 }),
   "fogEnabled": zod.boolean(),
+  "lootCaches": zod.array(zod.object({
+  "id": zod.string(),
+  "label": zod.string(),
+  "x": zod.number(),
+  "y": zod.number(),
+  "items": zod.array(zod.object({
+  "name": zod.string(),
+  "quantity": zod.number(),
+  "value": zod.string()
+}))
+})),
   "isActive": zod.boolean(),
   "tokens": zod.array(zod.object({
   "id": zod.string(),
@@ -1328,6 +1370,17 @@ export const UpdateMapBody = zod.object({
 }))
 }).optional(),
   "fogEnabled": zod.boolean().optional(),
+  "lootCaches": zod.array(zod.object({
+  "id": zod.string(),
+  "label": zod.string(),
+  "x": zod.number(),
+  "y": zod.number(),
+  "items": zod.array(zod.object({
+  "name": zod.string(),
+  "quantity": zod.number(),
+  "value": zod.string()
+}))
+})).optional(),
   "isActive": zod.boolean().optional()
 })
 
@@ -1379,6 +1432,17 @@ export const UpdateMapResponse = zod.object({
 }))
 }),
   "fogEnabled": zod.boolean(),
+  "lootCaches": zod.array(zod.object({
+  "id": zod.string(),
+  "label": zod.string(),
+  "x": zod.number(),
+  "y": zod.number(),
+  "items": zod.array(zod.object({
+  "name": zod.string(),
+  "quantity": zod.number(),
+  "value": zod.string()
+}))
+})),
   "isActive": zod.boolean(),
   "tokens": zod.array(zod.object({
   "id": zod.string(),

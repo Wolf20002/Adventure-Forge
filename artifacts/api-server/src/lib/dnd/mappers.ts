@@ -233,6 +233,8 @@ export function toApiMap(row: GameMapRow, tokens: MapTokenRow[], isDm = true) {
     annotations: isDm ? row.annotations ?? [] : [],
     fog: row.fog ?? { reveals: [] },
     fogEnabled: row.fogEnabled,
+    // DM-only loot caches: never expose to non-DM clients.
+    lootCaches: isDm ? row.lootCaches ?? [] : [],
     isActive: row.isActive,
     tokens: tokens.map(toApiToken),
     createdAt: row.createdAt.toISOString(),

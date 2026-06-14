@@ -750,6 +750,31 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
 
+  /sessions/{sessionId}/maps/generate:
+    post:
+      operationId: generateMap
+      tags: [maps]
+      summary: Generate a full battle map from a description (DM only)
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MapGenerateInput"
+      responses:
+        "201":
+          description: Generated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameMap"
+        "403":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
   /maps/{mapId}:
     get:
       operationId: getMap
@@ -2075,10 +2100,36 @@ components:
           type: boolean
         createdAt:
           type: string
+    LootItem:
+      type: object
+      required: [name, quantity, value]
+      properties:
+        name:
+          type: string
+        quantity:
+          type: integer
+        value:
+          type: string
+    LootCache:
+      type: object
+      required: [id, label, x, y, items]
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        x:
+          type: integer
+        y:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/LootItem"
     GameMap:
       type: object
       required:
-        [id, sessionId, name, gridType, gridSize, gridVisible, width, height, drawings, annotations, fog, fogEnabled, isActive, tokens, createdAt]
+        [id, sessionId, name, gridType, gridSize, gridVisible, width, height, drawings, annotations, fog, fogEnabled, lootCaches, isActive, tokens, createdAt]
       properties:
         id:
           type: string
@@ -2111,6 +2162,10 @@ components:
           $ref: "#/components/schemas/FogData"
         fogEnabled:
           type: boolean
+        lootCaches:
+          type: array
+          items:
+            $ref: "#/components/schemas/LootCache"
         isActive:
           type: boolean
         tokens:
@@ -2118,6 +2173,22 @@ components:
           items:
             $ref: "#/components/schemas/MapToken"
         createdAt:
+          type: string
+    MapGenerateInput:
+      type: object
+      required: [description, level, size]
+      properties:
+        description:
+          type: string
+          minLength: 1
+        level:
+          type: integer
+          minimum: 1
+          maximum: 20
+        size:
+          type: string
+          enum: [small, medium, large]
+        environment:
           type: string
     MapInput:
       type: object
@@ -2170,6 +2241,10 @@ components:
           $ref: "#/components/schemas/FogData"
         fogEnabled:
           type: boolean
+        lootCaches:
+          type: array
+          items:
+            $ref: "#/components/schemas/LootCache"
         isActive:
           type: boolean
     MapTokenInput:

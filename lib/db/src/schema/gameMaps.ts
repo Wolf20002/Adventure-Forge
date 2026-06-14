@@ -35,6 +35,20 @@ export type FogData = {
   reveals: FogReveal[];
 };
 
+export type LootItem = {
+  name: string;
+  quantity: number;
+  value: string;
+};
+
+export type LootCache = {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+  items: LootItem[];
+};
+
 export const gameMapsTable = pgTable("game_maps", {
   id: text("id")
     .primaryKey()
@@ -62,6 +76,10 @@ export const gameMapsTable = pgTable("game_maps", {
     .notNull()
     .default(sql`'{"reveals":[]}'::jsonb`),
   fogEnabled: boolean("fog_enabled").notNull().default(false),
+  lootCaches: jsonb("loot_caches")
+    .$type<LootCache[]>()
+    .notNull()
+    .default(sql`'[]'::jsonb`),
   isActive: boolean("is_active").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()

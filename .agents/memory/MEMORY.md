@@ -1,3 +1,4 @@
 - [Character ability-score validation](character-ability-validation.md) — standard-array/point-buy reconstruction check only holds at creation; ASIs/feats legitimately break it, so skip it on level-up PATCH.
 - [Build validation must mirror builder option pool](character-build-validation-pool.md) — the builder offers SRD + user homebrew, so validateBuild must validate against the same merged pool (spells/subraces/subclasses/feats), not SRD-only.
 - [Saving throws are class-fixed, not chosen](character-build-validation-pool.md) — validate stored saving-throw proficiencies equal the class's fixed saves; feats are capped by ASI opportunities at the current level.
+- [AI image generation is square-only](image-gen-square-only.md) — generateImageBuffer only accepts 256/512/1024 square; generate at 1024x1024 and stretch to non-square targets.

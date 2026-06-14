@@ -8,7 +8,10 @@ import {
   npcsTable,
   sessionRecapsTable,
   adventureHooksTable,
+  gameMapsTable,
+  mapTokensTable,
 } from "@workspace/db";
+import type { DrawingShape, LootCache } from "@workspace/db";
 import {
   GenerateRecapParams,
   ListRecapsParams,
@@ -44,12 +47,15 @@ import {
   GeneratePortraitParams,
   GeneratePortraitBody,
   GeneratePortraitResponse,
+  GenerateMapParams,
+  GenerateMapBody,
 } from "@workspace/api-zod";
 import { generateImageBuffer } from "@workspace/integrations-openai-ai-server";
 import { currentUserId } from "../lib/auth";
-import { toApiNpc, toApiRecap, toApiHook } from "../lib/dnd/mappers";
+import { toApiNpc, toApiRecap, toApiHook, toApiMap } from "../lib/dnd/mappers";
 import { ObjectStorageService } from "../lib/objectStorage";
 import { AiError } from "../lib/ai";
+import { emitToSession } from "../lib/socket";
 import {
   generateNpc,
   generateRecap,
@@ -57,6 +63,9 @@ import {
   generateHooks,
   generateBackground,
   buildPortraitPrompt,
+  generateMapPlan,
+  buildMapBackgroundPrompt,
+  buildMonsterTokenPrompt,
 } from "../lib/ai/gm";
 
 const router: IRouter = Router();
@@ -610,6 +619,268 @@ router.post(
     res.json(
       GeneratePortraitResponse.parse({ portraitUrl: updated.portraitUrl }),
     );
+  },
+);
+
+const MAP_SIZE_GRID: Record<string, { cols: number; rows: number }> = {
+  small: { cols: 16, rows: 12 },
+  medium: { cols: 22, rows: 15 },
+  large: { cols: 30, rows: 20 },
+};
+
+async function uploadImageBuffer(buffer: Buffer): Promise<string> {
+  const uploadURL = await objectStorageService.getObjectEntityUploadURL();
+  const putResponse = await fetch(uploadURL, {
+    method: "PUT",
+    headers: { "Content-Type": "image/png" },
+    body: new Uint8Array(buffer),
+  });
+  if (!putResponse.ok) {
+    throw new Error(`Upload failed with status ${putResponse.status}`);
+  }
+  return objectStorageService.normalizeObjectEntityPath(uploadURL);
+}
+
+router.post(
+  "/sessions/:sessionId/maps/generate",
+  async (req, res): Promise<void> => {
+    const userId = currentUserId(req);
+    const params = GenerateMapParams.safeParse(req.params);
+    if (!params.success) {
+      res.status(400).json({ error: params.error.message });
+      return;
+    }
+    const parsed = GenerateMapBody.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+    const [session] = await db
+      .select()
+      .from(sessionsTable)
+      .where(eq(sessionsTable.id, params.data.sessionId));
+    if (!session) {
+      res.status(404).json({ error: "Session not found" });
+      return;
+    }
+    if (session.dmUserId !== userId) {
+      res.status(403).json({ error: "Only the DM can generate maps" });
+      return;
+    }
+
+    const { description, level, size } = parsed.data;
+    const { cols, rows } = MAP_SIZE_GRID[size] ?? MAP_SIZE_GRID.medium;
+    const gridSize = 64;
+    const width = cols * gridSize;
+    const height = rows * gridSize;
+    const environment =
+      parsed.data.environment && parsed.data.environment.trim().length > 0
+        ? parsed.data.environment.trim()
+        : "(infer an appropriate environment from the description)";
+
+    // 1. Plan the map with the AI. A failure here is fatal — there is nothing
+    //    to build without a plan.
+    let plan;
+    try {
+      plan = await generateMapPlan({
+        description,
+        level,
+        cols,
+        rows,
+        environment,
+      });
+    } catch (err) {
+      const { status, message } = aiErrorResponse(err);
+      res.status(status).json({ error: message });
+      return;
+    }
+
+    const clampRoom = (i: number) =>
+      plan.rooms.length > 0
+        ? plan.rooms[Math.max(0, Math.min(plan.rooms.length - 1, i))]
+        : { label: "Area", x: 0, y: 0, w: cols, h: rows };
+
+    // 2. Generate background art and per-group monster art in parallel.
+    //    Image failures degrade gracefully — the map is still built.
+    const backgroundPromise = generateImageBuffer(
+      buildMapBackgroundPrompt(description, plan.environment || environment),
+      "1024x1024",
+    )
+      .then(uploadImageBuffer)
+      .catch((err) => {
+        req.log.error({ err }, "Map background generation failed");
+        return null as string | null;
+      });
+
+    const monsterArtPromises = plan.monsterGroups.map((g) =>
+      generateImageBuffer(
+        buildMonsterTokenPrompt(g.name, g.appearance),
+        "1024x1024",
+      )
+        .then(uploadImageBuffer)
+        .catch((err) => {
+          req.log.error({ err, monster: g.name }, "Monster art failed");
+          return null as string | null;
+        }),
+    );
+
+    const [backgroundUrl, monsterArt] = await Promise.all([
+      backgroundPromise,
+      Promise.all(monsterArtPromises),
+    ]);
+
+    // 3. Build the room overlay (rectangles + labels) on the DM annotation
+    //    layer so it never leaks the underlying terrain to players.
+    const annotations: DrawingShape[] = [];
+    for (const room of plan.rooms) {
+      const rx = room.x * gridSize;
+      const ry = room.y * gridSize;
+      annotations.push({
+        id: crypto.randomUUID(),
+        tool: "rect",
+        points: [],
+        x: rx,
+        y: ry,
+        width: room.w * gridSize,
+        height: room.h * gridSize,
+        color: "#38bdf8",
+        strokeWidth: 3,
+        filled: false,
+      });
+      annotations.push({
+        id: crypto.randomUUID(),
+        tool: "text",
+        points: [],
+        x: rx + 8,
+        y: ry + 8,
+        text: room.label,
+        fontSize: 18,
+        color: "#38bdf8",
+        strokeWidth: 1,
+      });
+    }
+
+    // 4. Build DM-only loot caches, positioned at the centre of their room.
+    const lootCaches: LootCache[] = plan.lootCaches.map((cache) => {
+      const room = clampRoom(cache.roomIndex);
+      return {
+        id: crypto.randomUUID(),
+        label: cache.label,
+        x: Math.round((room.x + room.w / 2) * gridSize),
+        y: Math.round((room.y + room.h / 2) * gridSize),
+        items: cache.items.map((it) => ({
+          name: it.name,
+          quantity: it.quantity,
+          value: it.value,
+        })),
+      };
+    });
+
+    // 5. Deactivate other maps and persist the new one.
+    await db
+      .update(gameMapsTable)
+      .set({ isActive: false })
+      .where(eq(gameMapsTable.sessionId, session.id));
+    const [map] = await db
+      .insert(gameMapsTable)
+      .values({
+        sessionId: session.id,
+        name: plan.name || "Generated Map",
+        backgroundUrl,
+        gridType: "square",
+        gridSize,
+        gridVisible: true,
+        width,
+        height,
+        annotations,
+        lootCaches,
+        isActive: true,
+      })
+      .returning();
+
+    // 6. Party characters get a token along the bottom edge.
+    const partyCharacters = await db
+      .select()
+      .from(charactersTable)
+      .where(eq(charactersTable.sessionId, session.id))
+      .orderBy(asc(charactersTable.createdAt));
+    const tokenValues: (typeof mapTokensTable.$inferInsert)[] = [];
+    const step = Math.round(gridSize * 1.5);
+    partyCharacters.forEach((c, i) => {
+      tokenValues.push({
+        mapId: map.id,
+        sessionId: session.id,
+        characterId: c.id,
+        name: c.name,
+        imageUrl: c.portraitUrl ?? null,
+        color: "#2563eb",
+        x: Math.round(gridSize / 2) + step * i,
+        y: height - Math.round(gridSize / 2),
+        size: 1,
+        currentHp: c.currentHp,
+        maxHp: c.maxHp,
+        conditions: [],
+        hiddenFromPlayers: false,
+      });
+    });
+
+    // 7. Monster tokens — hidden from players, placed within their room,
+    //    with level-scaled HP and AI art.
+    plan.monsterGroups.forEach((group, gi) => {
+      const room = clampRoom(group.roomIndex);
+      const tokenSize = Math.max(1, Math.min(4, group.size || 1));
+      const imageUrl = monsterArt[gi] ?? null;
+      const count = Math.max(1, group.count || 1);
+      // Distribute tokens across the room's cells.
+      const cellCenters: { x: number; y: number }[] = [];
+      for (let cy = 0; cy + tokenSize <= room.h; cy += tokenSize) {
+        for (let cx = 0; cx + tokenSize <= room.w; cx += tokenSize) {
+          cellCenters.push({
+            x: Math.round((room.x + cx + tokenSize / 2) * gridSize),
+            y: Math.round((room.y + cy + tokenSize / 2) * gridSize),
+          });
+        }
+      }
+      const hp = Math.max(1, group.hp || 1);
+      for (let n = 0; n < count; n++) {
+        const center =
+          cellCenters.length > 0
+            ? cellCenters[n % cellCenters.length]
+            : {
+                x: Math.round((room.x + room.w / 2) * gridSize),
+                y: Math.round((room.y + room.h / 2) * gridSize),
+              };
+        tokenValues.push({
+          mapId: map.id,
+          sessionId: session.id,
+          characterId: null,
+          name: count > 1 ? `${group.name} ${n + 1}` : group.name,
+          imageUrl,
+          color: "#b91c1c",
+          x: center.x,
+          y: center.y,
+          size: tokenSize,
+          currentHp: hp,
+          maxHp: hp,
+          conditions: [],
+          hiddenFromPlayers: true,
+        });
+      }
+    });
+
+    let createdTokens: (typeof mapTokensTable.$inferSelect)[] = [];
+    if (tokenValues.length > 0) {
+      createdTokens = await db
+        .insert(mapTokensTable)
+        .values(tokenValues)
+        .returning();
+    }
+
+    emitToSession(session.id, "map:update", {
+      sessionId: session.id,
+      mapId: map.id,
+    });
+    res.status(201).json(toApiMap(map, createdTokens, true));
   },
 );
 

@@ -108,6 +108,86 @@ export function buildPortraitPrompt(description: string): string {
   return `A high quality fantasy character portrait for a Dungeons & Dragons character. ${description}. Painterly digital art, head and shoulders framing, dramatic lighting, neutral background. No text, no watermark, no border.`;
 }
 
+// --- AI battle-map generator ---------------------------------------------
+
+export type MapPlanRoom = {
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+};
+
+export type MapPlanMonsterGroup = {
+  name: string;
+  count: number;
+  size: number;
+  hp: number;
+  difficulty: string;
+  roomIndex: number;
+  appearance: string;
+};
+
+export type MapPlanLootItem = {
+  name: string;
+  quantity: number;
+  value: string;
+};
+
+export type MapPlanLoot = {
+  label: string;
+  roomIndex: number;
+  items: MapPlanLootItem[];
+};
+
+export type GeneratedMapPlan = {
+  name: string;
+  environment: string;
+  rooms: MapPlanRoom[];
+  monsterGroups: MapPlanMonsterGroup[];
+  lootCaches: MapPlanLoot[];
+};
+
+const MAP_PLAN_SYSTEM = `You are a Dungeons & Dragons 5th Edition battle-map designer. Given a description, party level, an environment, and a grid of COLS columns by ROWS rows, design a complete top-down battle map. Respond ONLY with a JSON object of the exact shape:
+{"name":string,"environment":string,"rooms":[{"label":string,"x":integer,"y":integer,"w":integer,"h":integer}],"monsterGroups":[{"name":string,"count":integer,"size":integer,"hp":integer,"difficulty":string,"roomIndex":integer,"appearance":string}],"lootCaches":[{"label":string,"roomIndex":integer,"items":[{"name":string,"quantity":integer,"value":string}]}]}
+Rules:
+- All room coordinates are in GRID CELLS. x,y is the top-left corner; w,h are width/height in cells. Every room must fit fully inside the grid: 0 <= x, x+w <= COLS, 0 <= y, y+h <= ROWS. Rooms should be at least 3x3 cells and should not all overlap. Create between 3 and 7 rooms/areas with evocative labels (e.g. "Entrance Cave", "Goblin Warren").
+- name is a short evocative map title. environment echoes the chosen environment.
+- monsterGroups: use real 5E SRD monsters thematically appropriate to the description and environment, with totals scaled so the whole map is a fair challenge for the party level. count is a positive integer. size is the token size in cells (1 for Medium/Small, 2 for Large, 3 for Huge). hp is the average hit points of ONE monster of that group, scaled appropriately. difficulty is one of "easy","medium","hard","deadly" describing that group. roomIndex is the 0-based index into rooms where the group is placed. appearance is a short visual description for token art (e.g. "a snarling green goblin with a rusty scimitar").
+- lootCaches: 1-3 caches. roomIndex is the 0-based index into rooms. items is 1-5 entries; quantity is a positive integer; value is a short gp/treasure string (e.g. "15 gp", "a topaz worth 50 gp").
+- Do not use emoji.`;
+
+export function generateMapPlan(input: {
+  description: string;
+  level: number;
+  cols: number;
+  rows: number;
+  environment: string;
+}) {
+  const system = MAP_PLAN_SYSTEM.replace(/COLS/g, String(input.cols)).replace(
+    /ROWS/g,
+    String(input.rows),
+  );
+  return generateJson<GeneratedMapPlan>(
+    system,
+    `Description: ${input.description}\nParty level: ${input.level}\nEnvironment: ${input.environment}\nGrid: ${input.cols} columns by ${input.rows} rows`,
+  );
+}
+
+export function buildMapBackgroundPrompt(
+  description: string,
+  environment: string,
+): string {
+  return `A top-down overhead fantasy tabletop battle map for Dungeons & Dragons. ${description}. Environment: ${environment}. Bird's-eye orthographic view looking straight down, painterly digital art with rich detail and natural lighting, clear walkable areas and terrain features. No grid lines, no text, no labels, no characters, no creatures, no tokens, no watermark, no border.`;
+}
+
+export function buildMonsterTokenPrompt(
+  name: string,
+  appearance: string,
+): string {
+  return `A top-down circular token for a Dungeons & Dragons creature: ${name}. ${appearance}. Overhead view looking straight down at the creature, centered, painterly digital art, vivid colors, plain dark background. No text, no watermark, no border, no grid.`;
+}
+
 const LOCATION_KEYWORDS = [
   "tavern",
   "blacksmith",

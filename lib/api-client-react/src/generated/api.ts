@@ -53,6 +53,7 @@ import type {
   InventoryItemInput,
   InventoryItemUpdate,
   ListCompendiumParams,
+  MapGenerateInput,
   MapInput,
   MapToken,
   MapTokenInput,
@@ -2924,6 +2925,78 @@ export const useCreateMap = <TError = ErrorType<UnauthorizedResponse | BadReques
         TContext
       > => {
       return useMutation(getCreateMapMutationOptions(options));
+    }
+
+export const getGenerateMapUrl = (sessionId: string,) => {
+
+
+
+
+  return `/api/sessions/${sessionId}/maps/generate`
+}
+
+/**
+ * @summary Generate a full battle map from a description (DM only)
+ */
+export const generateMap = async (sessionId: string,
+    mapGenerateInput: MapGenerateInput, options?: RequestInit): Promise<GameMap> => {
+
+  return customFetch<GameMap>(getGenerateMapUrl(sessionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      mapGenerateInput,)
+  }
+);}
+
+
+
+
+export const getGenerateMapMutationOptions = <TError = ErrorType<UnauthorizedResponse | BadRequestResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateMap>>, TError,{sessionId: string;data: BodyType<MapGenerateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateMap>>, TError,{sessionId: string;data: BodyType<MapGenerateInput>}, TContext> => {
+
+const mutationKey = ['generateMap'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateMap>>, {sessionId: string;data: BodyType<MapGenerateInput>}> = (props) => {
+          const {sessionId,data} = props ?? {};
+
+          return  generateMap(sessionId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateMapMutationResult = NonNullable<Awaited<ReturnType<typeof generateMap>>>
+    export type GenerateMapMutationBody = BodyType<MapGenerateInput>
+    export type GenerateMapMutationError = ErrorType<UnauthorizedResponse | BadRequestResponse>
+
+    /**
+ * @summary Generate a full battle map from a description (DM only)
+ */
+export const useGenerateMap = <TError = ErrorType<UnauthorizedResponse | BadRequestResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateMap>>, TError,{sessionId: string;data: BodyType<MapGenerateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateMap>>,
+        TError,
+        {sessionId: string;data: BodyType<MapGenerateInput>},
+        TContext
+      > => {
+      return useMutation(getGenerateMapMutationOptions(options));
     }
 
 export const getGetMapUrl = (mapId: string,) => {
