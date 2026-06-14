@@ -15,4 +15,5 @@ export const DrawingShapeTool = {
   rect: 'rect',
   circle: 'circle',
   text: 'text',
+  fill: 'fill',
 } as const;

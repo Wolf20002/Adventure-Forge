@@ -80,7 +80,7 @@ router.get("/sessions/:sessionId/maps", async (req, res): Promise<void> => {
       const visible = isDm
         ? tokens
         : tokens.filter((t) => !t.hiddenFromPlayers);
-      return toApiMap(m, visible);
+      return toApiMap(m, visible, isDm);
     }),
   );
   res.json(dtos);
@@ -111,6 +111,7 @@ router.post("/sessions/:sessionId/maps", async (req, res): Promise<void> => {
     .update(gameMapsTable)
     .set({ isActive: false })
     .where(eq(gameMapsTable.sessionId, session.id));
+  const gridSize = parsed.data.gridSize ?? 64;
   const [map] = await db
     .insert(gameMapsTable)
     .values({
@@ -118,15 +119,47 @@ router.post("/sessions/:sessionId/maps", async (req, res): Promise<void> => {
       name: parsed.data.name,
       backgroundUrl: parsed.data.backgroundUrl ?? null,
       gridType: parsed.data.gridType ?? "square",
-      gridSize: parsed.data.gridSize ?? 64,
+      gridSize,
       gridVisible: parsed.data.gridVisible ?? true,
       width: parsed.data.width ?? 1600,
       height: parsed.data.height ?? 1000,
       isActive: true,
     })
     .returning();
+
+  // Player characters automatically get a token on the new map.
+  const partyCharacters = await db
+    .select()
+    .from(charactersTable)
+    .where(eq(charactersTable.sessionId, session.id))
+    .orderBy(asc(charactersTable.createdAt));
+  let createdTokens: typeof mapTokensTable.$inferSelect[] = [];
+  if (partyCharacters.length > 0) {
+    const step = Math.round(gridSize * 1.5);
+    createdTokens = await db
+      .insert(mapTokensTable)
+      .values(
+        partyCharacters.map((c, i) => ({
+          mapId: map.id,
+          sessionId: session.id,
+          characterId: c.id,
+          name: c.name,
+          imageUrl: c.portraitUrl ?? null,
+          color: "#2563eb",
+          x: Math.round(gridSize / 2) + step * i,
+          y: Math.round(gridSize / 2),
+          size: 1,
+          currentHp: c.currentHp,
+          maxHp: c.maxHp,
+          conditions: [],
+          hiddenFromPlayers: false,
+        })),
+      )
+      .returning();
+  }
+
   emitMapUpdate(session.id, map.id);
-  res.status(201).json(toApiMap(map, []));
+  res.status(201).json(toApiMap(map, createdTokens));
 });
 
 router.get("/maps/:mapId", async (req, res): Promise<void> => {
@@ -145,7 +178,7 @@ router.get("/maps/:mapId", async (req, res): Promise<void> => {
   const isDm = session?.dmUserId === userId;
   const tokens = await tokensForMap(map.id);
   const visible = isDm ? tokens : tokens.filter((t) => !t.hiddenFromPlayers);
-  res.json(toApiMap(map, visible));
+  res.json(toApiMap(map, visible, isDm));
 });
 
 router.patch("/maps/:mapId", async (req, res): Promise<void> => {

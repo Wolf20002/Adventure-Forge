@@ -1,1 +1,2 @@
 - [react-konva with React 19](react-konva-react19.md) — react-konva major must match React major; v18 crashes at runtime under React 19 (typecheck still passes).
+- [DM-only data privacy](dm-only-data-privacy.md) — redact DM-only map data (annotations/hidden tokens/fog) server-side in mappers, not just via UI render guards.

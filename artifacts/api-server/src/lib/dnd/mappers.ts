@@ -167,7 +167,7 @@ export function toApiToken(row: MapTokenRow) {
   };
 }
 
-export function toApiMap(row: GameMapRow, tokens: MapTokenRow[]) {
+export function toApiMap(row: GameMapRow, tokens: MapTokenRow[], isDm = true) {
   return {
     id: row.id,
     sessionId: row.sessionId,
@@ -179,7 +179,8 @@ export function toApiMap(row: GameMapRow, tokens: MapTokenRow[]) {
     width: row.width,
     height: row.height,
     drawings: row.drawings ?? [],
-    annotations: row.annotations ?? [],
+    // DM-only annotation layer: never expose to non-DM clients.
+    annotations: isDm ? row.annotations ?? [] : [],
     fog: row.fog ?? { reveals: [] },
     fogEnabled: row.fogEnabled,
     isActive: row.isActive,

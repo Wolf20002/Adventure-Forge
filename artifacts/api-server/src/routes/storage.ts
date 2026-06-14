@@ -1,14 +1,73 @@
 import { Router, type IRouter, type Request, type Response } from "express";
 import { Readable } from "stream";
+import { eq } from "drizzle-orm";
+import {
+  db,
+  gameMapsTable,
+  mapTokensTable,
+  charactersTable,
+} from "@workspace/db";
 import {
   RequestUploadUrlBody,
   RequestUploadUrlResponse,
 } from "@workspace/api-zod";
 import { ObjectStorageService, ObjectNotFoundError } from "../lib/objectStorage";
-import { ObjectPermission } from "../lib/objectAcl";
+import { currentUserId } from "../lib/auth";
+import { isSessionMember } from "../lib/dnd/sessionService";
 
 const router: IRouter = Router();
 const objectStorageService = new ObjectStorageService();
+
+function authUserId(req: Request): string | null {
+  try {
+    return currentUserId(req);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Determine whether `userId` may read the object stored at `objectPath`.
+ *
+ * Private objects are scoped to the session they belong to: if the object is
+ * attached to a map background, token, or character portrait, only members of
+ * the owning session (or the character's owner) may read it. Objects that are
+ * not yet attached to any resource (freshly uploaded, awaiting a save) are
+ * readable by any authenticated user, since their paths are unguessable UUIDs.
+ */
+async function canReadObject(
+  userId: string,
+  objectPath: string,
+): Promise<boolean> {
+  const [map] = await db
+    .select({ sessionId: gameMapsTable.sessionId })
+    .from(gameMapsTable)
+    .where(eq(gameMapsTable.backgroundUrl, objectPath));
+  if (map) return isSessionMember(map.sessionId, userId);
+
+  const [token] = await db
+    .select({ sessionId: mapTokensTable.sessionId })
+    .from(mapTokensTable)
+    .where(eq(mapTokensTable.imageUrl, objectPath));
+  if (token) return isSessionMember(token.sessionId, userId);
+
+  const [character] = await db
+    .select({
+      userId: charactersTable.userId,
+      sessionId: charactersTable.sessionId,
+    })
+    .from(charactersTable)
+    .where(eq(charactersTable.portraitUrl, objectPath));
+  if (character) {
+    if (character.userId === userId) return true;
+    return character.sessionId
+      ? isSessionMember(character.sessionId, userId)
+      : false;
+  }
+
+  // Not attached to any resource yet — allow any authenticated user.
+  return true;
+}
 
 /**
  * POST /storage/uploads/request-url
@@ -18,6 +77,10 @@ const objectStorageService = new ObjectStorageService();
  * Then uploads the file directly to the returned presigned URL.
  */
 router.post("/storage/uploads/request-url", async (req: Request, res: Response) => {
+  if (!authUserId(req)) {
+    res.status(401).json({ error: "Unauthorized" });
+    return;
+  }
   const parsed = RequestUploadUrlBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Missing or invalid required fields" });
@@ -86,26 +149,21 @@ router.get("/storage/public-objects/*filePath", async (req: Request, res: Respon
  */
 router.get("/storage/objects/*path", async (req: Request, res: Response) => {
   try {
+    const userId = authUserId(req);
+    if (!userId) {
+      res.status(401).json({ error: "Unauthorized" });
+      return;
+    }
     const raw = req.params.path;
     const wildcardPath = Array.isArray(raw) ? raw.join("/") : raw;
     const objectPath = `/objects/${wildcardPath}`;
+
+    if (!(await canReadObject(userId, objectPath))) {
+      res.status(403).json({ error: "Forbidden" });
+      return;
+    }
+
     const objectFile = await objectStorageService.getObjectEntityFile(objectPath);
-
-    // --- Protected route example (uncomment when using replit-auth) ---
-    // if (!req.isAuthenticated()) {
-    //   res.status(401).json({ error: "Unauthorized" });
-    //   return;
-    // }
-    // const canAccess = await objectStorageService.canAccessObjectEntity({
-    //   userId: req.user.id,
-    //   objectFile,
-    //   requestedPermission: ObjectPermission.READ,
-    // });
-    // if (!canAccess) {
-    //   res.status(403).json({ error: "Forbidden" });
-    //   return;
-    // }
-
     const response = await objectStorageService.downloadObject(objectFile);
 
     res.status(response.status);

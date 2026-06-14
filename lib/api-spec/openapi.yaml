@@ -1382,7 +1382,7 @@ components:
           type: string
         tool:
           type: string
-          enum: [pen, line, rect, circle, text]
+          enum: [pen, line, rect, circle, text, fill]
         points:
           type: array
           items:

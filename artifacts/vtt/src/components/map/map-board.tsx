@@ -29,6 +29,8 @@ import {
   Circle as CircleIcon,
   Type,
   Eraser,
+  PaintBucket,
+  Layers,
   MousePointer2,
   Hand,
   Cloud,
@@ -63,6 +65,14 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuCheckboxItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
 import { useHtmlImage, resolveAssetUrl } from "./use-html-image";
 import { MapTokenShape } from "./map-token";
 import { cn } from "@/lib/utils";
@@ -174,6 +184,14 @@ function MapCanvas({
   const [strokeWidth, setStrokeWidth] = useState(4);
   const [fogBrush, setFogBrush] = useState(80);
   const [dmRevealFog, setDmRevealFog] = useState(true);
+  const [drawTarget, setDrawTarget] = useState<"object" | "annotation">("object");
+  const [layers, setLayers] = useState({
+    background: true,
+    object: true,
+    tokens: true,
+    annotations: true,
+    fog: true,
+  });
 
   const [draft, setDraft] = useState<DrawingShape | null>(null);
   const isDrawing = useRef(false);
@@ -205,6 +223,16 @@ function MapCanvas({
   const persistFog = (reveals: { x: number; y: number; radius: number }[]) => {
     updateMap.mutate({ mapId: map.id, data: { fog: { reveals } } });
   };
+  const persistAnnotations = (annotations: DrawingShape[]) => {
+    updateMap.mutate({ mapId: map.id, data: { annotations } });
+  };
+  const persistShape = (shape: DrawingShape) => {
+    if (drawTarget === "annotation") {
+      persistAnnotations([...map.annotations, shape]);
+    } else {
+      persistDrawings([...map.drawings, shape]);
+    }
+  };
 
   const relPointer = (): { x: number; y: number } | null => {
     const stage = stageRef.current;
@@ -229,7 +257,7 @@ function MapCanvas({
     if (tool === "eraser" && isDM) {
       return;
     }
-    if (["pen", "line", "rect", "circle", "text"].includes(tool) && isDM) {
+    if (["pen", "line", "rect", "circle", "text", "fill"].includes(tool) && isDM) {
       if (tool === "text") {
         const text = window.prompt("Enter label text:");
         if (text) {
@@ -237,7 +265,7 @@ function MapCanvas({
             id: uid(), tool: "text", points: [], x: pos.x, y: pos.y,
             text, fontSize: 20, color, strokeWidth,
           };
-          persistDrawings([...map.drawings, shape]);
+          persistShape(shape);
         }
         return;
       }
@@ -269,7 +297,7 @@ function MapCanvas({
       return;
     }
     if (!draft) return;
-    if (draft.tool === "pen") {
+    if (draft.tool === "pen" || draft.tool === "fill") {
       setDraft({ ...draft, points: [...draft.points, pos.x, pos.y] });
     } else if (draft.tool === "line") {
       setDraft({ ...draft, points: [draft.points[0], draft.points[1], pos.x, pos.y] });
@@ -288,7 +316,7 @@ function MapCanvas({
       return;
     }
     if (isDrawing.current && draft) {
-      persistDrawings([...map.drawings, draft]);
+      persistShape(draft);
       setDraft(null);
     }
     isDrawing.current = false;
@@ -320,7 +348,11 @@ function MapCanvas({
 
   const eraseShape = (id: string) => {
     if (!isDM || tool !== "eraser") return;
-    persistDrawings(map.drawings.filter((s) => s.id !== id));
+    if (map.drawings.some((s) => s.id === id)) {
+      persistDrawings(map.drawings.filter((s) => s.id !== id));
+    } else {
+      persistAnnotations(map.annotations.filter((s) => s.id !== id));
+    }
   };
 
   const gridLines = useMemo(() => buildGrid(map), [map.width, map.height, map.gridSize, map.gridType, map.gridVisible]);
@@ -341,7 +373,13 @@ function MapCanvas({
             <ToolButton active={tool === "rect"} onClick={() => setTool("rect")} title="Rectangle"><Square className="w-4 h-4" /></ToolButton>
             <ToolButton active={tool === "circle"} onClick={() => setTool("circle")} title="Circle"><CircleIcon className="w-4 h-4" /></ToolButton>
             <ToolButton active={tool === "text"} onClick={() => setTool("text")} title="Text"><Type className="w-4 h-4" /></ToolButton>
+            <ToolButton active={tool === "fill"} onClick={() => setTool("fill")} title="Fill area (freehand)"><PaintBucket className="w-4 h-4" /></ToolButton>
             <ToolButton active={tool === "eraser"} onClick={() => setTool("eraser")} title="Eraser (click a shape)"><Eraser className="w-4 h-4" /></ToolButton>
+            <div className="w-px h-6 bg-border mx-1" />
+            <div className="flex items-center gap-1">
+              <Button variant={drawTarget === "object" ? "default" : "outline"} size="sm" className="h-8 px-2 text-xs" onClick={() => setDrawTarget("object")} title="Draw on the shared layer (everyone sees)">Shared</Button>
+              <Button variant={drawTarget === "annotation" ? "default" : "outline"} size="sm" className="h-8 px-2 text-xs" onClick={() => setDrawTarget("annotation")} title="Draw on the DM-only annotation layer">DM</Button>
+            </div>
             <div className="w-px h-6 bg-border mx-1" />
             <div className="flex items-center gap-1">
               {COLORS.map((c) => (
@@ -379,6 +417,20 @@ function MapCanvas({
             <Button variant="outline" size="sm" className="h-8 gap-1" onClick={() => updateMap.mutate({ mapId: map.id, data: { gridVisible: !map.gridVisible } })} title="Toggle grid">
               <Grid3x3 className="w-4 h-4" />
             </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="h-8 gap-1" title="Layer visibility"><Layers className="w-4 h-4" /></Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Layers</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuCheckboxItem checked={layers.background} onCheckedChange={(v) => setLayers((p) => ({ ...p, background: !!v }))}>Background</DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem checked={layers.object} onCheckedChange={(v) => setLayers((p) => ({ ...p, object: !!v }))}>Drawings</DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem checked={layers.tokens} onCheckedChange={(v) => setLayers((p) => ({ ...p, tokens: !!v }))}>Tokens</DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem checked={layers.annotations} onCheckedChange={(v) => setLayers((p) => ({ ...p, annotations: !!v }))}>DM Annotations</DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem checked={layers.fog} onCheckedChange={(v) => setLayers((p) => ({ ...p, fog: !!v }))}>Fog</DropdownMenuCheckboxItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             <GridControls map={map} updateMap={updateMap} />
             <BackgroundUpload map={map} updateMap={updateMap} />
             <AddTokenDialog map={map} partyCharacters={partyCharacters} />
@@ -409,18 +461,19 @@ function MapCanvas({
           {/* Background + grid + drawings */}
           <Layer>
             <Rect x={0} y={0} width={map.width} height={map.height} fill="#111827" />
-            {bgImage && <KonvaImage image={bgImage} x={0} y={0} width={map.width} height={map.height} />}
+            {layers.background && bgImage && <KonvaImage image={bgImage} x={0} y={0} width={map.width} height={map.height} />}
             {gridLines}
-            {map.drawings.map((s) => (
+            {layers.object && map.drawings.map((s) => (
               <DrawingShapeView key={s.id} shape={s} onClick={() => eraseShape(s.id)} eraser={tool === "eraser" && isDM} />
             ))}
             {draft && <DrawingShapeView shape={draft} />}
-            {isDM && map.annotations.map((s) => (
-              <DrawingShapeView key={s.id} shape={s} />
+            {isDM && layers.annotations && map.annotations.map((s) => (
+              <DrawingShapeView key={s.id} shape={s} onClick={() => eraseShape(s.id)} eraser={tool === "eraser" && isDM} />
             ))}
           </Layer>
 
           {/* Tokens */}
+          {layers.tokens && (
           <Layer>
             {map.tokens.map((t) => (
               <MapTokenShape
@@ -437,9 +490,10 @@ function MapCanvas({
               />
             ))}
           </Layer>
+          )}
 
           {/* Fog */}
-          {map.fogEnabled && (
+          {map.fogEnabled && layers.fog && (
             <Layer listening={false}>
               <Group
                 opacity={isDM && dmRevealFog ? 0.45 : 1}
@@ -550,6 +604,9 @@ function DrawingShapeView({ shape, onClick, eraser }: { shape: DrawingShape; onC
     onTap: onClick,
     listening: !!eraser,
   };
+  if (shape.tool === "fill") {
+    return <Line points={shape.points} {...common} closed fill={shape.color} opacity={0.45} lineCap="round" lineJoin="round" tension={0.3} />;
+  }
   if (shape.tool === "pen" || shape.tool === "line") {
     return <Line points={shape.points} {...common} lineCap="round" lineJoin="round" tension={shape.tool === "pen" ? 0.3 : 0} />;
   }

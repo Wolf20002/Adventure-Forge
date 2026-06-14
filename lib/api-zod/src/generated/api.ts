@@ -1045,7 +1045,7 @@ export const ListMapsResponseItem = zod.object({
   "height": zod.number(),
   "drawings": zod.array(zod.object({
   "id": zod.string(),
-  "tool": zod.enum(['pen', 'line', 'rect', 'circle', 'text']),
+  "tool": zod.enum(['pen', 'line', 'rect', 'circle', 'text', 'fill']),
   "points": zod.array(zod.number()),
   "x": zod.number().optional(),
   "y": zod.number().optional(),
@@ -1060,7 +1060,7 @@ export const ListMapsResponseItem = zod.object({
 })),
   "annotations": zod.array(zod.object({
   "id": zod.string(),
-  "tool": zod.enum(['pen', 'line', 'rect', 'circle', 'text']),
+  "tool": zod.enum(['pen', 'line', 'rect', 'circle', 'text', 'fill']),
   "points": zod.array(zod.number()),
   "x": zod.number().optional(),
   "y": zod.number().optional(),
@@ -1144,7 +1144,7 @@ export const GetMapResponse = zod.object({
   "height": zod.number(),
   "drawings": zod.array(zod.object({
   "id": zod.string(),
-  "tool": zod.enum(['pen', 'line', 'rect', 'circle', 'text']),
+  "tool": zod.enum(['pen', 'line', 'rect', 'circle', 'text', 'fill']),
   "points": zod.array(zod.number()),
   "x": zod.number().optional(),
   "y": zod.number().optional(),
@@ -1159,7 +1159,7 @@ export const GetMapResponse = zod.object({
 })),
   "annotations": zod.array(zod.object({
   "id": zod.string(),
-  "tool": zod.enum(['pen', 'line', 'rect', 'circle', 'text']),
+  "tool": zod.enum(['pen', 'line', 'rect', 'circle', 'text', 'fill']),
   "points": zod.array(zod.number()),
   "x": zod.number().optional(),
   "y": zod.number().optional(),
@@ -1222,7 +1222,7 @@ export const UpdateMapBody = zod.object({
   "height": zod.number().optional(),
   "drawings": zod.array(zod.object({
   "id": zod.string(),
-  "tool": zod.enum(['pen', 'line', 'rect', 'circle', 'text']),
+  "tool": zod.enum(['pen', 'line', 'rect', 'circle', 'text', 'fill']),
   "points": zod.array(zod.number()),
   "x": zod.number().optional(),
   "y": zod.number().optional(),
@@ -1237,7 +1237,7 @@ export const UpdateMapBody = zod.object({
 })).optional(),
   "annotations": zod.array(zod.object({
   "id": zod.string(),
-  "tool": zod.enum(['pen', 'line', 'rect', 'circle', 'text']),
+  "tool": zod.enum(['pen', 'line', 'rect', 'circle', 'text', 'fill']),
   "points": zod.array(zod.number()),
   "x": zod.number().optional(),
   "y": zod.number().optional(),
@@ -1273,7 +1273,7 @@ export const UpdateMapResponse = zod.object({
   "height": zod.number(),
   "drawings": zod.array(zod.object({
   "id": zod.string(),
-  "tool": zod.enum(['pen', 'line', 'rect', 'circle', 'text']),
+  "tool": zod.enum(['pen', 'line', 'rect', 'circle', 'text', 'fill']),
   "points": zod.array(zod.number()),
   "x": zod.number().optional(),
   "y": zod.number().optional(),
@@ -1288,7 +1288,7 @@ export const UpdateMapResponse = zod.object({
 })),
   "annotations": zod.array(zod.object({
   "id": zod.string(),
-  "tool": zod.enum(['pen', 'line', 'rect', 'circle', 'text']),
+  "tool": zod.enum(['pen', 'line', 'rect', 'circle', 'text', 'fill']),
   "points": zod.array(zod.number()),
   "x": zod.number().optional(),
   "y": zod.number().optional(),
