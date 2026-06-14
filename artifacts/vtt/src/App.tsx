@@ -1,10 +1,11 @@
 import { useEffect, useRef } from "react";
 import { useTheme } from "next-themes";
-import { ClerkProvider, SignIn, SignUp, Show, useClerk, useUser } from "@clerk/react";
+import { ClerkProvider, SignIn, SignUp, Show, useAuth, useClerk, useUser } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
 import { shadcn } from "@clerk/themes";
 import { Switch, Route, Redirect, useLocation, Router as WouterRouter } from "wouter";
 import { QueryClientProvider, useQueryClient } from "@tanstack/react-query";
+import { setAuthTokenGetter } from "@workspace/api-client-react";
 import { queryClient } from "./lib/queryClient";
 
 import { LandingPage } from "./pages/landing";
@@ -84,6 +85,17 @@ function ClerkQueryClientCacheInvalidator() {
   return null; 
 }
 
+function ApiAuthTokenSync() {
+  const { getToken } = useAuth();
+  const getTokenRef = useRef(getToken);
+  getTokenRef.current = getToken;
+  useEffect(() => {
+    setAuthTokenGetter(() => getTokenRef.current());
+    return () => setAuthTokenGetter(null);
+  }, []);
+  return null;
+}
+
 function ClerkProviderWithRoutes() {
   const [, setLocation] = useLocation();
   const { resolvedTheme } = useTheme();
@@ -103,6 +115,7 @@ function ClerkProviderWithRoutes() {
       routerReplace={(to) => setLocation(stripBase(to), { replace: true })}
     >
       <QueryClientProvider client={queryClient}>
+        <ApiAuthTokenSync />
         <ClerkQueryClientCacheInvalidator />
         <Switch>
           <Route path="/" component={HomeRedirect} />
