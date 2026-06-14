@@ -1068,7 +1068,7 @@ function SettlementGenerator({ sessionId }: { sessionId: string }) {
               </Button>
             </div>
           </div>
-          <SettlementDetails settlement={draft} />
+          <SettlementDetails settlement={draft} sessionId={sessionId} />
         </div>
       )}
 
@@ -1113,7 +1113,10 @@ function SettlementGenerator({ sessionId }: { sessionId: string }) {
                 </Button>
               </div>
             </div>
-            <SettlementDetails settlement={settlement as GeneratedSettlement} />
+            <SettlementDetails
+              settlement={settlement as GeneratedSettlement}
+              sessionId={sessionId}
+            />
           </div>
         ))}
       </div>
@@ -1123,9 +1126,72 @@ function SettlementGenerator({ sessionId }: { sessionId: string }) {
 
 function SettlementDetails({
   settlement,
+  sessionId,
 }: {
   settlement: GeneratedSettlement;
+  sessionId: string;
 }) {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const generate = useGenerateNpc();
+  const save = useSaveNpc();
+  const [promotingIndex, setPromotingIndex] = useState<number | null>(null);
+
+  const promote = (
+    npc: GeneratedSettlement["npcs"][number],
+    index: number,
+  ) => {
+    setPromotingIndex(index);
+    const prompt = `${npc.name}, a ${npc.race} ${npc.role}. ${npc.description}`;
+    generate.mutate(
+      {
+        sessionId,
+        data: { prompt, locationType: `${settlement.name} (${settlement.size})` },
+      },
+      {
+        onSuccess: (generated) => {
+          save.mutate(
+            {
+              sessionId,
+              data: {
+                ...(generated as GeneratedNpc),
+                name: npc.name,
+                race: npc.race,
+                role: npc.role,
+                source: "manual",
+              },
+            },
+            {
+              onSuccess: () => {
+                toast({ title: `${npc.name} added to NPC library` });
+                queryClient.invalidateQueries({
+                  queryKey: getListNpcsQueryKey(sessionId),
+                });
+                setPromotingIndex(null);
+              },
+              onError: (err) => {
+                toast({
+                  title: "Could not save NPC",
+                  description: aiErrorMessage(err),
+                  variant: "destructive",
+                });
+                setPromotingIndex(null);
+              },
+            },
+          );
+        },
+        onError: (err) => {
+          toast({
+            title: "Could not promote NPC",
+            description: aiErrorMessage(err),
+            variant: "destructive",
+          });
+          setPromotingIndex(null);
+        },
+      },
+    );
+  };
+
   const stats: { label: string; value: string }[] = [
     { label: "Population", value: settlement.statistics.population },
     { label: "Government", value: settlement.statistics.government },
@@ -1152,14 +1218,33 @@ function SettlementDetails({
           <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             Key NPCs
           </h4>
-          <ul className="space-y-1">
+          <ul className="space-y-2">
             {settlement.npcs.map((npc, i) => (
-              <li key={`${npc.name}-${i}`} className="text-sm">
-                <span className="font-semibold">{npc.name}</span>{" "}
-                <span className="text-muted-foreground">
-                  ({npc.race} {npc.role})
-                </span>{" "}
-                — {npc.description}
+              <li
+                key={`${npc.name}-${i}`}
+                className="text-sm flex items-start justify-between gap-2"
+              >
+                <span>
+                  <span className="font-semibold">{npc.name}</span>{" "}
+                  <span className="text-muted-foreground">
+                    ({npc.race} {npc.role})
+                  </span>{" "}
+                  — {npc.description}
+                </span>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="gap-1 shrink-0 h-7 px-2"
+                  disabled={promotingIndex !== null}
+                  onClick={() => promote(npc, i)}
+                >
+                  {promotingIndex === i ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <UserPlus className="w-3.5 h-3.5" />
+                  )}
+                  Promote
+                </Button>
               </li>
             ))}
           </ul>
