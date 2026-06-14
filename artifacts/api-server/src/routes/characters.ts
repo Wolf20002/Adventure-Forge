@@ -1,11 +1,12 @@
 import { Router, type IRouter } from "express";
-import { eq, desc, asc, inArray } from "drizzle-orm";
+import { eq, and, desc, asc, inArray } from "drizzle-orm";
 import {
   db,
   charactersTable,
   inventoryItemsTable,
   sessionsTable,
   usersTable,
+  compendiumEntriesTable,
 } from "@workspace/db";
 import {
   CreateCharacterBody,
@@ -25,7 +26,8 @@ import {
 import { currentUserId, provisionUser } from "../lib/auth";
 import { toApiCharacter, toApiInventoryItem } from "../lib/dnd/mappers";
 import { abilityModifier, computeMaxHp } from "../lib/dnd/rules";
-import { validateBuild } from "../lib/dnd/validation";
+import { validateBuild, type EntryPools } from "../lib/dnd/validation";
+import type { CompendiumEntry } from "../lib/dnd/srd";
 import { RACES } from "../lib/dnd/referenceData";
 
 const router: IRouter = Router();
@@ -36,6 +38,46 @@ async function loadItems(characterIds: string[]) {
     .select()
     .from(inventoryItemsTable)
     .where(inArray(inventoryItemsTable.characterId, characterIds));
+}
+
+const POOL_CATEGORIES = ["subraces", "subclasses", "spells", "feats"] as const;
+
+/**
+ * Loads the user's homebrew compendium entries so validation accepts the same
+ * pool the builder offers (SRD + homebrew), not SRD alone.
+ */
+async function loadHomebrewPools(userId: string): Promise<EntryPools> {
+  const rows = await db
+    .select()
+    .from(compendiumEntriesTable)
+    .where(
+      and(
+        eq(compendiumEntriesTable.userId, userId),
+        inArray(compendiumEntriesTable.category, [...POOL_CATEGORIES]),
+      ),
+    );
+  const pools: EntryPools = {};
+  for (const cat of POOL_CATEGORIES) {
+    pools[cat] = rows
+      .filter((r) => r.category === cat)
+      .map((r): CompendiumEntry => {
+        const data = (r.data ?? {}) as Record<string, unknown>;
+        return {
+          id: r.id,
+          category: cat,
+          name: r.name,
+          source: "homebrew",
+          level: typeof data.level === "number" ? data.level : undefined,
+          classes: Array.isArray(data.classes)
+            ? (data.classes as unknown[]).filter(
+                (c): c is string => typeof c === "string",
+              )
+            : undefined,
+          data,
+        };
+      });
+  }
+  return pools;
 }
 
 router.get("/characters", async (req, res): Promise<void> => {
@@ -69,6 +111,7 @@ router.post("/characters", async (req, res): Promise<void> => {
   );
   const level = data.level ?? 1;
 
+  const pools = await loadHomebrewPools(userId);
   const validation = validateBuild({
     race: data.race,
     subrace: data.subrace ?? null,
@@ -88,7 +131,7 @@ router.post("/characters", async (req, res): Promise<void> => {
     feats: data.feats ?? [],
     cantrips: data.cantrips ?? [],
     spells: data.spells ?? [],
-  });
+  }, pools);
   if (!validation.valid) {
     res.status(400).json({ error: validation.errors.join(" ") });
     return;
@@ -298,7 +341,8 @@ router.patch("/characters/:characterId", async (req, res): Promise<void> => {
       cantrips: pick("cantrips") as string[],
       spells: pick("spells") as string[],
     };
-    const validation = validateBuild(merged);
+    const pools = await loadHomebrewPools(userId);
+    const validation = validateBuild(merged, pools);
     if (!validation.valid) {
       res.status(400).json({ error: validation.errors.join(" ") });
       return;

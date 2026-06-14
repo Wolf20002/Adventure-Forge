@@ -5,8 +5,30 @@ import {
   SKILLS,
   type AbilityKey,
 } from "./referenceData";
-import { CASTER_TYPE, SUBCLASS_LEVEL, computeSpellcasting, abilityModifier } from "./rules";
-import { getSrdEntries } from "./srd";
+import {
+  CASTER_TYPE,
+  SUBCLASS_LEVEL,
+  computeSpellcasting,
+  abilityModifier,
+  asiLevels,
+} from "./rules";
+import { getSrdEntries, type CompendiumEntry } from "./srd";
+
+/**
+ * Extra (homebrew) compendium entries to validate against, in addition to the
+ * SRD. The builder offers SRD + the user's homebrew, so validation must accept
+ * the same pool or it would reject legal homebrew choices.
+ */
+export type EntryPools = Partial<
+  Record<"subraces" | "subclasses" | "spells" | "feats", CompendiumEntry[]>
+>;
+
+function mergedEntries(
+  category: "subraces" | "subclasses" | "spells" | "feats",
+  pools: EntryPools | undefined,
+): CompendiumEntry[] {
+  return [...getSrdEntries(category), ...(pools?.[category] ?? [])];
+}
 
 export type AbilityScoreMethod =
   | "standard-array"
@@ -82,6 +104,7 @@ function normalizeAbility(value: string): AbilityKey | null {
 function racialBonuses(
   race: string,
   subrace: string | null | undefined,
+  pools?: EntryPools,
 ): Record<AbilityKey, number> {
   const totals: Record<AbilityKey, number> = {
     strength: 0,
@@ -99,7 +122,7 @@ function racialBonuses(
     if (key) totals[key] += inc.bonus;
   }
   if (subrace) {
-    const entry = getSrdEntries("subraces").find(
+    const entry = mergedEntries("subraces", pools).find(
       (e) => e.name.toLowerCase() === subrace.trim().toLowerCase(),
     );
     const bonuses = (entry?.data?.abilityBonuses ?? []) as Array<{
@@ -118,6 +141,7 @@ function validateAbilityScores(
   build: CharacterBuild,
   errors: string[],
   warnings: string[],
+  pools?: EntryPools,
 ): void {
   const finals: Record<AbilityKey, number> = {
     strength: build.strength,
@@ -137,7 +161,7 @@ function validateAbilityScores(
   const method = build.abilityScoreMethod;
   if (method !== "standard-array" && method !== "point-buy") return;
 
-  const bonuses = racialBonuses(build.race, build.subrace);
+  const bonuses = racialBonuses(build.race, build.subrace, pools);
   const base = ABILITY_KEYS.map((k) => finals[k] - bonuses[k]);
 
   if (base.some((b) => b < 8 || b > 15)) {
@@ -210,7 +234,11 @@ function validateSkills(
   }
 }
 
-function validateSubclass(build: CharacterBuild, errors: string[]): void {
+function validateSubclass(
+  build: CharacterBuild,
+  errors: string[],
+  pools?: EntryPools,
+): void {
   if (!build.subclass) return;
   const key = build.className.trim().toLowerCase();
   const requiredLevel = SUBCLASS_LEVEL[key] ?? 3;
@@ -219,7 +247,7 @@ function validateSubclass(build: CharacterBuild, errors: string[]): void {
       `A ${build.className} chooses a subclass at level ${requiredLevel} (currently level ${build.level}).`,
     );
   }
-  const entry = getSrdEntries("subclasses").find(
+  const entry = mergedEntries("subclasses", pools).find(
     (e) => e.name.toLowerCase() === build.subclass?.trim().toLowerCase(),
   );
   if (entry) {
@@ -236,7 +264,11 @@ function validateSubclass(build: CharacterBuild, errors: string[]): void {
   }
 }
 
-function validateSpells(build: CharacterBuild, errors: string[]): void {
+function validateSpells(
+  build: CharacterBuild,
+  errors: string[],
+  pools?: EntryPools,
+): void {
   const cantrips = build.cantrips ?? [];
   const spells = build.spells ?? [];
   if (!cantrips.length && !spells.length) return;
@@ -264,7 +296,7 @@ function validateSpells(build: CharacterBuild, errors: string[]): void {
     return;
   }
 
-  const allSpells = getSrdEntries("spells");
+  const allSpells = mergedEntries("spells", pools);
   const byName = new Map(allSpells.map((s) => [s.name.toLowerCase(), s]));
   const classKey = build.className.trim().toLowerCase();
 
@@ -311,11 +343,73 @@ function validateSpells(build: CharacterBuild, errors: string[]): void {
 }
 
 /**
+ * Saving throw proficiencies are granted by the class and are not a free choice.
+ * Enforce that the stored set matches exactly the class's fixed saves so a
+ * client cannot inject extra proficiencies to inflate derived saving throws.
+ */
+function validateSavingThrows(build: CharacterBuild, errors: string[]): void {
+  const classRef = CLASSES.find(
+    (c) => c.name.toLowerCase() === build.className.trim().toLowerCase(),
+  );
+  if (!classRef) return;
+  const expected = new Set(
+    classRef.savingThrowProficiencies.map((s) => s.trim().toLowerCase()),
+  );
+  const got = build.savingThrowProficiencies.map((s) => s.trim().toLowerCase());
+  for (const save of got) {
+    if (!expected.has(save)) {
+      errors.push(
+        `Saving throw proficiency "${save}" is not granted by the ${classRef.name} class.`,
+      );
+    }
+  }
+  if (got.length !== expected.size && got.length > 0) {
+    errors.push(
+      `A ${classRef.name} has saving throw proficiency in ${classRef.savingThrowProficiencies.join(", ")}.`,
+    );
+  }
+}
+
+/**
+ * Feats are gained in place of an Ability Score Improvement, so the number of
+ * feats cannot exceed the ASI opportunities a single-class character has at the
+ * current level, and each feat must be a known SRD or homebrew feat.
+ */
+function validateFeats(
+  build: CharacterBuild,
+  errors: string[],
+  pools?: EntryPools,
+): void {
+  const feats = build.feats ?? [];
+  if (!feats.length) return;
+  const knownFeats = new Set(
+    mergedEntries("feats", pools).map((f) => f.name.trim().toLowerCase()),
+  );
+  for (const feat of feats) {
+    if (!knownFeats.has(feat.trim().toLowerCase())) {
+      errors.push(`Unknown feat "${feat}".`);
+    }
+  }
+  const asiOpportunities = asiLevels(build.className).filter(
+    (lvl) => lvl <= build.level,
+  ).length;
+  if (feats.length > asiOpportunities) {
+    errors.push(
+      `Too many feats: ${feats.length} chosen, but a level ${build.level} ${build.className} has only ${asiOpportunities} ability score improvement(s) available.`,
+    );
+  }
+}
+
+/**
  * Authoritative server-side validation of a character build against SRD rules.
  * The client mirrors these checks for live UX, but this is the source of truth
- * enforced on create.
+ * enforced on create. `pools` supplies the user's homebrew entries so legal
+ * homebrew choices (the builder offers SRD + homebrew) are not rejected.
  */
-export function validateBuild(build: CharacterBuild): ValidationResult {
+export function validateBuild(
+  build: CharacterBuild,
+  pools?: EntryPools,
+): ValidationResult {
   const errors: string[] = [];
   const warnings: string[] = [];
 
@@ -333,10 +427,12 @@ export function validateBuild(build: CharacterBuild): ValidationResult {
     errors.push(`Level must be between 1 and 20 (got ${build.level}).`);
   }
 
-  validateAbilityScores(build, errors, warnings);
+  validateAbilityScores(build, errors, warnings, pools);
   validateSkills(build, errors);
-  validateSubclass(build, errors);
-  validateSpells(build, errors);
+  validateSavingThrows(build, errors);
+  validateSubclass(build, errors, pools);
+  validateSpells(build, errors, pools);
+  validateFeats(build, errors, pools);
 
   return { valid: errors.length === 0, errors, warnings };
 }
