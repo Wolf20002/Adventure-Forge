@@ -8,7 +8,6 @@ export * from "./initiativeEntries";
 export * from "./gameMaps";
 export * from "./mapTokens";
 export * from "./npcs";
-export * from "./monsterLibrary";
 export * from "./sessionRecaps";
 export * from "./adventureHooks";
 export * from "./compendiumEntries";

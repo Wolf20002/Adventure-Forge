@@ -10,15 +10,8 @@ import {
   useAddMapToken,
   useUpdateMapToken,
   useDeleteMapToken,
-  useDuplicateMapToken,
-  useListMonsters,
-  useGenerateMonsterImage,
-  useCreateMonster,
-  useUpdateMonster,
-  useDeleteMonster,
   getListMapsQueryKey,
   getGetMapQueryKey,
-  getListMonstersQueryKey,
 } from "@workspace/api-client-react";
 import type {
   GameMap,
@@ -26,7 +19,6 @@ import type {
   DrawingShape,
   DrawingShapeTool,
   Character,
-  Monster,
 } from "@workspace/api-client-react";
 import { useUpload } from "@workspace/object-storage-web";
 import { useQueryClient } from "@tanstack/react-query";
@@ -52,12 +44,6 @@ import {
   ZoomIn,
   ZoomOut,
   Map as MapIcon,
-  Skull,
-  Search,
-  Wand2,
-  Copy,
-  Pencil,
-  Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -220,7 +206,6 @@ function MapCanvas({
   const updateMap = useUpdateMap();
   const updateToken = useUpdateMapToken();
   const deleteToken = useDeleteMapToken();
-  const duplicateToken = useDuplicateMapToken();
 
   useEffect(() => {
     const el = containerRef.current;
@@ -456,7 +441,6 @@ function MapCanvas({
             <GridControls map={map} updateMap={updateMap} />
             <BackgroundUpload map={map} updateMap={updateMap} />
             <AddTokenDialog map={map} partyCharacters={partyCharacters} />
-            <MonsterLibraryDialog map={map} />
           </>
         )}
         <div className="w-px h-6 bg-border mx-1" />
@@ -543,7 +527,6 @@ function MapCanvas({
             data={ctxToken}
             onClose={() => setCtxToken(null)}
             onEdit={() => { setEditToken(ctxToken.token); setCtxToken(null); }}
-            onDuplicate={() => { duplicateToken.mutate({ tokenId: ctxToken.token.id }); setCtxToken(null); }}
             onToggleHidden={() => {
               updateToken.mutate({ tokenId: ctxToken.token.id, data: { hiddenFromPlayers: !ctxToken.token.hiddenFromPlayers } });
               setCtxToken(null);
@@ -651,11 +634,10 @@ function DrawingShapeView({ shape, onClick, eraser }: { shape: DrawingShape; onC
   return null;
 }
 
-function TokenContextMenu({ data, onClose, onEdit, onDuplicate, onToggleHidden, onDelete }: {
+function TokenContextMenu({ data, onClose, onEdit, onToggleHidden, onDelete }: {
   data: { token: MapToken; x: number; y: number };
   onClose: () => void;
   onEdit: () => void;
-  onDuplicate: () => void;
   onToggleHidden: () => void;
   onDelete: () => void;
 }) {
@@ -665,7 +647,6 @@ function TokenContextMenu({ data, onClose, onEdit, onDuplicate, onToggleHidden, 
       <div className="fixed z-50 bg-popover border border-border rounded-md shadow-lg py-1 w-44 text-sm" style={{ left: data.x, top: data.y }}>
         <div className="px-3 py-1.5 font-semibold border-b border-border truncate">{data.token.name}</div>
         <button className="w-full text-left px-3 py-1.5 hover:bg-muted" onClick={onEdit}>Edit HP / Conditions</button>
-        <button className="w-full text-left px-3 py-1.5 hover:bg-muted flex items-center gap-2" onClick={onDuplicate}><Copy className="w-3.5 h-3.5" /> Duplicate token</button>
         <button className="w-full text-left px-3 py-1.5 hover:bg-muted" onClick={onToggleHidden}>
           {data.token.hiddenFromPlayers ? "Show to players" : "Hide from players"}
         </button>
@@ -928,234 +909,5 @@ function AddTokenDialog({ map, partyCharacters }: { map: GameMap; partyCharacter
         )}
       </DialogContent>
     </Dialog>
-  );
-}
-
-function MonsterLibraryDialog({ map }: { map: GameMap }) {
-  const [open, setOpen] = useState(false);
-  const [view, setView] = useState<"library" | "create">("library");
-  const [editing, setEditing] = useState<Monster | null>(null);
-  const [search, setSearch] = useState("");
-  const queryClient = useQueryClient();
-
-  const { data: monsters, isLoading } = useListMonsters({
-    query: { enabled: open, queryKey: getListMonstersQueryKey() },
-  });
-  const addToken = useAddMapToken();
-  const deleteMonster = useDeleteMonster();
-
-  const invalidate = () =>
-    queryClient.invalidateQueries({ queryKey: getListMonstersQueryKey() });
-
-  const addToMap = (m: Monster) => {
-    addToken.mutate({
-      mapId: map.id,
-      data: {
-        name: m.name,
-        color: m.color,
-        imageUrl: m.imageUrl ?? undefined,
-        size: m.size,
-        x: Math.round(map.width / 2),
-        y: Math.round(map.height / 2),
-        currentHp: m.maxHp ?? undefined,
-        maxHp: m.maxHp ?? undefined,
-      },
-    });
-  };
-
-  const filtered = (monsters ?? []).filter((m) =>
-    m.name.toLowerCase().includes(search.trim().toLowerCase()),
-  );
-
-  const openCreate = () => { setEditing(null); setView("create"); };
-  const openEdit = (m: Monster) => { setEditing(m); setView("create"); };
-  const backToLibrary = () => { setEditing(null); setView("library"); };
-
-  return (
-    <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) backToLibrary(); }}>
-      <DialogTrigger asChild>
-        <Button variant="outline" size="sm" className="h-8 gap-1"><Skull className="w-4 h-4" /> Monsters</Button>
-      </DialogTrigger>
-      <DialogContent className="max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>Monster Library</DialogTitle>
-        </DialogHeader>
-        {view === "library" ? (
-          <div className="space-y-3">
-            <div className="flex items-center gap-2">
-              <div className="relative flex-1">
-                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search monsters..." className="pl-8" />
-              </div>
-              <Button size="sm" className="gap-1" onClick={openCreate}><Plus className="w-4 h-4" /> New Monster</Button>
-            </div>
-            {isLoading ? (
-              <p className="text-sm text-muted-foreground py-8 text-center">Loading library...</p>
-            ) : filtered.length === 0 ? (
-              <p className="text-sm text-muted-foreground py-8 text-center">
-                {(monsters?.length ?? 0) === 0 ? "Your library is empty. Create a monster to reuse it across any session." : "No monsters match your search."}
-              </p>
-            ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-96 overflow-y-auto">
-                {filtered.map((m) => (
-                  <div key={m.id} className="border border-border rounded-md p-2 flex flex-col gap-2">
-                    <div className="flex items-center gap-2">
-                      {m.imageUrl ? (
-                        <img src={resolveAssetUrl(m.imageUrl)} alt={m.name} className="w-10 h-10 rounded-md object-cover shrink-0" />
-                      ) : (
-                        <div className="w-10 h-10 rounded-md flex items-center justify-center font-bold text-white shrink-0" style={{ backgroundColor: m.color }}>{m.name.slice(0, 1)}</div>
-                      )}
-                      <div className="min-w-0">
-                        <div className="font-medium text-sm truncate">{m.name}</div>
-                        <div className="text-xs text-muted-foreground">{m.maxHp ? `HP ${m.maxHp}` : "—"} · Size {m.size}</div>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Button size="sm" className="h-7 flex-1 gap-1 text-xs" disabled={addToken.isPending} onClick={() => addToMap(m)}>
-                        <Plus className="w-3.5 h-3.5" /> Add
-                      </Button>
-                      <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => openEdit(m)} title="Edit"><Pencil className="w-3.5 h-3.5" /></Button>
-                      <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive" disabled={deleteMonster.isPending} onClick={() => deleteMonster.mutate({ monsterId: m.id }, { onSuccess: invalidate })} title="Delete"><Trash2 className="w-3.5 h-3.5" /></Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        ) : (
-          <MonsterForm
-            monster={editing}
-            onDone={() => { invalidate(); backToLibrary(); }}
-            onCancel={backToLibrary}
-          />
-        )}
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function MonsterForm({ monster, onDone, onCancel }: { monster: Monster | null; onDone: () => void; onCancel: () => void }) {
-  const [name, setName] = useState(monster?.name ?? "");
-  const [color, setColor] = useState(monster?.color ?? "#b91c1c");
-  const [size, setSize] = useState(monster?.size ?? 1);
-  const [maxHp, setMaxHp] = useState(monster?.maxHp?.toString() ?? "");
-  const [description, setDescription] = useState(monster?.description ?? "");
-  const [imageUrl, setImageUrl] = useState<string | null>(monster?.imageUrl ?? null);
-  const [source, setSource] = useState<"ai" | "upload">(monster?.source === "upload" ? "upload" : "ai");
-  const [prompt, setPrompt] = useState("");
-
-  const base = import.meta.env.BASE_URL;
-  const createMonster = useCreateMonster();
-  const updateMonster = useUpdateMonster();
-  const generateImage = useGenerateMonsterImage();
-  const { uploadFile, isUploading } = useUpload({
-    basePath: `${base}api/storage`,
-    onSuccess: (res) => { setImageUrl(res.objectPath); setSource("upload"); },
-  });
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const generate = () => {
-    if (!prompt.trim()) return;
-    generateImage.mutate({ data: { description: prompt.trim() } }, {
-      onSuccess: (res) => { setImageUrl(res.imageUrl); setSource("ai"); },
-    });
-  };
-
-  const save = () => {
-    if (!name.trim()) return;
-    if (monster) {
-      updateMonster.mutate({
-        monsterId: monster.id,
-        data: {
-          name: name.trim(),
-          color,
-          size,
-          maxHp: maxHp === "" ? null : parseInt(maxHp),
-          description: description.trim() === "" ? null : description.trim(),
-          imageUrl,
-        },
-      }, { onSuccess: onDone });
-    } else {
-      createMonster.mutate({
-        data: {
-          name: name.trim(),
-          color,
-          size,
-          maxHp: maxHp === "" ? undefined : parseInt(maxHp),
-          description: description.trim() === "" ? undefined : description.trim(),
-          imageUrl: imageUrl ?? undefined,
-          source,
-        },
-      }, { onSuccess: onDone });
-    }
-  };
-
-  const isSaving = createMonster.isPending || updateMonster.isPending;
-
-  return (
-    <div className="space-y-4 py-1">
-      <div className="flex items-start gap-4">
-        <div className="shrink-0">
-          {imageUrl ? (
-            <img src={resolveAssetUrl(imageUrl)} alt="monster" className="w-24 h-24 rounded-md object-cover border border-border" />
-          ) : (
-            <div className="w-24 h-24 rounded-md flex items-center justify-center font-bold text-2xl text-white border border-border" style={{ backgroundColor: color }}>{name.slice(0, 1) || "?"}</div>
-          )}
-        </div>
-        <div className="flex-1 space-y-2">
-          <Label>Generate token art with AI</Label>
-          <textarea
-            value={prompt}
-            onChange={(e) => setPrompt(e.target.value)}
-            placeholder="A snarling goblin warrior with rusty armor and a crooked dagger"
-            className="w-full text-sm rounded-md border border-input bg-background px-3 py-2 min-h-[60px] resize-none"
-          />
-          <div className="flex items-center gap-2">
-            <Button type="button" size="sm" className="gap-1" disabled={!prompt.trim() || generateImage.isPending} onClick={generate}>
-              {generateImage.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Wand2 className="w-4 h-4" />}
-              {generateImage.isPending ? "Generating..." : "Generate"}
-            </Button>
-            <span className="text-xs text-muted-foreground">or</span>
-            <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadFile(f); e.target.value = ""; }} />
-            <Button type="button" size="sm" variant="outline" className="gap-1" disabled={isUploading} onClick={() => inputRef.current?.click()}>
-              <ImagePlus className="w-4 h-4" /> {isUploading ? "Uploading..." : "Upload"}
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      <div className="space-y-1">
-        <Label>Name</Label>
-        <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Goblin" />
-      </div>
-
-      <div className="grid grid-cols-3 gap-3">
-        <div className="space-y-1"><Label>Max HP</Label><Input type="number" value={maxHp} onChange={(e) => setMaxHp(e.target.value)} placeholder="7" /></div>
-        <div className="space-y-1"><Label>Size</Label><Input type="number" min={1} max={4} value={size} onChange={(e) => setSize(parseInt(e.target.value) || 1)} /></div>
-        <div className="space-y-1">
-          <Label>Color</Label>
-          <div className="flex gap-1 flex-wrap">
-            {COLORS.map((c) => (
-              <button key={c} type="button" onClick={() => setColor(c)} className={cn("w-6 h-6 rounded-full border", color === c ? "ring-2 ring-primary" : "border-border")} style={{ backgroundColor: c }} />
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="space-y-1">
-        <Label>Notes (optional)</Label>
-        <textarea
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          placeholder="Tactics, abilities, or anything you want to remember."
-          className="w-full text-sm rounded-md border border-input bg-background px-3 py-2 min-h-[50px] resize-none"
-        />
-      </div>
-
-      <DialogFooter>
-        <Button variant="outline" onClick={onCancel}>Cancel</Button>
-        <Button onClick={save} disabled={!name.trim() || isSaving}>{monster ? "Save Changes" : "Save to Library"}</Button>
-      </DialogFooter>
-    </div>
   );
 }

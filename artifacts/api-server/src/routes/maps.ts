@@ -20,7 +20,6 @@ import {
   UpdateMapTokenParams,
   UpdateMapTokenBody,
   DeleteMapTokenParams,
-  DuplicateMapTokenParams,
 } from "@workspace/api-zod";
 import { currentUserId } from "../lib/auth";
 import { isSessionMember } from "../lib/dnd/sessionService";
@@ -366,76 +365,6 @@ router.patch("/tokens/:tokenId", async (req, res): Promise<void> => {
     .returning();
   emitMapUpdate(session.id, token.mapId);
   res.json(toApiToken(updated));
-});
-
-/** Strip a trailing " N" so "Goblin 2" duplicates back to the "Goblin" family. */
-function tokenNameRoot(name: string): string {
-  return name.replace(/\s+\d+$/, "").trim() || name;
-}
-
-/** Pick the next free "<root> N" name given existing names on the map. */
-function nextDuplicateName(baseName: string, existingNames: string[]): string {
-  const root = tokenNameRoot(baseName);
-  const escaped = root.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const numberPattern = new RegExp(`^${escaped}\\s+(\\d+)$`);
-  let max = 1;
-  for (const n of existingNames) {
-    if (n === root) {
-      max = Math.max(max, 1);
-      continue;
-    }
-    const m = n.match(numberPattern);
-    if (m) max = Math.max(max, parseInt(m[1], 10));
-  }
-  return `${root} ${max + 1}`;
-}
-
-router.post("/tokens/:tokenId/duplicate", async (req, res): Promise<void> => {
-  const userId = currentUserId(req);
-  const params = DuplicateMapTokenParams.safeParse(req.params);
-  if (!params.success) {
-    res.status(400).json({ error: params.error.message });
-    return;
-  }
-  const [token] = await db
-    .select()
-    .from(mapTokensTable)
-    .where(eq(mapTokensTable.id, params.data.tokenId));
-  if (!token) {
-    res.status(404).json({ error: "Token not found" });
-    return;
-  }
-  const session = await loadSession(token.sessionId);
-  if (!session || session.dmUserId !== userId) {
-    res.status(403).json({ error: "Only the DM can duplicate tokens" });
-    return;
-  }
-  const existing = await tokensForMap(token.mapId);
-  const name = nextDuplicateName(
-    token.name,
-    existing.map((t) => t.name),
-  );
-  const offset = 32;
-  const [copy] = await db
-    .insert(mapTokensTable)
-    .values({
-      mapId: token.mapId,
-      sessionId: token.sessionId,
-      characterId: null,
-      name,
-      imageUrl: token.imageUrl,
-      color: token.color,
-      x: token.x + offset,
-      y: token.y + offset,
-      size: token.size,
-      currentHp: token.currentHp,
-      maxHp: token.maxHp,
-      conditions: token.conditions ?? [],
-      hiddenFromPlayers: token.hiddenFromPlayers,
-    })
-    .returning();
-  emitMapUpdate(token.sessionId, token.mapId);
-  res.status(201).json(toApiToken(copy));
 });
 
 router.delete("/tokens/:tokenId", async (req, res): Promise<void> => {
