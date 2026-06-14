@@ -37,6 +37,15 @@ export interface Character {
   backstory?: string | null;
   /** @nullable */
   portraitUrl?: string | null;
+  /** @nullable */
+  subrace?: string | null;
+  /** @nullable */
+  subclass?: string | null;
+  /** @nullable */
+  abilityScoreMethod?: string | null;
+  feats?: string[];
+  cantrips?: string[];
+  spells?: string[];
   derived: CharacterDerived;
   createdAt: string;
   /** @nullable */

@@ -1,0 +1,342 @@
+import {
+  RACES,
+  CLASSES,
+  BACKGROUNDS,
+  SKILLS,
+  type AbilityKey,
+} from "./referenceData";
+import { CASTER_TYPE, SUBCLASS_LEVEL, computeSpellcasting, abilityModifier } from "./rules";
+import { getSrdEntries } from "./srd";
+
+export type AbilityScoreMethod =
+  | "standard-array"
+  | "point-buy"
+  | "manual"
+  | "rolled";
+
+export type CharacterBuild = {
+  race: string;
+  subrace?: string | null;
+  className: string;
+  subclass?: string | null;
+  background: string;
+  level: number;
+  abilityScoreMethod?: string | null;
+  strength: number;
+  dexterity: number;
+  constitution: number;
+  intelligence: number;
+  wisdom: number;
+  charisma: number;
+  skillProficiencies: string[];
+  savingThrowProficiencies: string[];
+  feats?: string[];
+  cantrips?: string[];
+  spells?: string[];
+};
+
+export type ValidationResult = {
+  valid: boolean;
+  errors: string[];
+  warnings: string[];
+};
+
+const ABILITY_KEYS: AbilityKey[] = [
+  "strength",
+  "dexterity",
+  "constitution",
+  "intelligence",
+  "wisdom",
+  "charisma",
+];
+
+const ABBR_TO_ABILITY: Record<string, AbilityKey> = {
+  str: "strength",
+  dex: "dexterity",
+  con: "constitution",
+  int: "intelligence",
+  wis: "wisdom",
+  cha: "charisma",
+};
+
+const STANDARD_ARRAY = [15, 14, 13, 12, 10, 8];
+const POINT_BUY_COST: Record<number, number> = {
+  8: 0,
+  9: 1,
+  10: 2,
+  11: 3,
+  12: 4,
+  13: 5,
+  14: 7,
+  15: 9,
+};
+const POINT_BUY_BUDGET = 27;
+
+function normalizeAbility(value: string): AbilityKey | null {
+  const v = value.trim().toLowerCase();
+  if ((ABILITY_KEYS as string[]).includes(v)) return v as AbilityKey;
+  return ABBR_TO_ABILITY[v] ?? null;
+}
+
+/** Sum of racial + subrace ability score increases keyed by ability. */
+function racialBonuses(
+  race: string,
+  subrace: string | null | undefined,
+): Record<AbilityKey, number> {
+  const totals: Record<AbilityKey, number> = {
+    strength: 0,
+    dexterity: 0,
+    constitution: 0,
+    intelligence: 0,
+    wisdom: 0,
+    charisma: 0,
+  };
+  const raceRef = RACES.find(
+    (r) => r.name.toLowerCase() === race.trim().toLowerCase(),
+  );
+  for (const inc of raceRef?.abilityScoreIncreases ?? []) {
+    const key = normalizeAbility(inc.ability);
+    if (key) totals[key] += inc.bonus;
+  }
+  if (subrace) {
+    const entry = getSrdEntries("subraces").find(
+      (e) => e.name.toLowerCase() === subrace.trim().toLowerCase(),
+    );
+    const bonuses = (entry?.data?.abilityBonuses ?? []) as Array<{
+      ability?: string;
+      bonus?: number;
+    }>;
+    for (const b of bonuses) {
+      const key = b.ability ? normalizeAbility(b.ability) : null;
+      if (key && typeof b.bonus === "number") totals[key] += b.bonus;
+    }
+  }
+  return totals;
+}
+
+function validateAbilityScores(
+  build: CharacterBuild,
+  errors: string[],
+  warnings: string[],
+): void {
+  const finals: Record<AbilityKey, number> = {
+    strength: build.strength,
+    dexterity: build.dexterity,
+    constitution: build.constitution,
+    intelligence: build.intelligence,
+    wisdom: build.wisdom,
+    charisma: build.charisma,
+  };
+
+  for (const key of ABILITY_KEYS) {
+    if (finals[key] < 1 || finals[key] > 20) {
+      errors.push(`${key} must be between 1 and 20 (got ${finals[key]}).`);
+    }
+  }
+
+  const method = build.abilityScoreMethod;
+  if (method !== "standard-array" && method !== "point-buy") return;
+
+  const bonuses = racialBonuses(build.race, build.subrace);
+  const base = ABILITY_KEYS.map((k) => finals[k] - bonuses[k]);
+
+  if (base.some((b) => b < 8 || b > 15)) {
+    warnings.push(
+      "Could not verify ability score method: reconstructed base scores fall outside the 8-15 range (custom racial bonuses?).",
+    );
+    return;
+  }
+
+  if (method === "standard-array") {
+    const sorted = [...base].sort((a, b) => b - a);
+    const expected = [...STANDARD_ARRAY];
+    if (sorted.join(",") !== expected.join(",")) {
+      errors.push(
+        `Standard array requires base scores ${STANDARD_ARRAY.join(", ")} before racial bonuses.`,
+      );
+    }
+  } else if (method === "point-buy") {
+    const total = base.reduce((sum, b) => sum + (POINT_BUY_COST[b] ?? 99), 0);
+    if (total > POINT_BUY_BUDGET) {
+      errors.push(
+        `Point-buy exceeds the ${POINT_BUY_BUDGET}-point budget (spent ${total}).`,
+      );
+    }
+  }
+}
+
+function validateSkills(
+  build: CharacterBuild,
+  errors: string[],
+): void {
+  const classRef = CLASSES.find(
+    (c) => c.name.toLowerCase() === build.className.trim().toLowerCase(),
+  );
+  const backgroundRef = BACKGROUNDS.find(
+    (b) => b.name.toLowerCase() === build.background.trim().toLowerCase(),
+  );
+  if (!classRef) {
+    errors.push(`Unknown class "${build.className}".`);
+    return;
+  }
+  const validSkillNames = new Set(SKILLS.map((s) => s.name.toLowerCase()));
+  for (const skill of build.skillProficiencies) {
+    if (!validSkillNames.has(skill.trim().toLowerCase())) {
+      errors.push(`Unknown skill proficiency "${skill}".`);
+    }
+  }
+
+  const backgroundSkills = new Set(
+    (backgroundRef?.skillProficiencies ?? []).map((s) => s.toLowerCase()),
+  );
+  const classSkillOptions = new Set(
+    classRef.skillChoices.map((s) => s.toLowerCase()),
+  );
+  // Skills chosen beyond the background grants must come from the class list.
+  const chosenFromClass = build.skillProficiencies.filter(
+    (s) => !backgroundSkills.has(s.trim().toLowerCase()),
+  );
+  for (const skill of chosenFromClass) {
+    if (!classSkillOptions.has(skill.trim().toLowerCase())) {
+      errors.push(
+        `Skill "${skill}" is not available to a ${classRef.name} or the ${backgroundRef?.name ?? "selected"} background.`,
+      );
+    }
+  }
+  if (chosenFromClass.length > classRef.skillChoiceCount) {
+    errors.push(
+      `A ${classRef.name} may choose at most ${classRef.skillChoiceCount} class skills (chose ${chosenFromClass.length}).`,
+    );
+  }
+}
+
+function validateSubclass(build: CharacterBuild, errors: string[]): void {
+  if (!build.subclass) return;
+  const key = build.className.trim().toLowerCase();
+  const requiredLevel = SUBCLASS_LEVEL[key] ?? 3;
+  if (build.level < requiredLevel) {
+    errors.push(
+      `A ${build.className} chooses a subclass at level ${requiredLevel} (currently level ${build.level}).`,
+    );
+  }
+  const entry = getSrdEntries("subclasses").find(
+    (e) => e.name.toLowerCase() === build.subclass?.trim().toLowerCase(),
+  );
+  if (entry) {
+    const classes = (entry.classes ?? []).map((c) => c.toLowerCase());
+    const parent =
+      typeof entry.data?.class === "string"
+        ? (entry.data.class as string).toLowerCase()
+        : null;
+    if (classes.length && !classes.includes(key) && parent !== key) {
+      errors.push(
+        `Subclass "${build.subclass}" does not belong to the ${build.className} class.`,
+      );
+    }
+  }
+}
+
+function validateSpells(build: CharacterBuild, errors: string[]): void {
+  const cantrips = build.cantrips ?? [];
+  const spells = build.spells ?? [];
+  if (!cantrips.length && !spells.length) return;
+
+  const abilityMods = {
+    strength: abilityModifier(build.strength),
+    dexterity: abilityModifier(build.dexterity),
+    constitution: abilityModifier(build.constitution),
+    intelligence: abilityModifier(build.intelligence),
+    wisdom: abilityModifier(build.wisdom),
+    charisma: abilityModifier(build.charisma),
+  };
+  const profBonus = 2 + Math.floor((Math.max(1, build.level) - 1) / 4);
+  const sc = computeSpellcasting(
+    build.className,
+    build.level,
+    abilityMods,
+    profBonus,
+  );
+
+  if (CASTER_TYPE[build.className.trim().toLowerCase()] === "none" || !sc) {
+    if (cantrips.length || spells.length) {
+      errors.push(`A ${build.className} cannot cast spells.`);
+    }
+    return;
+  }
+
+  const allSpells = getSrdEntries("spells");
+  const byName = new Map(allSpells.map((s) => [s.name.toLowerCase(), s]));
+  const classKey = build.className.trim().toLowerCase();
+
+  const checkSpell = (name: string, expectCantrip: boolean) => {
+    const entry = byName.get(name.trim().toLowerCase());
+    if (!entry) {
+      errors.push(`Unknown spell "${name}".`);
+      return;
+    }
+    const isCantrip = (entry.level ?? 0) === 0;
+    if (expectCantrip !== isCantrip) {
+      errors.push(
+        expectCantrip
+          ? `"${name}" is not a cantrip.`
+          : `"${name}" is a cantrip, not a leveled spell.`,
+      );
+      return;
+    }
+    const classes = (entry.classes ?? []).map((c) => c.toLowerCase());
+    if (classes.length && !classes.includes(classKey)) {
+      errors.push(`"${name}" is not on the ${build.className} spell list.`);
+    }
+    if (!expectCantrip && (entry.level ?? 0) > sc.maxSpellLevel) {
+      errors.push(
+        `"${name}" is level ${entry.level}, above the highest slot available (level ${sc.maxSpellLevel}).`,
+      );
+    }
+  };
+
+  for (const c of cantrips) checkSpell(c, true);
+  for (const s of spells) checkSpell(s, false);
+
+  if (cantrips.length > sc.cantripsKnown) {
+    errors.push(
+      `Too many cantrips: ${cantrips.length} chosen, limit ${sc.cantripsKnown}.`,
+    );
+  }
+  const spellLimit = sc.preparesSpells ? sc.spellsPrepared : sc.spellsKnown;
+  if (spellLimit != null && spells.length > spellLimit) {
+    errors.push(
+      `Too many spells ${sc.preparesSpells ? "prepared" : "known"}: ${spells.length} chosen, limit ${spellLimit}.`,
+    );
+  }
+}
+
+/**
+ * Authoritative server-side validation of a character build against SRD rules.
+ * The client mirrors these checks for live UX, but this is the source of truth
+ * enforced on create.
+ */
+export function validateBuild(build: CharacterBuild): ValidationResult {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+
+  if (!RACES.some((r) => r.name.toLowerCase() === build.race.trim().toLowerCase())) {
+    warnings.push(`Race "${build.race}" is not a standard SRD race.`);
+  }
+  if (
+    !BACKGROUNDS.some(
+      (b) => b.name.toLowerCase() === build.background.trim().toLowerCase(),
+    )
+  ) {
+    warnings.push(`Background "${build.background}" is not a standard SRD background.`);
+  }
+  if (build.level < 1 || build.level > 20) {
+    errors.push(`Level must be between 1 and 20 (got ${build.level}).`);
+  }
+
+  validateAbilityScores(build, errors, warnings);
+  validateSkills(build, errors);
+  validateSubclass(build, errors);
+  validateSpells(build, errors);
+
+  return { valid: errors.length === 0, errors, warnings };
+}

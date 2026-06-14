@@ -13,6 +13,11 @@ import {
   SKILLS,
   EQUIPMENT,
 } from "../lib/dnd/referenceData";
+import {
+  CASTER_TYPE,
+  SPELLCASTING_ABILITY,
+  SUBCLASS_LEVEL,
+} from "../lib/dnd/rules";
 
 const router: IRouter = Router();
 
@@ -21,7 +26,16 @@ router.get("/reference/races", async (_req, res): Promise<void> => {
 });
 
 router.get("/reference/classes", async (_req, res): Promise<void> => {
-  res.json(ListClassesResponse.parse(CLASSES));
+  const enriched = CLASSES.map((c) => {
+    const key = c.id.toLowerCase();
+    return {
+      ...c,
+      spellcastingAbility: SPELLCASTING_ABILITY[key] ?? null,
+      casterType: CASTER_TYPE[key] ?? "none",
+      subclassLevel: SUBCLASS_LEVEL[key] ?? 3,
+    };
+  });
+  res.json(ListClassesResponse.parse(enriched));
 });
 
 router.get("/reference/backgrounds", async (_req, res): Promise<void> => {

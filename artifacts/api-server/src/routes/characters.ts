@@ -24,8 +24,9 @@ import {
 } from "@workspace/api-zod";
 import { currentUserId, provisionUser } from "../lib/auth";
 import { toApiCharacter, toApiInventoryItem } from "../lib/dnd/mappers";
-import { abilityModifier } from "../lib/dnd/rules";
-import { CLASSES, RACES } from "../lib/dnd/referenceData";
+import { abilityModifier, computeMaxHp } from "../lib/dnd/rules";
+import { validateBuild } from "../lib/dnd/validation";
+import { RACES } from "../lib/dnd/referenceData";
 
 const router: IRouter = Router();
 
@@ -63,17 +64,41 @@ router.post("/characters", async (req, res): Promise<void> => {
     return;
   }
   const data = parsed.data;
-  const classRef = CLASSES.find(
-    (c) => c.name.toLowerCase() === data.className.toLowerCase(),
-  );
   const raceRef = RACES.find(
     (r) => r.name.toLowerCase() === data.race.toLowerCase(),
   );
+  const level = data.level ?? 1;
+
+  const validation = validateBuild({
+    race: data.race,
+    subrace: data.subrace ?? null,
+    className: data.className,
+    subclass: data.subclass ?? null,
+    background: data.background,
+    level,
+    abilityScoreMethod: data.abilityScoreMethod ?? null,
+    strength: data.strength,
+    dexterity: data.dexterity,
+    constitution: data.constitution,
+    intelligence: data.intelligence,
+    wisdom: data.wisdom,
+    charisma: data.charisma,
+    skillProficiencies: data.skillProficiencies ?? [],
+    savingThrowProficiencies: data.savingThrowProficiencies ?? [],
+    feats: data.feats ?? [],
+    cantrips: data.cantrips ?? [],
+    spells: data.spells ?? [],
+  });
+  if (!validation.valid) {
+    res.status(400).json({ error: validation.errors.join(" ") });
+    return;
+  }
+
   const conMod = abilityModifier(data.constitution);
   const computedHp =
     data.maxHp != null && data.maxHp > 0
       ? data.maxHp
-      : Math.max(1, (classRef?.hitDie ?? 8) + conMod);
+      : computeMaxHp(data.className, level, conMod);
   const speed = data.speed ?? raceRef?.speed ?? 30;
 
   const [character] = await db
@@ -82,10 +107,13 @@ router.post("/characters", async (req, res): Promise<void> => {
       userId,
       name: data.name,
       race: data.race,
+      subrace: data.subrace ?? null,
       className: data.className,
+      subclass: data.subclass ?? null,
       background: data.background,
       alignment: data.alignment ?? null,
-      level: data.level ?? 1,
+      abilityScoreMethod: data.abilityScoreMethod ?? null,
+      level,
       strength: data.strength,
       dexterity: data.dexterity,
       constitution: data.constitution,
@@ -98,6 +126,9 @@ router.post("/characters", async (req, res): Promise<void> => {
       speed,
       skillProficiencies: data.skillProficiencies ?? [],
       savingThrowProficiencies: data.savingThrowProficiencies ?? [],
+      feats: data.feats ?? [],
+      cantrips: data.cantrips ?? [],
+      spells: data.spells ?? [],
       backstory: data.backstory ?? null,
       portraitUrl: data.portraitUrl ?? null,
     })
@@ -178,9 +209,12 @@ router.patch("/characters/:characterId", async (req, res): Promise<void> => {
   const fields = [
     "name",
     "race",
+    "subrace",
     "className",
+    "subclass",
     "background",
     "alignment",
+    "abilityScoreMethod",
     "level",
     "strength",
     "dexterity",
@@ -194,12 +228,94 @@ router.patch("/characters/:characterId", async (req, res): Promise<void> => {
     "speed",
     "skillProficiencies",
     "savingThrowProficiencies",
+    "feats",
+    "cantrips",
+    "spells",
     "backstory",
     "portraitUrl",
     "sessionId",
   ] as const;
   for (const field of fields) {
     if (d[field] !== undefined) updates[field] = d[field];
+  }
+
+  // Re-validate against SRD rules whenever a build-affecting field changes
+  // (e.g. level-up). Cosmetic/state-only edits (HP, name, portrait) skip this.
+  const buildFields = [
+    "race",
+    "subrace",
+    "className",
+    "subclass",
+    "background",
+    "level",
+    "strength",
+    "dexterity",
+    "constitution",
+    "intelligence",
+    "wisdom",
+    "charisma",
+    "skillProficiencies",
+    "savingThrowProficiencies",
+    "feats",
+    "cantrips",
+    "spells",
+  ] as const;
+  const buildChanged = buildFields.some((f) => d[f] !== undefined);
+
+  if (buildChanged) {
+    const pick = <K extends (typeof buildFields)[number]>(key: K) =>
+      d[key] !== undefined ? d[key] : (character[key] as (typeof character)[K]);
+    const nextLevel = pick("level") as number;
+
+    // Single-class progression: level may only advance one step at a time.
+    if (nextLevel > character.level + 1) {
+      res.status(400).json({
+        error: `Level can only increase by one at a time (from ${character.level} to ${character.level + 1}).`,
+      });
+      return;
+    }
+
+    const merged = {
+      race: pick("race") as string,
+      subrace: pick("subrace") as string | null,
+      className: pick("className") as string,
+      subclass: pick("subclass") as string | null,
+      background: pick("background") as string,
+      level: nextLevel,
+      // ASIs/feats legitimately push finals beyond the creation method, so the
+      // standard-array/point-buy reconstruction check is skipped here; ranges,
+      // skills, subclass gating, and spell legality are still enforced.
+      abilityScoreMethod: null,
+      strength: pick("strength") as number,
+      dexterity: pick("dexterity") as number,
+      constitution: pick("constitution") as number,
+      intelligence: pick("intelligence") as number,
+      wisdom: pick("wisdom") as number,
+      charisma: pick("charisma") as number,
+      skillProficiencies: pick("skillProficiencies") as string[],
+      savingThrowProficiencies: pick("savingThrowProficiencies") as string[],
+      feats: pick("feats") as string[],
+      cantrips: pick("cantrips") as string[],
+      spells: pick("spells") as string[],
+    };
+    const validation = validateBuild(merged);
+    if (!validation.valid) {
+      res.status(400).json({ error: validation.errors.join(" ") });
+      return;
+    }
+
+    // On level-up, derive HP authoritatively from rules (post-ASI CON applies
+    // retroactively across all levels) rather than trusting the client.
+    if (nextLevel > character.level) {
+      const newMax = computeMaxHp(
+        merged.className,
+        nextLevel,
+        abilityModifier(merged.constitution),
+      );
+      const gain = Math.max(0, newMax - character.maxHp);
+      updates.maxHp = newMax;
+      updates.currentHp = character.currentHp + gain;
+    }
   }
 
   const [updated] = await db

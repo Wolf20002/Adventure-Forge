@@ -74,6 +74,12 @@ export const GetDashboardResponse = zod.object({
   "savingThrowProficiencies": zod.array(zod.string()),
   "backstory": zod.string().nullish(),
   "portraitUrl": zod.string().nullish(),
+  "subrace": zod.string().nullish(),
+  "subclass": zod.string().nullish(),
+  "abilityScoreMethod": zod.string().nullish(),
+  "feats": zod.array(zod.string()).optional(),
+  "cantrips": zod.array(zod.string()).optional(),
+  "spells": zod.array(zod.string()).optional(),
   "derived": zod.object({
   "proficiencyBonus": zod.number(),
   "armorClass": zod.number(),
@@ -113,7 +119,12 @@ export const GetDashboardResponse = zod.object({
   "slots": zod.array(zod.object({
   "level": zod.number(),
   "total": zod.number()
-}))
+})),
+  "cantripsKnown": zod.number(),
+  "spellsKnown": zod.number().nullish(),
+  "spellsPrepared": zod.number().nullish(),
+  "maxSpellLevel": zod.number(),
+  "preparesSpells": zod.boolean()
 }),zod.null()])
 }),
   "createdAt": zod.string(),
@@ -286,6 +297,12 @@ export const ListSessionCharactersResponseItem = zod.object({
   "savingThrowProficiencies": zod.array(zod.string()),
   "backstory": zod.string().nullish(),
   "portraitUrl": zod.string().nullish(),
+  "subrace": zod.string().nullish(),
+  "subclass": zod.string().nullish(),
+  "abilityScoreMethod": zod.string().nullish(),
+  "feats": zod.array(zod.string()).optional(),
+  "cantrips": zod.array(zod.string()).optional(),
+  "spells": zod.array(zod.string()).optional(),
   "derived": zod.object({
   "proficiencyBonus": zod.number(),
   "armorClass": zod.number(),
@@ -325,7 +342,12 @@ export const ListSessionCharactersResponseItem = zod.object({
   "slots": zod.array(zod.object({
   "level": zod.number(),
   "total": zod.number()
-}))
+})),
+  "cantripsKnown": zod.number(),
+  "spellsKnown": zod.number().nullish(),
+  "spellsPrepared": zod.number().nullish(),
+  "maxSpellLevel": zod.number(),
+  "preparesSpells": zod.boolean()
 }),zod.null()])
 }),
   "createdAt": zod.string(),
@@ -420,6 +442,12 @@ export const ListCharactersResponseItem = zod.object({
   "savingThrowProficiencies": zod.array(zod.string()),
   "backstory": zod.string().nullish(),
   "portraitUrl": zod.string().nullish(),
+  "subrace": zod.string().nullish(),
+  "subclass": zod.string().nullish(),
+  "abilityScoreMethod": zod.string().nullish(),
+  "feats": zod.array(zod.string()).optional(),
+  "cantrips": zod.array(zod.string()).optional(),
+  "spells": zod.array(zod.string()).optional(),
   "derived": zod.object({
   "proficiencyBonus": zod.number(),
   "armorClass": zod.number(),
@@ -459,7 +487,12 @@ export const ListCharactersResponseItem = zod.object({
   "slots": zod.array(zod.object({
   "level": zod.number(),
   "total": zod.number()
-}))
+})),
+  "cantripsKnown": zod.number(),
+  "spellsKnown": zod.number().nullish(),
+  "spellsPrepared": zod.number().nullish(),
+  "maxSpellLevel": zod.number(),
+  "preparesSpells": zod.boolean()
 }),zod.null()])
 }),
   "createdAt": zod.string(),
@@ -492,7 +525,13 @@ export const CreateCharacterBody = zod.object({
   "skillProficiencies": zod.array(zod.string()).optional(),
   "savingThrowProficiencies": zod.array(zod.string()).optional(),
   "backstory": zod.string().optional(),
-  "portraitUrl": zod.string().optional()
+  "portraitUrl": zod.string().optional(),
+  "subrace": zod.string().optional(),
+  "subclass": zod.string().optional(),
+  "abilityScoreMethod": zod.string().optional(),
+  "feats": zod.array(zod.string()).optional(),
+  "cantrips": zod.array(zod.string()).optional(),
+  "spells": zod.array(zod.string()).optional()
 })
 
 
@@ -528,6 +567,12 @@ export const GetCharacterResponse = zod.object({
   "savingThrowProficiencies": zod.array(zod.string()),
   "backstory": zod.string().nullish(),
   "portraitUrl": zod.string().nullish(),
+  "subrace": zod.string().nullish(),
+  "subclass": zod.string().nullish(),
+  "abilityScoreMethod": zod.string().nullish(),
+  "feats": zod.array(zod.string()).optional(),
+  "cantrips": zod.array(zod.string()).optional(),
+  "spells": zod.array(zod.string()).optional(),
   "derived": zod.object({
   "proficiencyBonus": zod.number(),
   "armorClass": zod.number(),
@@ -567,7 +612,12 @@ export const GetCharacterResponse = zod.object({
   "slots": zod.array(zod.object({
   "level": zod.number(),
   "total": zod.number()
-}))
+})),
+  "cantripsKnown": zod.number(),
+  "spellsKnown": zod.number().nullish(),
+  "spellsPrepared": zod.number().nullish(),
+  "maxSpellLevel": zod.number(),
+  "preparesSpells": zod.boolean()
 }),zod.null()])
 }),
   "createdAt": zod.string(),
@@ -606,6 +656,12 @@ export const UpdateCharacterBody = zod.object({
   "savingThrowProficiencies": zod.array(zod.string()).optional(),
   "backstory": zod.string().optional(),
   "portraitUrl": zod.string().optional(),
+  "subrace": zod.string().optional(),
+  "subclass": zod.string().optional(),
+  "abilityScoreMethod": zod.string().optional(),
+  "feats": zod.array(zod.string()).optional(),
+  "cantrips": zod.array(zod.string()).optional(),
+  "spells": zod.array(zod.string()).optional(),
   "sessionId": zod.string().nullish()
 })
 
@@ -634,6 +690,12 @@ export const UpdateCharacterResponse = zod.object({
   "savingThrowProficiencies": zod.array(zod.string()),
   "backstory": zod.string().nullish(),
   "portraitUrl": zod.string().nullish(),
+  "subrace": zod.string().nullish(),
+  "subclass": zod.string().nullish(),
+  "abilityScoreMethod": zod.string().nullish(),
+  "feats": zod.array(zod.string()).optional(),
+  "cantrips": zod.array(zod.string()).optional(),
+  "spells": zod.array(zod.string()).optional(),
   "derived": zod.object({
   "proficiencyBonus": zod.number(),
   "armorClass": zod.number(),
@@ -673,7 +735,12 @@ export const UpdateCharacterResponse = zod.object({
   "slots": zod.array(zod.object({
   "level": zod.number(),
   "total": zod.number()
-}))
+})),
+  "cantripsKnown": zod.number(),
+  "spellsKnown": zod.number().nullish(),
+  "spellsPrepared": zod.number().nullish(),
+  "maxSpellLevel": zod.number(),
+  "preparesSpells": zod.boolean()
 }),zod.null()])
 }),
   "createdAt": zod.string(),
@@ -928,7 +995,10 @@ export const ListClassesResponseItem = zod.object({
   "savingThrowProficiencies": zod.array(zod.string()).optional(),
   "skillChoices": zod.array(zod.string()).optional(),
   "skillChoiceCount": zod.number().optional(),
-  "isSpellcaster": zod.boolean().optional()
+  "isSpellcaster": zod.boolean().optional(),
+  "spellcastingAbility": zod.string().nullish(),
+  "casterType": zod.string().optional(),
+  "subclassLevel": zod.number().optional()
 })
 export const ListClassesResponse = zod.array(ListClassesResponseItem)
 

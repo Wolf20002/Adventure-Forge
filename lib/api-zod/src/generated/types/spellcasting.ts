@@ -12,4 +12,11 @@ export interface Spellcasting {
   spellSaveDc: number;
   spellAttackBonus: number;
   slots: SpellSlot[];
+  cantripsKnown: number;
+  /** @nullable */
+  spellsKnown?: number | null;
+  /** @nullable */
+  spellsPrepared?: number | null;
+  maxSpellLevel: number;
+  preparesSpells: boolean;
 }

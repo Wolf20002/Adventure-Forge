@@ -15,9 +15,12 @@ export const charactersTable = pgTable("characters", {
   }),
   name: text("name").notNull(),
   race: text("race").notNull(),
+  subrace: text("subrace"),
   className: text("class_name").notNull(),
+  subclass: text("subclass"),
   background: text("background").notNull(),
   alignment: text("alignment"),
+  abilityScoreMethod: text("ability_score_method"),
   level: integer("level").notNull().default(1),
   strength: integer("strength").notNull().default(10),
   dexterity: integer("dexterity").notNull().default(10),
@@ -34,6 +37,18 @@ export const charactersTable = pgTable("characters", {
     .notNull()
     .default(sql`'{}'`),
   savingThrowProficiencies: text("saving_throw_proficiencies")
+    .array()
+    .notNull()
+    .default(sql`'{}'`),
+  feats: text("feats")
+    .array()
+    .notNull()
+    .default(sql`'{}'`),
+  cantrips: text("cantrips")
+    .array()
+    .notNull()
+    .default(sql`'{}'`),
+  spells: text("spells")
     .array()
     .notNull()
     .default(sql`'{}'`),

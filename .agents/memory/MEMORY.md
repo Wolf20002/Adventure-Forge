@@ -1,4 +1,1 @@
-- [react-konva with React 19](react-konva-react19.md) — react-konva major must match React major; v18 crashes at runtime under React 19 (typecheck still passes).
-- [DM-only data privacy](dm-only-data-privacy.md) — redact DM-only map data (annotations/hidden tokens/fog) server-side in mappers, not just via UI render guards.
-- [proposeFollowUpTasks one-shot](followup-task-callback.md) — strictly one call per task; never probe its schema; retracting does not reset it. Categories: incomplete_scope, next_steps, tech_debt, test_gaps, new_artifact.
-- [api-server bundling & runtime paths](api-server-bundling.md) — server is esbuild-bundled to dist/index.mjs, so import.meta.url resolves to dist/, not src/; static-asset loaders must target dist/<name> (build.mjs copies them).
+- [Character ability-score validation](character-ability-validation.md) — standard-array/point-buy reconstruction check only holds at creation; ASIs/feats legitimately break it, so skip it on level-up PATCH.

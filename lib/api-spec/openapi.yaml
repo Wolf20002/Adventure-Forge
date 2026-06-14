@@ -1739,6 +1739,24 @@ components:
           type: ["string", "null"]
         portraitUrl:
           type: ["string", "null"]
+        subrace:
+          type: ["string", "null"]
+        subclass:
+          type: ["string", "null"]
+        abilityScoreMethod:
+          type: ["string", "null"]
+        feats:
+          type: array
+          items:
+            type: string
+        cantrips:
+          type: array
+          items:
+            type: string
+        spells:
+          type: array
+          items:
+            type: string
         derived:
           $ref: "#/components/schemas/CharacterDerived"
         createdAt:
@@ -1802,7 +1820,16 @@ components:
           type: ["string", "null"]
     Spellcasting:
       type: object
-      required: [ability, spellSaveDc, spellAttackBonus, slots]
+      required:
+        [
+          ability,
+          spellSaveDc,
+          spellAttackBonus,
+          slots,
+          cantripsKnown,
+          maxSpellLevel,
+          preparesSpells,
+        ]
       properties:
         ability:
           type: string
@@ -1814,6 +1841,16 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/SpellSlot"
+        cantripsKnown:
+          type: integer
+        spellsKnown:
+          type: ["integer", "null"]
+        spellsPrepared:
+          type: ["integer", "null"]
+        maxSpellLevel:
+          type: integer
+        preparesSpells:
+          type: boolean
     SpellSlot:
       type: object
       required: [level, total]
@@ -1908,6 +1945,24 @@ components:
           type: string
         portraitUrl:
           type: string
+        subrace:
+          type: string
+        subclass:
+          type: string
+        abilityScoreMethod:
+          type: string
+        feats:
+          type: array
+          items:
+            type: string
+        cantrips:
+          type: array
+          items:
+            type: string
+        spells:
+          type: array
+          items:
+            type: string
     UploadUrlRequest:
       type: object
       required: [name, size, contentType]
@@ -2220,6 +2275,24 @@ components:
           type: string
         portraitUrl:
           type: string
+        subrace:
+          type: string
+        subclass:
+          type: string
+        abilityScoreMethod:
+          type: string
+        feats:
+          type: array
+          items:
+            type: string
+        cantrips:
+          type: array
+          items:
+            type: string
+        spells:
+          type: array
+          items:
+            type: string
         sessionId:
           type: ["string", "null"]
     InventoryItem:
@@ -2433,6 +2506,12 @@ components:
           type: integer
         isSpellcaster:
           type: boolean
+        spellcastingAbility:
+          type: ["string", "null"]
+        casterType:
+          type: string
+        subclassLevel:
+          type: integer
     Background:
       type: object
       required: [id, name]

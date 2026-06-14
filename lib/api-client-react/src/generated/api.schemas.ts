@@ -87,6 +87,13 @@ export interface Spellcasting {
   spellSaveDc: number;
   spellAttackBonus: number;
   slots: SpellSlot[];
+  cantripsKnown: number;
+  /** @nullable */
+  spellsKnown?: number | null;
+  /** @nullable */
+  spellsPrepared?: number | null;
+  maxSpellLevel: number;
+  preparesSpells: boolean;
 }
 
 export interface CharacterDerived {
@@ -131,6 +138,15 @@ export interface Character {
   backstory?: string | null;
   /** @nullable */
   portraitUrl?: string | null;
+  /** @nullable */
+  subrace?: string | null;
+  /** @nullable */
+  subclass?: string | null;
+  /** @nullable */
+  abilityScoreMethod?: string | null;
+  feats?: string[];
+  cantrips?: string[];
+  spells?: string[];
   derived: CharacterDerived;
   createdAt: string;
   /** @nullable */
@@ -250,6 +266,12 @@ export interface CharacterInput {
   savingThrowProficiencies?: string[];
   backstory?: string;
   portraitUrl?: string;
+  subrace?: string;
+  subclass?: string;
+  abilityScoreMethod?: string;
+  feats?: string[];
+  cantrips?: string[];
+  spells?: string[];
 }
 
 export interface UploadUrlRequest {
@@ -453,6 +475,12 @@ export interface CharacterUpdate {
   savingThrowProficiencies?: string[];
   backstory?: string;
   portraitUrl?: string;
+  subrace?: string;
+  subclass?: string;
+  abilityScoreMethod?: string;
+  feats?: string[];
+  cantrips?: string[];
+  spells?: string[];
   /** @nullable */
   sessionId?: string | null;
 }
@@ -596,6 +624,10 @@ export interface ClassRef {
   skillChoices?: string[];
   skillChoiceCount?: number;
   isSpellcaster?: boolean;
+  /** @nullable */
+  spellcastingAbility?: string | null;
+  casterType?: string;
+  subclassLevel?: number;
 }
 
 export interface Background {

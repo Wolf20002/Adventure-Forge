@@ -26,4 +26,10 @@ export interface CharacterInput {
   savingThrowProficiencies?: string[];
   backstory?: string;
   portraitUrl?: string;
+  subrace?: string;
+  subclass?: string;
+  abilityScoreMethod?: string;
+  feats?: string[];
+  cantrips?: string[];
+  spells?: string[];
 }

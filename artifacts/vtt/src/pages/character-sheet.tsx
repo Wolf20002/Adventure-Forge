@@ -1,6 +1,7 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import { useGetCharacter, useUpdateCharacter, getGetCharacterQueryKey, useListInventory, useAddInventoryItem, useUpdateInventoryItem, useDeleteInventoryItem, getListInventoryQueryKey, useGeneratePortrait } from "@workspace/api-client-react";
-import { Shield, Heart, Swords, Brain, Move, Droplets, Zap, Eye, Package, Shield as ShieldIcon, Trash, Plus, Sparkles, Loader2 } from "lucide-react";
+import { Shield, Heart, Swords, Move, Zap, Trash, Plus, Sparkles, Loader2, ArrowUp, BookOpen, Award } from "lucide-react";
+import { LevelUpDialog, type LevelUpPatch } from "@/components/character-builder/level-up-dialog";
 import { resolveAssetUrl } from "@/components/map/use-html-image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -40,6 +41,7 @@ export function CharacterSheetPage({ id }: { id: string }) {
   const [isAddItemOpen, setIsAddItemOpen] = useState(false);
   const [isPortraitOpen, setIsPortraitOpen] = useState(false);
   const [portraitPrompt, setPortraitPrompt] = useState("");
+  const [isLevelUpOpen, setIsLevelUpOpen] = useState(false);
 
   // Auto-save logic for HP
   const mutateFnRef = useRef(updateChar.mutate);
@@ -109,6 +111,31 @@ export function CharacterSheetPage({ id }: { id: string }) {
     );
   };
 
+  const handleLevelUp = (patch: LevelUpPatch) => {
+    queryClient.setQueryData(getGetCharacterQueryKey(id), (old: any) =>
+      old ? { ...old, ...patch } : old,
+    );
+    updateChar.mutate(
+      { characterId: id, data: patch },
+      {
+        onSuccess: () => {
+          setIsLevelUpOpen(false);
+          queryClient.invalidateQueries({ queryKey: getGetCharacterQueryKey(id) });
+          toast({ title: `Leveled up to ${patch.level}` });
+        },
+        onError: (err) => {
+          const anyErr = err as { data?: { error?: string }; message?: string };
+          queryClient.invalidateQueries({ queryKey: getGetCharacterQueryKey(id) });
+          toast({
+            variant: "destructive",
+            title: "Could not level up",
+            description: anyErr?.data?.error ?? anyErr?.message ?? "Please try again.",
+          });
+        },
+      },
+    );
+  };
+
   if (isLoading || !char) {
     return <div className="p-8 animate-pulse text-center">Loading character...</div>;
   }
@@ -137,17 +164,52 @@ export function CharacterSheetPage({ id }: { id: string }) {
           </button>
           <div className="flex-1 min-w-0">
             <h1 className="text-2xl font-bold font-serif truncate text-foreground">{char.name}</h1>
-            <p className="text-sm text-muted-foreground truncate">{char.race} {char.className} • Lvl {char.level}</p>
-            <Button
-              size="sm"
-              variant="outline"
-              className="gap-1.5 mt-2 h-7 text-xs"
-              onClick={() => setIsPortraitOpen(true)}
-            >
-              <Sparkles className="w-3.5 h-3.5" /> {char.portraitUrl ? "Regenerate Portrait" : "Generate Portrait"}
-            </Button>
+            <p className="text-sm text-muted-foreground truncate">
+              {char.subrace || char.race} {char.subclass ? `${char.subclass} ` : ""}{char.className} • Lvl {char.level}
+            </p>
+            <div className="flex flex-wrap gap-1.5 mt-2">
+              <Button
+                size="sm"
+                variant="outline"
+                className="gap-1.5 h-7 text-xs"
+                onClick={() => setIsPortraitOpen(true)}
+              >
+                <Sparkles className="w-3.5 h-3.5" /> {char.portraitUrl ? "Regenerate" : "Portrait"}
+              </Button>
+              <Button
+                size="sm"
+                className="gap-1.5 h-7 text-xs"
+                disabled={char.level >= 20}
+                onClick={() => setIsLevelUpOpen(true)}
+              >
+                <ArrowUp className="w-3.5 h-3.5" /> Level Up
+              </Button>
+            </div>
           </div>
         </div>
+
+        <LevelUpDialog
+          open={isLevelUpOpen}
+          onOpenChange={setIsLevelUpOpen}
+          isPending={updateChar.isPending}
+          onApply={handleLevelUp}
+          char={{
+            className: char.className,
+            subclass: char.subclass ?? null,
+            level: char.level,
+            maxHp: char.maxHp,
+            currentHp: char.currentHp,
+            strength: char.strength,
+            dexterity: char.dexterity,
+            constitution: char.constitution,
+            intelligence: char.intelligence,
+            wisdom: char.wisdom,
+            charisma: char.charisma,
+            feats: char.feats ?? [],
+            cantrips: char.cantrips ?? [],
+            spells: char.spells ?? [],
+          }}
+        />
 
         <Dialog open={isPortraitOpen} onOpenChange={setIsPortraitOpen}>
           <DialogContent>
@@ -243,6 +305,7 @@ export function CharacterSheetPage({ id }: { id: string }) {
         <Tabs defaultValue="skills" className="w-full">
           <TabsList className="mb-6 bg-card border border-border">
             <TabsTrigger value="skills">Skills & Saves</TabsTrigger>
+            <TabsTrigger value="spells">Spells & Feats</TabsTrigger>
             <TabsTrigger value="inventory">Inventory</TabsTrigger>
             <TabsTrigger value="details">Details</TabsTrigger>
           </TabsList>
@@ -348,6 +411,98 @@ export function CharacterSheetPage({ id }: { id: string }) {
                 </Card>
               )}
             </div>
+          </TabsContent>
+
+          <TabsContent value="spells" className="space-y-6 animate-in fade-in">
+            {char.derived.spellcasting ? (
+              <Card>
+                <CardHeader className="py-4">
+                  <CardTitle className="text-lg flex items-center justify-between">
+                    <span className="flex items-center gap-2"><BookOpen className="w-5 h-5 text-primary" /> Spellbook</span>
+                    <div className="flex gap-3 text-xs font-normal text-muted-foreground">
+                      <span>DC <span className="font-bold text-foreground font-mono">{char.derived.spellcasting.spellSaveDc}</span></span>
+                      <span>Atk <span className="font-bold text-foreground font-mono">{char.derived.spellcasting.spellAttackBonus >= 0 ? `+${char.derived.spellcasting.spellAttackBonus}` : char.derived.spellcasting.spellAttackBonus}</span></span>
+                    </div>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-5">
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <h4 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Cantrips</h4>
+                      {char.derived.spellcasting.cantripsKnown != null && (
+                        <span className="text-xs text-muted-foreground font-mono">{(char.cantrips ?? []).length}/{char.derived.spellcasting.cantripsKnown}</span>
+                      )}
+                    </div>
+                    {(char.cantrips ?? []).length === 0 ? (
+                      <p className="text-sm text-muted-foreground">No cantrips known.</p>
+                    ) : (
+                      <div className="flex flex-wrap gap-2">
+                        {(char.cantrips ?? []).map((c) => (
+                          <span key={c} className="text-sm bg-muted/50 border border-border rounded-md px-2.5 py-1">{c}</span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <h4 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                        {char.derived.spellcasting.preparesSpells ? "Prepared Spells" : "Spells Known"}
+                      </h4>
+                      {(() => {
+                        const sc = char.derived.spellcasting;
+                        const limit = sc.preparesSpells ? sc.spellsPrepared : sc.spellsKnown;
+                        return limit != null ? (
+                          <span className="text-xs text-muted-foreground font-mono">{(char.spells ?? []).length}/{limit}</span>
+                        ) : null;
+                      })()}
+                    </div>
+                    {(char.spells ?? []).length === 0 ? (
+                      <p className="text-sm text-muted-foreground">No spells known.</p>
+                    ) : (
+                      <div className="flex flex-wrap gap-2">
+                        {(char.spells ?? []).map((s) => (
+                          <span key={s} className="text-sm bg-muted/50 border border-border rounded-md px-2.5 py-1">{s}</span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-2">Spell Slots</h4>
+                    <div className="flex flex-wrap gap-2">
+                      {char.derived.spellcasting.slots.map((slot) => (
+                        <div key={slot.level} className="flex items-center gap-1.5 bg-muted/50 rounded-md px-2.5 py-1">
+                          <span className="text-xs text-muted-foreground">Lv {slot.level}</span>
+                          <span className="font-mono font-bold text-sm">{slot.total}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ) : (
+              <Card>
+                <CardContent className="py-8 text-center text-muted-foreground">
+                  This character is not a spellcaster.
+                </CardContent>
+              </Card>
+            )}
+
+            <Card>
+              <CardHeader className="py-4">
+                <CardTitle className="text-lg flex items-center gap-2"><Award className="w-5 h-5 text-primary" /> Feats</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {(char.feats ?? []).length === 0 ? (
+                  <p className="text-sm text-muted-foreground">No feats taken.</p>
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    {(char.feats ?? []).map((f) => (
+                      <span key={f} className="text-sm bg-muted/50 border border-border rounded-md px-2.5 py-1">{f}</span>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
           </TabsContent>
 
           <TabsContent value="inventory" className="animate-in fade-in">

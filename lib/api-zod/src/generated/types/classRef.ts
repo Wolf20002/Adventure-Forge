@@ -18,4 +18,8 @@ export interface ClassRef {
   skillChoices?: string[];
   skillChoiceCount?: number;
   isSpellcaster?: boolean;
+  /** @nullable */
+  spellcastingAbility?: string | null;
+  casterType?: string;
+  subclassLevel?: number;
 }

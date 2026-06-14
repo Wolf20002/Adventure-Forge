@@ -28,6 +28,12 @@ export interface CharacterUpdate {
   savingThrowProficiencies?: string[];
   backstory?: string;
   portraitUrl?: string;
+  subrace?: string;
+  subclass?: string;
+  abilityScoreMethod?: string;
+  feats?: string[];
+  cantrips?: string[];
+  spells?: string[];
   /** @nullable */
   sessionId?: string | null;
 }
