@@ -31,12 +31,25 @@ export type EncounterMonster = {
   count: number;
 };
 
+export type EncounterLootItem = {
+  name: string;
+  quantity: number;
+  value: string;
+};
+
+export type EncounterLoot = {
+  coins: string;
+  items: EncounterLootItem[];
+  magicItem: string | null;
+};
+
 export type GeneratedEncounter = {
   name: string;
   monsters: EncounterMonster[];
   tactics: string;
   flavor: string;
   xpReward: number;
+  loot: EncounterLoot;
 };
 
 export type GeneratedHook = {
@@ -71,8 +84,13 @@ export function generateRecap(chatLog: string) {
 }
 
 const ENCOUNTER_SYSTEM = `You are a Dungeons & Dragons 5th Edition encounter designer. Build a combat encounter scaled to the party. Respond ONLY with a JSON object of the exact shape:
-{"name":string,"monsters":[{"name":string,"challengeRating":string,"count":number}],"tactics":string,"flavor":string,"xpReward":number}
-Use real 5E SRD monsters appropriate to the terrain and difficulty. challengeRating is a CR string. count is a positive integer. xpReward is the total adjusted XP. tactics is 1-2 sentences of how the monsters fight. flavor is 1-2 sentences of scene description. Do not use emoji.`;
+{"name":string,"monsters":[{"name":string,"challengeRating":string,"count":number}],"tactics":string,"flavor":string,"xpReward":number,"loot":{"coins":string,"items":[{"name":string,"quantity":integer,"value":string}],"magicItem":string|null}}
+Use real 5E SRD monsters appropriate to the terrain and difficulty; use the exact official SRD monster names (singular, e.g. "Goblin", "Brown Bear") so they can be matched to the compendium. challengeRating is a CR string. count is a positive integer. xpReward is the total adjusted XP. tactics is 1-2 sentences of how the monsters fight. flavor is 1-2 sentences of scene description.
+loot is the treasure the party recovers after the fight, thematically appropriate to the monsters and scaled to the difficulty and party level:
+- coins is a short string of the coin haul (e.g. "120 gp, 40 sp"); use "" if there is no coinage.
+- items is 0-4 mundane (non-magical) items; each has a short name, a positive integer quantity, and a short value string (e.g. "5 gp", "negligible").
+- magicItem is the name of a SINGLE real 5E SRD magic item appropriate to the difficulty (more likely on hard/deadly encounters), or null when no magic item is dropped. Use exact SRD magic-item names.
+Do not use emoji.`;
 
 export function generateEncounter(input: {
   partyLevel: number;

@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { EncounterLoot } from './encounterLoot';
 import type { EncounterMonster } from './encounterMonster';
 
 export interface EncounterSaveInput {
@@ -14,4 +15,5 @@ export interface EncounterSaveInput {
   tactics: string;
   flavor: string;
   xpReward: number;
+  loot: EncounterLoot;
 }

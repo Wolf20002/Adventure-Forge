@@ -3476,6 +3476,61 @@ components:
           minLength: 1
         notes:
           type: string
+    StatBlockEntry:
+      type: object
+      required: [name, desc]
+      properties:
+        name:
+          type: string
+        desc:
+          type: string
+    StatBlockSavingThrow:
+      type: object
+      required: [ability, value]
+      properties:
+        ability:
+          type: string
+        value:
+          type: integer
+    MonsterStatBlock:
+      type: object
+      required:
+        [size, type, armorClass, armorType, hitPoints, hitDice, speed, abilityScores, savingThrows, challengeRating, proficiencyBonus, xp, specialAbilities, actions]
+      properties:
+        size:
+          type: string
+        type:
+          type: string
+        armorClass:
+          type: integer
+        armorType:
+          type: string
+        hitPoints:
+          type: integer
+        hitDice:
+          type: string
+        speed:
+          type: string
+        abilityScores:
+          $ref: "#/components/schemas/NpcAbilityScores"
+        savingThrows:
+          type: array
+          items:
+            $ref: "#/components/schemas/StatBlockSavingThrow"
+        challengeRating:
+          type: string
+        proficiencyBonus:
+          type: integer
+        xp:
+          type: integer
+        specialAbilities:
+          type: array
+          items:
+            $ref: "#/components/schemas/StatBlockEntry"
+        actions:
+          type: array
+          items:
+            $ref: "#/components/schemas/StatBlockEntry"
     EncounterMonster:
       type: object
       required: [name, challengeRating, count]
@@ -3486,9 +3541,25 @@ components:
           type: string
         count:
           type: integer
+        statBlock:
+          oneOf:
+            - $ref: "#/components/schemas/MonsterStatBlock"
+            - type: "null"
+    EncounterLoot:
+      type: object
+      required: [coins, items, magicItem]
+      properties:
+        coins:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/LootItem"
+        magicItem:
+          type: ["string", "null"]
     GeneratedEncounter:
       type: object
-      required: [name, monsters, tactics, flavor, xpReward]
+      required: [name, monsters, tactics, flavor, xpReward, loot]
       properties:
         name:
           type: string
@@ -3502,6 +3573,8 @@ components:
           type: string
         xpReward:
           type: integer
+        loot:
+          $ref: "#/components/schemas/EncounterLoot"
     EncounterInput:
       type: object
       required: [partyLevel, partySize, terrain]
@@ -3701,7 +3774,7 @@ components:
             type: string
     LibraryEncounter:
       type: object
-      required: [id, name, monsters, tactics, flavor, xpReward, createdAt]
+      required: [id, name, monsters, tactics, flavor, xpReward, loot, createdAt]
       properties:
         id:
           type: string
@@ -3717,11 +3790,13 @@ components:
           type: string
         xpReward:
           type: integer
+        loot:
+          $ref: "#/components/schemas/EncounterLoot"
         createdAt:
           type: string
     EncounterSaveInput:
       type: object
-      required: [name, monsters, tactics, flavor, xpReward]
+      required: [name, monsters, tactics, flavor, xpReward, loot]
       properties:
         name:
           type: string
@@ -3736,6 +3811,8 @@ components:
           type: string
         xpReward:
           type: integer
+        loot:
+          $ref: "#/components/schemas/EncounterLoot"
     BackgroundGenerateInput:
       type: object
       required: [race, className, personality, tone]

@@ -53,6 +53,7 @@ import {
   aiErrorMessage,
   NpcDetails,
   HookCard,
+  EncounterDetails,
   SETTLEMENT_SIZES,
   SETTLEMENT_TO_MAP_SIZE,
   type GeneratedNpc,
@@ -417,7 +418,7 @@ function EncounterGenerator() {
               </Button>
             </div>
           </div>
-          <EncounterBody encounter={result} />
+          <EncounterDetails encounter={result} />
         </div>
       )}
 
@@ -456,36 +457,11 @@ function EncounterGenerator() {
                 </Button>
               </div>
             </div>
-            <EncounterBody encounter={enc as GeneratedEncounter} />
+            <EncounterDetails encounter={enc as GeneratedEncounter} />
           </div>
         ))}
       </div>
     </div>
-  );
-}
-
-function EncounterBody({ encounter }: { encounter: GeneratedEncounter }) {
-  return (
-    <>
-      <p className="text-sm text-muted-foreground italic">{encounter.flavor}</p>
-      <div className="space-y-1">
-        {encounter.monsters.map((m, i) => (
-          <div
-            key={`${m.name}-${i}`}
-            className="flex items-center justify-between text-sm bg-muted/30 rounded px-3 py-1.5"
-          >
-            <span className="font-medium">{m.name}</span>
-            <span className="font-mono text-muted-foreground">
-              CR {m.challengeRating} x{m.count}
-            </span>
-          </div>
-        ))}
-      </div>
-      <p className="text-sm">
-        <span className="font-semibold">Tactics: </span>
-        {encounter.tactics}
-      </p>
-    </>
   );
 }
 

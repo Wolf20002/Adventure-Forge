@@ -838,10 +838,45 @@ export interface RecapUpdate {
   notes?: string;
 }
 
+export interface StatBlockEntry {
+  name: string;
+  desc: string;
+}
+
+export interface StatBlockSavingThrow {
+  ability: string;
+  value: number;
+}
+
+export interface MonsterStatBlock {
+  size: string;
+  type: string;
+  armorClass: number;
+  armorType: string;
+  hitPoints: number;
+  hitDice: string;
+  speed: string;
+  abilityScores: NpcAbilityScores;
+  savingThrows: StatBlockSavingThrow[];
+  challengeRating: string;
+  proficiencyBonus: number;
+  xp: number;
+  specialAbilities: StatBlockEntry[];
+  actions: StatBlockEntry[];
+}
+
 export interface EncounterMonster {
   name: string;
   challengeRating: string;
   count: number;
+  statBlock?: MonsterStatBlock | null;
+}
+
+export interface EncounterLoot {
+  coins: string;
+  items: LootItem[];
+  /** @nullable */
+  magicItem: string | null;
 }
 
 export interface GeneratedEncounter {
@@ -850,6 +885,7 @@ export interface GeneratedEncounter {
   tactics: string;
   flavor: string;
   xpReward: number;
+  loot: EncounterLoot;
 }
 
 export type EncounterInputDifficulty = typeof EncounterInputDifficulty[keyof typeof EncounterInputDifficulty];
@@ -993,6 +1029,7 @@ export interface LibraryEncounter {
   tactics: string;
   flavor: string;
   xpReward: number;
+  loot: EncounterLoot;
   createdAt: string;
 }
 
@@ -1003,6 +1040,7 @@ export interface EncounterSaveInput {
   tactics: string;
   flavor: string;
   xpReward: number;
+  loot: EncounterLoot;
 }
 
 export interface BackgroundGenerateInput {

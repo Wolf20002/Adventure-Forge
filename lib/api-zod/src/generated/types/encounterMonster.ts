@@ -5,9 +5,11 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { MonsterStatBlock } from './monsterStatBlock';
 
 export interface EncounterMonster {
   name: string;
   challengeRating: string;
   count: number;
+  statBlock?: MonsterStatBlock | null;
 }

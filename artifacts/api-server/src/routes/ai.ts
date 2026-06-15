@@ -84,6 +84,7 @@ import {
   buildMapBackgroundPrompt,
   buildMonsterTokenPrompt,
 } from "../lib/ai/gm";
+import { enrichEncounter } from "../lib/dnd/statblocks";
 
 const router: IRouter = Router();
 const objectStorageService = new ObjectStorageService();
@@ -412,7 +413,7 @@ router.post(
         terrain: parsed.data.terrain,
         difficulty: parsed.data.difficulty ?? "medium",
       });
-      res.json(GenerateEncounterResponse.parse(encounter));
+      res.json(GenerateEncounterResponse.parse(enrichEncounter(encounter)));
     } catch (err) {
       const { status, message } = aiErrorResponse(err);
       res.status(status).json({ error: message });

@@ -13,6 +13,20 @@ export type EncounterMonster = {
   count: number;
 };
 
+export type EncounterLootItem = {
+  name: string;
+  quantity: number;
+  value: string;
+};
+
+export type EncounterLoot = {
+  coins: string;
+  items: EncounterLootItem[];
+  magicItem: string | null;
+};
+
+const EMPTY_LOOT: EncounterLoot = { coins: "", items: [], magicItem: null };
+
 export const libraryEncountersTable = pgTable("library_encounters", {
   id: text("id")
     .primaryKey()
@@ -25,6 +39,7 @@ export const libraryEncountersTable = pgTable("library_encounters", {
   tactics: text("tactics").notNull(),
   flavor: text("flavor").notNull(),
   xpReward: integer("xp_reward").notNull().default(0),
+  loot: jsonb("loot").$type<EncounterLoot>().notNull().default(EMPTY_LOOT),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),

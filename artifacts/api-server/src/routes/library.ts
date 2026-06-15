@@ -59,6 +59,7 @@ import {
   buildMapBackgroundPrompt,
   buildMonsterTokenPrompt,
 } from "../lib/ai/gm";
+import { enrichEncounter, normalizeLoot } from "../lib/dnd/statblocks";
 
 const router: IRouter = Router();
 const objectStorageService = new ObjectStorageService();
@@ -185,7 +186,7 @@ router.post("/library/encounters/generate", async (req, res): Promise<void> => {
       terrain: parsed.data.terrain,
       difficulty: parsed.data.difficulty ?? "medium",
     });
-    res.json(GenerateLibraryEncounterResponse.parse(encounter));
+    res.json(GenerateLibraryEncounterResponse.parse(enrichEncounter(encounter)));
   } catch (err) {
     const { status, message } = aiErrorResponse(err);
     res.status(status).json({ error: message });
@@ -206,10 +207,17 @@ router.post("/library/encounters", async (req, res): Promise<void> => {
     .values({
       ownerUserId: userId,
       name: d.name,
-      monsters: d.monsters,
+      // Stat blocks are re-derived from the compendium on view, so only the
+      // monster reference (name/CR/count) is persisted.
+      monsters: d.monsters.map((m) => ({
+        name: m.name,
+        challengeRating: m.challengeRating,
+        count: m.count,
+      })),
       tactics: d.tactics,
       flavor: d.flavor,
       xpReward: d.xpReward,
+      loot: normalizeLoot(d.loot),
     })
     .returning();
   res

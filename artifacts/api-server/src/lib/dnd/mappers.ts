@@ -13,6 +13,7 @@ import type {
   LibraryEncounterRow,
 } from "@workspace/db";
 import { computeDerived, type EquippedItem } from "./rules";
+import { attachStatBlocks, normalizeLoot } from "./statblocks";
 
 export function toApiInventoryItem(row: InventoryItemRow) {
   return {
@@ -239,10 +240,12 @@ export function toApiEncounter(row: LibraryEncounterRow) {
   return {
     id: row.id,
     name: row.name,
-    monsters: row.monsters ?? [],
+    // Stat blocks aren't stored; re-derive them from the SRD compendium on view.
+    monsters: attachStatBlocks(row.monsters ?? []),
     tactics: row.tactics,
     flavor: row.flavor,
     xpReward: row.xpReward,
+    loot: normalizeLoot(row.loot),
     createdAt: row.createdAt.toISOString(),
   };
 }

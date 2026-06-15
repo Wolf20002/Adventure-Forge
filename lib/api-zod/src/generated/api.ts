@@ -1773,11 +1773,52 @@ export const GenerateEncounterResponse = zod.object({
   "monsters": zod.array(zod.object({
   "name": zod.string(),
   "challengeRating": zod.string(),
-  "count": zod.number()
+  "count": zod.number(),
+  "statBlock": zod.union([zod.object({
+  "size": zod.string(),
+  "type": zod.string(),
+  "armorClass": zod.number(),
+  "armorType": zod.string(),
+  "hitPoints": zod.number(),
+  "hitDice": zod.string(),
+  "speed": zod.string(),
+  "abilityScores": zod.object({
+  "strength": zod.number(),
+  "dexterity": zod.number(),
+  "constitution": zod.number(),
+  "intelligence": zod.number(),
+  "wisdom": zod.number(),
+  "charisma": zod.number()
+}),
+  "savingThrows": zod.array(zod.object({
+  "ability": zod.string(),
+  "value": zod.number()
+})),
+  "challengeRating": zod.string(),
+  "proficiencyBonus": zod.number(),
+  "xp": zod.number(),
+  "specialAbilities": zod.array(zod.object({
+  "name": zod.string(),
+  "desc": zod.string()
+})),
+  "actions": zod.array(zod.object({
+  "name": zod.string(),
+  "desc": zod.string()
+}))
+}),zod.null()]).optional()
 })),
   "tactics": zod.string(),
   "flavor": zod.string(),
-  "xpReward": zod.number()
+  "xpReward": zod.number(),
+  "loot": zod.object({
+  "coins": zod.string(),
+  "items": zod.array(zod.object({
+  "name": zod.string(),
+  "quantity": zod.number(),
+  "value": zod.string()
+})),
+  "magicItem": zod.string().nullable()
+})
 })
 
 
@@ -2103,11 +2144,52 @@ export const ListLibraryEncountersResponseItem = zod.object({
   "monsters": zod.array(zod.object({
   "name": zod.string(),
   "challengeRating": zod.string(),
-  "count": zod.number()
+  "count": zod.number(),
+  "statBlock": zod.union([zod.object({
+  "size": zod.string(),
+  "type": zod.string(),
+  "armorClass": zod.number(),
+  "armorType": zod.string(),
+  "hitPoints": zod.number(),
+  "hitDice": zod.string(),
+  "speed": zod.string(),
+  "abilityScores": zod.object({
+  "strength": zod.number(),
+  "dexterity": zod.number(),
+  "constitution": zod.number(),
+  "intelligence": zod.number(),
+  "wisdom": zod.number(),
+  "charisma": zod.number()
+}),
+  "savingThrows": zod.array(zod.object({
+  "ability": zod.string(),
+  "value": zod.number()
+})),
+  "challengeRating": zod.string(),
+  "proficiencyBonus": zod.number(),
+  "xp": zod.number(),
+  "specialAbilities": zod.array(zod.object({
+  "name": zod.string(),
+  "desc": zod.string()
+})),
+  "actions": zod.array(zod.object({
+  "name": zod.string(),
+  "desc": zod.string()
+}))
+}),zod.null()]).optional()
 })),
   "tactics": zod.string(),
   "flavor": zod.string(),
   "xpReward": zod.number(),
+  "loot": zod.object({
+  "coins": zod.string(),
+  "items": zod.array(zod.object({
+  "name": zod.string(),
+  "quantity": zod.number(),
+  "value": zod.string()
+})),
+  "magicItem": zod.string().nullable()
+}),
   "createdAt": zod.string()
 })
 export const ListLibraryEncountersResponse = zod.array(ListLibraryEncountersResponseItem)
@@ -2124,11 +2206,52 @@ export const SaveLibraryEncounterBody = zod.object({
   "monsters": zod.array(zod.object({
   "name": zod.string(),
   "challengeRating": zod.string(),
-  "count": zod.number()
+  "count": zod.number(),
+  "statBlock": zod.union([zod.object({
+  "size": zod.string(),
+  "type": zod.string(),
+  "armorClass": zod.number(),
+  "armorType": zod.string(),
+  "hitPoints": zod.number(),
+  "hitDice": zod.string(),
+  "speed": zod.string(),
+  "abilityScores": zod.object({
+  "strength": zod.number(),
+  "dexterity": zod.number(),
+  "constitution": zod.number(),
+  "intelligence": zod.number(),
+  "wisdom": zod.number(),
+  "charisma": zod.number()
+}),
+  "savingThrows": zod.array(zod.object({
+  "ability": zod.string(),
+  "value": zod.number()
+})),
+  "challengeRating": zod.string(),
+  "proficiencyBonus": zod.number(),
+  "xp": zod.number(),
+  "specialAbilities": zod.array(zod.object({
+  "name": zod.string(),
+  "desc": zod.string()
+})),
+  "actions": zod.array(zod.object({
+  "name": zod.string(),
+  "desc": zod.string()
+}))
+}),zod.null()]).optional()
 })),
   "tactics": zod.string(),
   "flavor": zod.string(),
-  "xpReward": zod.number()
+  "xpReward": zod.number(),
+  "loot": zod.object({
+  "coins": zod.string(),
+  "items": zod.array(zod.object({
+  "name": zod.string(),
+  "quantity": zod.number(),
+  "value": zod.string()
+})),
+  "magicItem": zod.string().nullable()
+})
 })
 
 
@@ -2151,11 +2274,52 @@ export const GenerateLibraryEncounterResponse = zod.object({
   "monsters": zod.array(zod.object({
   "name": zod.string(),
   "challengeRating": zod.string(),
-  "count": zod.number()
+  "count": zod.number(),
+  "statBlock": zod.union([zod.object({
+  "size": zod.string(),
+  "type": zod.string(),
+  "armorClass": zod.number(),
+  "armorType": zod.string(),
+  "hitPoints": zod.number(),
+  "hitDice": zod.string(),
+  "speed": zod.string(),
+  "abilityScores": zod.object({
+  "strength": zod.number(),
+  "dexterity": zod.number(),
+  "constitution": zod.number(),
+  "intelligence": zod.number(),
+  "wisdom": zod.number(),
+  "charisma": zod.number()
+}),
+  "savingThrows": zod.array(zod.object({
+  "ability": zod.string(),
+  "value": zod.number()
+})),
+  "challengeRating": zod.string(),
+  "proficiencyBonus": zod.number(),
+  "xp": zod.number(),
+  "specialAbilities": zod.array(zod.object({
+  "name": zod.string(),
+  "desc": zod.string()
+})),
+  "actions": zod.array(zod.object({
+  "name": zod.string(),
+  "desc": zod.string()
+}))
+}),zod.null()]).optional()
 })),
   "tactics": zod.string(),
   "flavor": zod.string(),
-  "xpReward": zod.number()
+  "xpReward": zod.number(),
+  "loot": zod.object({
+  "coins": zod.string(),
+  "items": zod.array(zod.object({
+  "name": zod.string(),
+  "quantity": zod.number(),
+  "value": zod.string()
+})),
+  "magicItem": zod.string().nullable()
+})
 })
 
 
