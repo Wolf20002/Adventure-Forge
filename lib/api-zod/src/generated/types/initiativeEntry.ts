@@ -8,7 +8,8 @@
 
 export interface InitiativeEntry {
   id: string;
-  sessionId: string;
+  /** @nullable */
+  sessionId: string | null;
   name: string;
   initiative: number;
   /** @nullable */

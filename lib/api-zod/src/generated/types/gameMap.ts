@@ -13,7 +13,8 @@ import type { MapToken } from './mapToken';
 
 export interface GameMap {
   id: string;
-  sessionId: string;
+  /** @nullable */
+  sessionId: string | null;
   name: string;
   /** @nullable */
   backgroundUrl?: string | null;

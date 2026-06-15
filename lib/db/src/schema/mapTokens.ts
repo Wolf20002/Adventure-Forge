@@ -9,6 +9,7 @@ import {
 import { gameMapsTable } from "./gameMaps";
 import { sessionsTable } from "./sessions";
 import { charactersTable } from "./characters";
+import { usersTable } from "./users";
 
 export const mapTokensTable = pgTable("map_tokens", {
   id: text("id")
@@ -17,9 +18,12 @@ export const mapTokensTable = pgTable("map_tokens", {
   mapId: text("map_id")
     .notNull()
     .references(() => gameMapsTable.id, { onDelete: "cascade" }),
-  sessionId: text("session_id")
-    .notNull()
-    .references(() => sessionsTable.id, { onDelete: "cascade" }),
+  sessionId: text("session_id").references(() => sessionsTable.id, {
+    onDelete: "cascade",
+  }),
+  ownerUserId: text("owner_user_id").references(() => usersTable.id, {
+    onDelete: "cascade",
+  }),
   characterId: text("character_id").references(() => charactersTable.id, {
     onDelete: "set null",
   }),

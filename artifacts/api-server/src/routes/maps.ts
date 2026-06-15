@@ -36,7 +36,8 @@ async function loadMap(mapId: string) {
   return map ?? null;
 }
 
-async function loadSession(sessionId: string) {
+async function loadSession(sessionId: string | null) {
+  if (!sessionId) return null;
   const [session] = await db
     .select()
     .from(sessionsTable)

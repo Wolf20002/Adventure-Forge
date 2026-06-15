@@ -1,0 +1,649 @@
+import { Router, type IRouter } from "express";
+import { eq, and, desc, asc } from "drizzle-orm";
+import {
+  db,
+  npcsTable,
+  adventureHooksTable,
+  settlementsTable,
+  libraryEncountersTable,
+  gameMapsTable,
+  mapTokensTable,
+} from "@workspace/db";
+import type { DrawingShape, LootCache } from "@workspace/db";
+import {
+  ListLibraryNpcsResponse,
+  ListLibraryNpcsResponseItem,
+  SaveLibraryNpcBody,
+  GenerateLibraryNpcBody,
+  GenerateLibraryNpcResponse,
+  DeleteLibraryNpcParams,
+  ListLibraryEncountersResponse,
+  ListLibraryEncountersResponseItem,
+  SaveLibraryEncounterBody,
+  GenerateLibraryEncounterBody,
+  GenerateLibraryEncounterResponse,
+  DeleteLibraryEncounterParams,
+  ListLibraryHooksResponse,
+  ListLibraryHooksResponseItem,
+  SaveLibraryHookBody,
+  GenerateLibraryHooksBody,
+  GenerateLibraryHooksResponse,
+  DeleteLibraryHookParams,
+  ListLibrarySettlementsResponse,
+  ListLibrarySettlementsResponseItem,
+  SaveLibrarySettlementBody,
+  GenerateLibrarySettlementBody,
+  GenerateLibrarySettlementResponse,
+  DeleteLibrarySettlementParams,
+  ListLibraryMapsResponse,
+  GenerateLibraryMapBody,
+  DeleteLibraryMapParams,
+} from "@workspace/api-zod";
+import { generateImageBuffer } from "@workspace/integrations-openai-ai-server";
+import { currentUserId, provisionUser } from "../lib/auth";
+import {
+  toApiNpc,
+  toApiHook,
+  toApiSettlement,
+  toApiEncounter,
+  toApiMap,
+} from "../lib/dnd/mappers";
+import { ObjectStorageService } from "../lib/objectStorage";
+import { AiError } from "../lib/ai";
+import {
+  generateNpc,
+  generateEncounter,
+  generateHooks,
+  generateSettlement,
+  generateMapPlan,
+  buildMapBackgroundPrompt,
+  buildMonsterTokenPrompt,
+} from "../lib/ai/gm";
+
+const router: IRouter = Router();
+const objectStorageService = new ObjectStorageService();
+
+function aiErrorResponse(err: unknown): { status: number; message: string } {
+  if (err instanceof AiError) {
+    return { status: 502, message: err.message };
+  }
+  return {
+    status: 502,
+    message: "The AI service is unavailable right now. Please try again.",
+  };
+}
+
+// --- Personal NPC library -------------------------------------------------
+
+router.get("/library/npcs", async (req, res): Promise<void> => {
+  const userId = currentUserId(req);
+  const rows = await db
+    .select()
+    .from(npcsTable)
+    .where(eq(npcsTable.ownerUserId, userId))
+    .orderBy(desc(npcsTable.createdAt));
+  res.json(ListLibraryNpcsResponse.parse(rows.map(toApiNpc)));
+});
+
+router.post("/library/npcs/generate", async (req, res): Promise<void> => {
+  currentUserId(req);
+  const parsed = GenerateLibraryNpcBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  const contextParts: string[] = [];
+  if (parsed.data.locationType)
+    contextParts.push(`Location: ${parsed.data.locationType}`);
+  if (parsed.data.partyLevel != null)
+    contextParts.push(`Party level: ${parsed.data.partyLevel}`);
+  if (parsed.data.tone) contextParts.push(`Tone: ${parsed.data.tone}`);
+  try {
+    const npc = await generateNpc(
+      parsed.data.prompt,
+      contextParts.join("\n") || undefined,
+    );
+    res.json(GenerateLibraryNpcResponse.parse(npc));
+  } catch (err) {
+    const { status, message } = aiErrorResponse(err);
+    res.status(status).json({ error: message });
+  }
+});
+
+router.post("/library/npcs", async (req, res): Promise<void> => {
+  const userId = currentUserId(req);
+  const parsed = SaveLibraryNpcBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  await provisionUser(userId);
+  const d = parsed.data;
+  const [row] = await db
+    .insert(npcsTable)
+    .values({
+      ownerUserId: userId,
+      name: d.name,
+      race: d.race,
+      role: d.role,
+      challengeRating: d.challengeRating,
+      abilityScores: d.abilityScores,
+      inventory: d.inventory,
+      personality: d.personality,
+      background: d.background,
+      wares: d.wares ?? [],
+      services: d.services ?? [],
+      source: d.source ?? "manual",
+      locationKeyword: d.locationKeyword ?? null,
+    })
+    .returning();
+  res.status(201).json(ListLibraryNpcsResponseItem.parse(toApiNpc(row)));
+});
+
+router.delete("/library/npcs/:npcId", async (req, res): Promise<void> => {
+  const userId = currentUserId(req);
+  const params = DeleteLibraryNpcParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const [npc] = await db
+    .select()
+    .from(npcsTable)
+    .where(eq(npcsTable.id, params.data.npcId));
+  if (!npc || npc.ownerUserId !== userId) {
+    res.status(404).json({ error: "NPC not found" });
+    return;
+  }
+  await db.delete(npcsTable).where(eq(npcsTable.id, npc.id));
+  res.sendStatus(204);
+});
+
+// --- Personal encounter library ------------------------------------------
+
+router.get("/library/encounters", async (req, res): Promise<void> => {
+  const userId = currentUserId(req);
+  const rows = await db
+    .select()
+    .from(libraryEncountersTable)
+    .where(eq(libraryEncountersTable.ownerUserId, userId))
+    .orderBy(desc(libraryEncountersTable.createdAt));
+  res.json(ListLibraryEncountersResponse.parse(rows.map(toApiEncounter)));
+});
+
+router.post("/library/encounters/generate", async (req, res): Promise<void> => {
+  currentUserId(req);
+  const parsed = GenerateLibraryEncounterBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  try {
+    const encounter = await generateEncounter({
+      partyLevel: parsed.data.partyLevel,
+      partySize: parsed.data.partySize,
+      terrain: parsed.data.terrain,
+      difficulty: parsed.data.difficulty ?? "medium",
+    });
+    res.json(GenerateLibraryEncounterResponse.parse(encounter));
+  } catch (err) {
+    const { status, message } = aiErrorResponse(err);
+    res.status(status).json({ error: message });
+  }
+});
+
+router.post("/library/encounters", async (req, res): Promise<void> => {
+  const userId = currentUserId(req);
+  const parsed = SaveLibraryEncounterBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  await provisionUser(userId);
+  const d = parsed.data;
+  const [row] = await db
+    .insert(libraryEncountersTable)
+    .values({
+      ownerUserId: userId,
+      name: d.name,
+      monsters: d.monsters,
+      tactics: d.tactics,
+      flavor: d.flavor,
+      xpReward: d.xpReward,
+    })
+    .returning();
+  res
+    .status(201)
+    .json(ListLibraryEncountersResponseItem.parse(toApiEncounter(row)));
+});
+
+router.delete(
+  "/library/encounters/:encounterId",
+  async (req, res): Promise<void> => {
+    const userId = currentUserId(req);
+    const params = DeleteLibraryEncounterParams.safeParse(req.params);
+    if (!params.success) {
+      res.status(400).json({ error: params.error.message });
+      return;
+    }
+    const [row] = await db
+      .select()
+      .from(libraryEncountersTable)
+      .where(eq(libraryEncountersTable.id, params.data.encounterId));
+    if (!row || row.ownerUserId !== userId) {
+      res.status(404).json({ error: "Encounter not found" });
+      return;
+    }
+    await db
+      .delete(libraryEncountersTable)
+      .where(eq(libraryEncountersTable.id, row.id));
+    res.sendStatus(204);
+  },
+);
+
+// --- Personal adventure hook library -------------------------------------
+
+router.get("/library/hooks", async (req, res): Promise<void> => {
+  const userId = currentUserId(req);
+  const rows = await db
+    .select()
+    .from(adventureHooksTable)
+    .where(eq(adventureHooksTable.ownerUserId, userId))
+    .orderBy(desc(adventureHooksTable.createdAt));
+  res.json(ListLibraryHooksResponse.parse(rows.map(toApiHook)));
+});
+
+router.post("/library/hooks/generate", async (req, res): Promise<void> => {
+  currentUserId(req);
+  const parsed = GenerateLibraryHooksBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  try {
+    const result = await generateHooks(
+      parsed.data.theme,
+      parsed.data.recentEvents,
+    );
+    res.json(GenerateLibraryHooksResponse.parse(result.hooks));
+  } catch (err) {
+    const { status, message } = aiErrorResponse(err);
+    res.status(status).json({ error: message });
+  }
+});
+
+router.post("/library/hooks", async (req, res): Promise<void> => {
+  const userId = currentUserId(req);
+  const parsed = SaveLibraryHookBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  await provisionUser(userId);
+  const d = parsed.data;
+  const [row] = await db
+    .insert(adventureHooksTable)
+    .values({
+      ownerUserId: userId,
+      title: d.title,
+      premise: d.premise,
+      keyNpcs: d.keyNpcs,
+      consequence: d.consequence,
+    })
+    .returning();
+  res.status(201).json(ListLibraryHooksResponseItem.parse(toApiHook(row)));
+});
+
+router.delete("/library/hooks/:hookId", async (req, res): Promise<void> => {
+  const userId = currentUserId(req);
+  const params = DeleteLibraryHookParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const [hook] = await db
+    .select()
+    .from(adventureHooksTable)
+    .where(eq(adventureHooksTable.id, params.data.hookId));
+  if (!hook || hook.ownerUserId !== userId) {
+    res.status(404).json({ error: "Hook not found" });
+    return;
+  }
+  await db
+    .delete(adventureHooksTable)
+    .where(eq(adventureHooksTable.id, hook.id));
+  res.sendStatus(204);
+});
+
+// --- Personal settlement library -----------------------------------------
+
+router.get("/library/settlements", async (req, res): Promise<void> => {
+  const userId = currentUserId(req);
+  const rows = await db
+    .select()
+    .from(settlementsTable)
+    .where(eq(settlementsTable.ownerUserId, userId))
+    .orderBy(desc(settlementsTable.createdAt));
+  res.json(ListLibrarySettlementsResponse.parse(rows.map(toApiSettlement)));
+});
+
+router.post(
+  "/library/settlements/generate",
+  async (req, res): Promise<void> => {
+    currentUserId(req);
+    const parsed = GenerateLibrarySettlementBody.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+    try {
+      const settlement = await generateSettlement({
+        description: parsed.data.description,
+        size: parsed.data.size,
+      });
+      res.json(GenerateLibrarySettlementResponse.parse(settlement));
+    } catch (err) {
+      const { status, message } = aiErrorResponse(err);
+      res.status(status).json({ error: message });
+    }
+  },
+);
+
+router.post("/library/settlements", async (req, res): Promise<void> => {
+  const userId = currentUserId(req);
+  const parsed = SaveLibrarySettlementBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  await provisionUser(userId);
+  const d = parsed.data;
+  const [row] = await db
+    .insert(settlementsTable)
+    .values({
+      ownerUserId: userId,
+      name: d.name,
+      size: d.size,
+      statistics: d.statistics,
+      npcs: d.npcs,
+      locations: d.locations,
+      hooks: d.hooks,
+    })
+    .returning();
+  res
+    .status(201)
+    .json(ListLibrarySettlementsResponseItem.parse(toApiSettlement(row)));
+});
+
+router.delete(
+  "/library/settlements/:settlementId",
+  async (req, res): Promise<void> => {
+    const userId = currentUserId(req);
+    const params = DeleteLibrarySettlementParams.safeParse(req.params);
+    if (!params.success) {
+      res.status(400).json({ error: params.error.message });
+      return;
+    }
+    const [settlement] = await db
+      .select()
+      .from(settlementsTable)
+      .where(eq(settlementsTable.id, params.data.settlementId));
+    if (!settlement || settlement.ownerUserId !== userId) {
+      res.status(404).json({ error: "Settlement not found" });
+      return;
+    }
+    await db
+      .delete(settlementsTable)
+      .where(eq(settlementsTable.id, settlement.id));
+    res.sendStatus(204);
+  },
+);
+
+// --- Personal battle map library -----------------------------------------
+
+const MAP_SIZE_GRID: Record<string, { cols: number; rows: number }> = {
+  small: { cols: 16, rows: 12 },
+  medium: { cols: 22, rows: 15 },
+  large: { cols: 30, rows: 20 },
+};
+
+async function uploadImageBuffer(buffer: Buffer): Promise<string> {
+  const uploadURL = await objectStorageService.getObjectEntityUploadURL();
+  const putResponse = await fetch(uploadURL, {
+    method: "PUT",
+    headers: { "Content-Type": "image/png" },
+    body: new Uint8Array(buffer),
+  });
+  if (!putResponse.ok) {
+    throw new Error(`Upload failed with status ${putResponse.status}`);
+  }
+  return objectStorageService.normalizeObjectEntityPath(uploadURL);
+}
+
+router.get("/library/maps", async (req, res): Promise<void> => {
+  const userId = currentUserId(req);
+  const maps = await db
+    .select()
+    .from(gameMapsTable)
+    .where(eq(gameMapsTable.ownerUserId, userId))
+    .orderBy(desc(gameMapsTable.createdAt));
+  const result = await Promise.all(
+    maps.map(async (map) => {
+      const tokens = await db
+        .select()
+        .from(mapTokensTable)
+        .where(eq(mapTokensTable.mapId, map.id))
+        .orderBy(asc(mapTokensTable.createdAt));
+      return toApiMap(map, tokens, true);
+    }),
+  );
+  res.json(ListLibraryMapsResponse.parse(result));
+});
+
+router.post("/library/maps/generate", async (req, res): Promise<void> => {
+  const userId = currentUserId(req);
+  const parsed = GenerateLibraryMapBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  await provisionUser(userId);
+
+  const { description, level, size } = parsed.data;
+  const { cols, rows } = MAP_SIZE_GRID[size] ?? MAP_SIZE_GRID.medium;
+  const gridSize = 64;
+  const width = cols * gridSize;
+  const height = rows * gridSize;
+  const environment =
+    parsed.data.environment && parsed.data.environment.trim().length > 0
+      ? parsed.data.environment.trim()
+      : "(infer an appropriate environment from the description)";
+
+  // 1. Plan the map with the AI. A failure here is fatal.
+  let plan;
+  try {
+    plan = await generateMapPlan({
+      description,
+      level,
+      cols,
+      rows,
+      environment,
+    });
+  } catch (err) {
+    const { status, message } = aiErrorResponse(err);
+    res.status(status).json({ error: message });
+    return;
+  }
+
+  const clampRoom = (i: number) =>
+    plan.rooms.length > 0
+      ? plan.rooms[Math.max(0, Math.min(plan.rooms.length - 1, i))]
+      : { label: "Area", x: 0, y: 0, w: cols, h: rows };
+
+  // 2. Generate background art and per-group monster art in parallel.
+  const backgroundPromise = generateImageBuffer(
+    buildMapBackgroundPrompt(description, plan.environment || environment),
+    "1024x1024",
+  )
+    .then(uploadImageBuffer)
+    .catch((err) => {
+      req.log.error({ err }, "Map background generation failed");
+      return null as string | null;
+    });
+
+  const monsterArtPromises = plan.monsterGroups.map((g) =>
+    generateImageBuffer(
+      buildMonsterTokenPrompt(g.name, g.appearance),
+      "1024x1024",
+    )
+      .then(uploadImageBuffer)
+      .catch((err) => {
+        req.log.error({ err, monster: g.name }, "Monster art failed");
+        return null as string | null;
+      }),
+  );
+
+  const [backgroundUrl, monsterArt] = await Promise.all([
+    backgroundPromise,
+    Promise.all(monsterArtPromises),
+  ]);
+
+  // 3. Build the room overlay (rectangles + labels) on the annotation layer.
+  const annotations: DrawingShape[] = [];
+  for (const room of plan.rooms) {
+    const rx = room.x * gridSize;
+    const ry = room.y * gridSize;
+    annotations.push({
+      id: crypto.randomUUID(),
+      tool: "rect",
+      points: [],
+      x: rx,
+      y: ry,
+      width: room.w * gridSize,
+      height: room.h * gridSize,
+      color: "#38bdf8",
+      strokeWidth: 3,
+      filled: false,
+    });
+    annotations.push({
+      id: crypto.randomUUID(),
+      tool: "text",
+      points: [],
+      x: rx + 8,
+      y: ry + 8,
+      text: room.label,
+      fontSize: 18,
+      color: "#38bdf8",
+      strokeWidth: 1,
+    });
+  }
+
+  // 4. Build loot caches, positioned at the centre of their room.
+  const lootCaches: LootCache[] = plan.lootCaches.map((cache) => {
+    const room = clampRoom(cache.roomIndex);
+    return {
+      id: crypto.randomUUID(),
+      label: cache.label,
+      x: Math.round((room.x + room.w / 2) * gridSize),
+      y: Math.round((room.y + room.h / 2) * gridSize),
+      items: cache.items.map((it) => ({
+        name: it.name,
+        quantity: it.quantity,
+        value: it.value,
+      })),
+    };
+  });
+
+  // 5. Persist the new library map (no session, owned by the user).
+  const [map] = await db
+    .insert(gameMapsTable)
+    .values({
+      ownerUserId: userId,
+      name: plan.name || "Generated Map",
+      backgroundUrl,
+      gridType: "square",
+      gridSize,
+      gridVisible: true,
+      width,
+      height,
+      annotations,
+      lootCaches,
+      isActive: false,
+    })
+    .returning();
+
+  // 6. Monster tokens — placed within their room, with level-scaled HP and art.
+  const tokenValues: (typeof mapTokensTable.$inferInsert)[] = [];
+  plan.monsterGroups.forEach((group, gi) => {
+    const room = clampRoom(group.roomIndex);
+    const tokenSize = Math.max(1, Math.min(4, group.size || 1));
+    const imageUrl = monsterArt[gi] ?? null;
+    const count = Math.max(1, group.count || 1);
+    const cellCenters: { x: number; y: number }[] = [];
+    for (let cy = 0; cy + tokenSize <= room.h; cy += tokenSize) {
+      for (let cx = 0; cx + tokenSize <= room.w; cx += tokenSize) {
+        cellCenters.push({
+          x: Math.round((room.x + cx + tokenSize / 2) * gridSize),
+          y: Math.round((room.y + cy + tokenSize / 2) * gridSize),
+        });
+      }
+    }
+    const hp = Math.max(1, group.hp || 1);
+    for (let n = 0; n < count; n++) {
+      const center =
+        cellCenters.length > 0
+          ? cellCenters[n % cellCenters.length]
+          : {
+              x: Math.round((room.x + room.w / 2) * gridSize),
+              y: Math.round((room.y + room.h / 2) * gridSize),
+            };
+      tokenValues.push({
+        mapId: map.id,
+        ownerUserId: userId,
+        characterId: null,
+        name: count > 1 ? `${group.name} ${n + 1}` : group.name,
+        imageUrl,
+        color: "#b91c1c",
+        x: center.x,
+        y: center.y,
+        size: tokenSize,
+        currentHp: hp,
+        maxHp: hp,
+        conditions: [],
+        hiddenFromPlayers: true,
+      });
+    }
+  });
+
+  let createdTokens: (typeof mapTokensTable.$inferSelect)[] = [];
+  if (tokenValues.length > 0) {
+    createdTokens = await db
+      .insert(mapTokensTable)
+      .values(tokenValues)
+      .returning();
+  }
+
+  res.status(201).json(toApiMap(map, createdTokens, true));
+});
+
+router.delete("/library/maps/:mapId", async (req, res): Promise<void> => {
+  const userId = currentUserId(req);
+  const params = DeleteLibraryMapParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const [map] = await db
+    .select()
+    .from(gameMapsTable)
+    .where(eq(gameMapsTable.id, params.data.mapId));
+  if (!map || map.ownerUserId !== userId) {
+    res.status(404).json({ error: "Map not found" });
+    return;
+  }
+  await db.delete(mapTokensTable).where(eq(mapTokensTable.mapId, map.id));
+  await db.delete(gameMapsTable).where(eq(gameMapsTable.id, map.id));
+  res.sendStatus(204);
+});
+
+export default router;

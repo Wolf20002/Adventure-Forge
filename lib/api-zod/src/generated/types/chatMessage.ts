@@ -10,7 +10,8 @@ import type { RollResult } from './rollResult';
 
 export interface ChatMessage {
   id: string;
-  sessionId: string;
+  /** @nullable */
+  sessionId: string | null;
   userId: string;
   authorName: string;
   content: string;

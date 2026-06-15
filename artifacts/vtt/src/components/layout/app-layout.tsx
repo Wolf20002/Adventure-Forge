@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { useClerk, useUser } from "@clerk/react";
-import { LogOut, Home, Users, ScrollText } from "lucide-react";
+import { LogOut, Home, Users, ScrollText, Wand2 } from "lucide-react";
 import { D20Icon } from "@/components/icons/d20-icon";
 import { Button } from "@/components/ui/button";
 import { ModeToggle } from "@/components/mode-toggle";
@@ -31,6 +31,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           <Link href="/compendium" className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-muted text-sm font-medium transition-colors text-muted-foreground hover:text-foreground">
             <ScrollText className="w-4 h-4" />
             Compendium
+          </Link>
+          <Link href="/dm-tools" className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-muted text-sm font-medium transition-colors text-muted-foreground hover:text-foreground">
+            <Wand2 className="w-4 h-4" />
+            DM Tools
           </Link>
         </nav>
         <div className="p-4 border-t border-border flex items-center justify-between">

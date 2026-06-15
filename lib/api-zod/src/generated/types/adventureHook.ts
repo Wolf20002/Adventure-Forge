@@ -8,7 +8,8 @@
 
 export interface AdventureHook {
   id: string;
-  sessionId: string;
+  /** @nullable */
+  sessionId: string | null;
   title: string;
   premise: string;
   keyNpcs: string[];

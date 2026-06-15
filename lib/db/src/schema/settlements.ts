@@ -1,5 +1,6 @@
 import { pgTable, text, jsonb, timestamp } from "drizzle-orm/pg-core";
 import { sessionsTable } from "./sessions";
+import { usersTable } from "./users";
 
 export type SettlementStatistics = {
   population: string;
@@ -28,9 +29,12 @@ export const settlementsTable = pgTable("settlements", {
   id: text("id")
     .primaryKey()
     .$defaultFn(() => crypto.randomUUID()),
-  sessionId: text("session_id")
-    .notNull()
-    .references(() => sessionsTable.id, { onDelete: "cascade" }),
+  sessionId: text("session_id").references(() => sessionsTable.id, {
+    onDelete: "cascade",
+  }),
+  ownerUserId: text("owner_user_id").references(() => usersTable.id, {
+    onDelete: "cascade",
+  }),
   name: text("name").notNull(),
   size: text("size").notNull(),
   statistics: jsonb("statistics").$type<SettlementStatistics>().notNull(),

@@ -189,7 +189,8 @@ export const SessionMemberRole = {
 
 export interface SessionMember {
   id: string;
-  sessionId: string;
+  /** @nullable */
+  sessionId: string | null;
   userId: string;
   displayName: string;
   role: SessionMemberRole;
@@ -225,7 +226,8 @@ export interface RollResult {
 
 export interface ChatMessage {
   id: string;
-  sessionId: string;
+  /** @nullable */
+  sessionId: string | null;
   userId: string;
   authorName: string;
   content: string;
@@ -330,7 +332,8 @@ export interface FogData {
 export interface MapToken {
   id: string;
   mapId: string;
-  sessionId: string;
+  /** @nullable */
+  sessionId: string | null;
   /** @nullable */
   characterId?: string | null;
   name: string;
@@ -373,7 +376,8 @@ export const GameMapGridType = {
 
 export interface GameMap {
   id: string;
-  sessionId: string;
+  /** @nullable */
+  sessionId: string | null;
   name: string;
   /** @nullable */
   backgroundUrl?: string | null;
@@ -593,7 +597,8 @@ export interface InventoryItemUpdate {
 
 export interface InitiativeEntry {
   id: string;
-  sessionId: string;
+  /** @nullable */
+  sessionId: string | null;
   name: string;
   initiative: number;
   /** @nullable */
@@ -759,7 +764,8 @@ export const NpcSource = {
 
 export interface Npc {
   id: string;
-  sessionId: string;
+  /** @nullable */
+  sessionId: string | null;
   name: string;
   race: string;
   role: string;
@@ -818,7 +824,8 @@ export interface RecapContent {
 
 export interface SessionRecap {
   id: string;
-  sessionId: string;
+  /** @nullable */
+  sessionId: string | null;
   title: string;
   content: RecapContent;
   notes: string;
@@ -873,7 +880,8 @@ export interface GeneratedHook {
 
 export interface AdventureHook {
   id: string;
-  sessionId: string;
+  /** @nullable */
+  sessionId: string | null;
   title: string;
   premise: string;
   keyNpcs: string[];
@@ -929,7 +937,8 @@ export interface GeneratedSettlement {
 
 export interface Settlement {
   id: string;
-  sessionId: string;
+  /** @nullable */
+  sessionId: string | null;
   name: string;
   size: string;
   statistics: SettlementStatistics;
@@ -975,6 +984,25 @@ export interface SettlementSaveInput {
   npcs: SettlementNpc[];
   locations: SettlementLocation[];
   hooks: string[];
+}
+
+export interface LibraryEncounter {
+  id: string;
+  name: string;
+  monsters: EncounterMonster[];
+  tactics: string;
+  flavor: string;
+  xpReward: number;
+  createdAt: string;
+}
+
+export interface EncounterSaveInput {
+  /** @minLength 1 */
+  name: string;
+  monsters: EncounterMonster[];
+  tactics: string;
+  flavor: string;
+  xpReward: number;
 }
 
 export interface BackgroundGenerateInput {

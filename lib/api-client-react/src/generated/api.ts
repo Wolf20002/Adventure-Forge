@@ -38,6 +38,7 @@ import type {
   CompendiumImportResult,
   Dashboard,
   EncounterInput,
+  EncounterSaveInput,
   EquipmentRef,
   GameMap,
   GeneratedEncounter,
@@ -53,6 +54,7 @@ import type {
   InventoryItem,
   InventoryItemInput,
   InventoryItemUpdate,
+  LibraryEncounter,
   ListCompendiumParams,
   MapGenerateInput,
   MapInput,
@@ -4668,6 +4670,1380 @@ export const useDeleteSettlement = <TError = ErrorType<UnauthorizedResponse | No
         TContext
       > => {
       return useMutation(getDeleteSettlementMutationOptions(options));
+    }
+
+export const getListLibraryNpcsUrl = () => {
+
+
+
+
+  return `/api/library/npcs`
+}
+
+/**
+ * @summary List the personal NPC library
+ */
+export const listLibraryNpcs = async ( options?: RequestInit): Promise<Npc[]> => {
+
+  return customFetch<Npc[]>(getListLibraryNpcsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListLibraryNpcsQueryKey = () => {
+    return [
+    `/api/library/npcs`
+    ] as const;
+    }
+
+
+export const getListLibraryNpcsQueryOptions = <TData = Awaited<ReturnType<typeof listLibraryNpcs>>, TError = ErrorType<UnauthorizedResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listLibraryNpcs>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListLibraryNpcsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listLibraryNpcs>>> = ({ signal }) => listLibraryNpcs({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listLibraryNpcs>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListLibraryNpcsQueryResult = NonNullable<Awaited<ReturnType<typeof listLibraryNpcs>>>
+export type ListLibraryNpcsQueryError = ErrorType<UnauthorizedResponse>
+
+
+/**
+ * @summary List the personal NPC library
+ */
+
+export function useListLibraryNpcs<TData = Awaited<ReturnType<typeof listLibraryNpcs>>, TError = ErrorType<UnauthorizedResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listLibraryNpcs>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListLibraryNpcsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getSaveLibraryNpcUrl = () => {
+
+
+
+
+  return `/api/library/npcs`
+}
+
+/**
+ * @summary Save an NPC to the personal library
+ */
+export const saveLibraryNpc = async (npcSaveInput: NpcSaveInput, options?: RequestInit): Promise<Npc> => {
+
+  return customFetch<Npc>(getSaveLibraryNpcUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      npcSaveInput,)
+  }
+);}
+
+
+
+
+export const getSaveLibraryNpcMutationOptions = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveLibraryNpc>>, TError,{data: BodyType<NpcSaveInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveLibraryNpc>>, TError,{data: BodyType<NpcSaveInput>}, TContext> => {
+
+const mutationKey = ['saveLibraryNpc'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveLibraryNpc>>, {data: BodyType<NpcSaveInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  saveLibraryNpc(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveLibraryNpcMutationResult = NonNullable<Awaited<ReturnType<typeof saveLibraryNpc>>>
+    export type SaveLibraryNpcMutationBody = BodyType<NpcSaveInput>
+    export type SaveLibraryNpcMutationError = ErrorType<UnauthorizedResponse>
+
+    /**
+ * @summary Save an NPC to the personal library
+ */
+export const useSaveLibraryNpc = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveLibraryNpc>>, TError,{data: BodyType<NpcSaveInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveLibraryNpc>>,
+        TError,
+        {data: BodyType<NpcSaveInput>},
+        TContext
+      > => {
+      return useMutation(getSaveLibraryNpcMutationOptions(options));
+    }
+
+export const getGenerateLibraryNpcUrl = () => {
+
+
+
+
+  return `/api/library/npcs/generate`
+}
+
+/**
+ * @summary Generate an NPC from a prompt
+ */
+export const generateLibraryNpc = async (npcGenerateInput: NpcGenerateInput, options?: RequestInit): Promise<GeneratedNpc> => {
+
+  return customFetch<GeneratedNpc>(getGenerateLibraryNpcUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      npcGenerateInput,)
+  }
+);}
+
+
+
+
+export const getGenerateLibraryNpcMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateLibraryNpc>>, TError,{data: BodyType<NpcGenerateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateLibraryNpc>>, TError,{data: BodyType<NpcGenerateInput>}, TContext> => {
+
+const mutationKey = ['generateLibraryNpc'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateLibraryNpc>>, {data: BodyType<NpcGenerateInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  generateLibraryNpc(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateLibraryNpcMutationResult = NonNullable<Awaited<ReturnType<typeof generateLibraryNpc>>>
+    export type GenerateLibraryNpcMutationBody = BodyType<NpcGenerateInput>
+    export type GenerateLibraryNpcMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse>
+
+    /**
+ * @summary Generate an NPC from a prompt
+ */
+export const useGenerateLibraryNpc = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateLibraryNpc>>, TError,{data: BodyType<NpcGenerateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateLibraryNpc>>,
+        TError,
+        {data: BodyType<NpcGenerateInput>},
+        TContext
+      > => {
+      return useMutation(getGenerateLibraryNpcMutationOptions(options));
+    }
+
+export const getDeleteLibraryNpcUrl = (npcId: string,) => {
+
+
+
+
+  return `/api/library/npcs/${npcId}`
+}
+
+/**
+ * @summary Remove an NPC from the personal library
+ */
+export const deleteLibraryNpc = async (npcId: string, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteLibraryNpcUrl(npcId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteLibraryNpcMutationOptions = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteLibraryNpc>>, TError,{npcId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteLibraryNpc>>, TError,{npcId: string}, TContext> => {
+
+const mutationKey = ['deleteLibraryNpc'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteLibraryNpc>>, {npcId: string}> = (props) => {
+          const {npcId} = props ?? {};
+
+          return  deleteLibraryNpc(npcId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteLibraryNpcMutationResult = NonNullable<Awaited<ReturnType<typeof deleteLibraryNpc>>>
+
+    export type DeleteLibraryNpcMutationError = ErrorType<UnauthorizedResponse | NotFoundResponse>
+
+    /**
+ * @summary Remove an NPC from the personal library
+ */
+export const useDeleteLibraryNpc = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteLibraryNpc>>, TError,{npcId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteLibraryNpc>>,
+        TError,
+        {npcId: string},
+        TContext
+      > => {
+      return useMutation(getDeleteLibraryNpcMutationOptions(options));
+    }
+
+export const getListLibraryEncountersUrl = () => {
+
+
+
+
+  return `/api/library/encounters`
+}
+
+/**
+ * @summary List saved encounters in the personal library
+ */
+export const listLibraryEncounters = async ( options?: RequestInit): Promise<LibraryEncounter[]> => {
+
+  return customFetch<LibraryEncounter[]>(getListLibraryEncountersUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListLibraryEncountersQueryKey = () => {
+    return [
+    `/api/library/encounters`
+    ] as const;
+    }
+
+
+export const getListLibraryEncountersQueryOptions = <TData = Awaited<ReturnType<typeof listLibraryEncounters>>, TError = ErrorType<UnauthorizedResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listLibraryEncounters>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListLibraryEncountersQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listLibraryEncounters>>> = ({ signal }) => listLibraryEncounters({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listLibraryEncounters>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListLibraryEncountersQueryResult = NonNullable<Awaited<ReturnType<typeof listLibraryEncounters>>>
+export type ListLibraryEncountersQueryError = ErrorType<UnauthorizedResponse>
+
+
+/**
+ * @summary List saved encounters in the personal library
+ */
+
+export function useListLibraryEncounters<TData = Awaited<ReturnType<typeof listLibraryEncounters>>, TError = ErrorType<UnauthorizedResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listLibraryEncounters>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListLibraryEncountersQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getSaveLibraryEncounterUrl = () => {
+
+
+
+
+  return `/api/library/encounters`
+}
+
+/**
+ * @summary Save an encounter to the personal library
+ */
+export const saveLibraryEncounter = async (encounterSaveInput: EncounterSaveInput, options?: RequestInit): Promise<LibraryEncounter> => {
+
+  return customFetch<LibraryEncounter>(getSaveLibraryEncounterUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      encounterSaveInput,)
+  }
+);}
+
+
+
+
+export const getSaveLibraryEncounterMutationOptions = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveLibraryEncounter>>, TError,{data: BodyType<EncounterSaveInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveLibraryEncounter>>, TError,{data: BodyType<EncounterSaveInput>}, TContext> => {
+
+const mutationKey = ['saveLibraryEncounter'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveLibraryEncounter>>, {data: BodyType<EncounterSaveInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  saveLibraryEncounter(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveLibraryEncounterMutationResult = NonNullable<Awaited<ReturnType<typeof saveLibraryEncounter>>>
+    export type SaveLibraryEncounterMutationBody = BodyType<EncounterSaveInput>
+    export type SaveLibraryEncounterMutationError = ErrorType<UnauthorizedResponse>
+
+    /**
+ * @summary Save an encounter to the personal library
+ */
+export const useSaveLibraryEncounter = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveLibraryEncounter>>, TError,{data: BodyType<EncounterSaveInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveLibraryEncounter>>,
+        TError,
+        {data: BodyType<EncounterSaveInput>},
+        TContext
+      > => {
+      return useMutation(getSaveLibraryEncounterMutationOptions(options));
+    }
+
+export const getGenerateLibraryEncounterUrl = () => {
+
+
+
+
+  return `/api/library/encounters/generate`
+}
+
+/**
+ * @summary Generate a random encounter
+ */
+export const generateLibraryEncounter = async (encounterInput: EncounterInput, options?: RequestInit): Promise<GeneratedEncounter> => {
+
+  return customFetch<GeneratedEncounter>(getGenerateLibraryEncounterUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      encounterInput,)
+  }
+);}
+
+
+
+
+export const getGenerateLibraryEncounterMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateLibraryEncounter>>, TError,{data: BodyType<EncounterInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateLibraryEncounter>>, TError,{data: BodyType<EncounterInput>}, TContext> => {
+
+const mutationKey = ['generateLibraryEncounter'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateLibraryEncounter>>, {data: BodyType<EncounterInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  generateLibraryEncounter(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateLibraryEncounterMutationResult = NonNullable<Awaited<ReturnType<typeof generateLibraryEncounter>>>
+    export type GenerateLibraryEncounterMutationBody = BodyType<EncounterInput>
+    export type GenerateLibraryEncounterMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse>
+
+    /**
+ * @summary Generate a random encounter
+ */
+export const useGenerateLibraryEncounter = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateLibraryEncounter>>, TError,{data: BodyType<EncounterInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateLibraryEncounter>>,
+        TError,
+        {data: BodyType<EncounterInput>},
+        TContext
+      > => {
+      return useMutation(getGenerateLibraryEncounterMutationOptions(options));
+    }
+
+export const getDeleteLibraryEncounterUrl = (encounterId: string,) => {
+
+
+
+
+  return `/api/library/encounters/${encounterId}`
+}
+
+/**
+ * @summary Remove an encounter from the personal library
+ */
+export const deleteLibraryEncounter = async (encounterId: string, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteLibraryEncounterUrl(encounterId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteLibraryEncounterMutationOptions = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteLibraryEncounter>>, TError,{encounterId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteLibraryEncounter>>, TError,{encounterId: string}, TContext> => {
+
+const mutationKey = ['deleteLibraryEncounter'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteLibraryEncounter>>, {encounterId: string}> = (props) => {
+          const {encounterId} = props ?? {};
+
+          return  deleteLibraryEncounter(encounterId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteLibraryEncounterMutationResult = NonNullable<Awaited<ReturnType<typeof deleteLibraryEncounter>>>
+
+    export type DeleteLibraryEncounterMutationError = ErrorType<UnauthorizedResponse | NotFoundResponse>
+
+    /**
+ * @summary Remove an encounter from the personal library
+ */
+export const useDeleteLibraryEncounter = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteLibraryEncounter>>, TError,{encounterId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteLibraryEncounter>>,
+        TError,
+        {encounterId: string},
+        TContext
+      > => {
+      return useMutation(getDeleteLibraryEncounterMutationOptions(options));
+    }
+
+export const getListLibraryHooksUrl = () => {
+
+
+
+
+  return `/api/library/hooks`
+}
+
+/**
+ * @summary List saved adventure hooks in the personal library
+ */
+export const listLibraryHooks = async ( options?: RequestInit): Promise<AdventureHook[]> => {
+
+  return customFetch<AdventureHook[]>(getListLibraryHooksUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListLibraryHooksQueryKey = () => {
+    return [
+    `/api/library/hooks`
+    ] as const;
+    }
+
+
+export const getListLibraryHooksQueryOptions = <TData = Awaited<ReturnType<typeof listLibraryHooks>>, TError = ErrorType<UnauthorizedResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listLibraryHooks>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListLibraryHooksQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listLibraryHooks>>> = ({ signal }) => listLibraryHooks({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listLibraryHooks>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListLibraryHooksQueryResult = NonNullable<Awaited<ReturnType<typeof listLibraryHooks>>>
+export type ListLibraryHooksQueryError = ErrorType<UnauthorizedResponse>
+
+
+/**
+ * @summary List saved adventure hooks in the personal library
+ */
+
+export function useListLibraryHooks<TData = Awaited<ReturnType<typeof listLibraryHooks>>, TError = ErrorType<UnauthorizedResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listLibraryHooks>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListLibraryHooksQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getSaveLibraryHookUrl = () => {
+
+
+
+
+  return `/api/library/hooks`
+}
+
+/**
+ * @summary Save an adventure hook to the personal library
+ */
+export const saveLibraryHook = async (hookSaveInput: HookSaveInput, options?: RequestInit): Promise<AdventureHook> => {
+
+  return customFetch<AdventureHook>(getSaveLibraryHookUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      hookSaveInput,)
+  }
+);}
+
+
+
+
+export const getSaveLibraryHookMutationOptions = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveLibraryHook>>, TError,{data: BodyType<HookSaveInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveLibraryHook>>, TError,{data: BodyType<HookSaveInput>}, TContext> => {
+
+const mutationKey = ['saveLibraryHook'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveLibraryHook>>, {data: BodyType<HookSaveInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  saveLibraryHook(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveLibraryHookMutationResult = NonNullable<Awaited<ReturnType<typeof saveLibraryHook>>>
+    export type SaveLibraryHookMutationBody = BodyType<HookSaveInput>
+    export type SaveLibraryHookMutationError = ErrorType<UnauthorizedResponse>
+
+    /**
+ * @summary Save an adventure hook to the personal library
+ */
+export const useSaveLibraryHook = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveLibraryHook>>, TError,{data: BodyType<HookSaveInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveLibraryHook>>,
+        TError,
+        {data: BodyType<HookSaveInput>},
+        TContext
+      > => {
+      return useMutation(getSaveLibraryHookMutationOptions(options));
+    }
+
+export const getGenerateLibraryHooksUrl = () => {
+
+
+
+
+  return `/api/library/hooks/generate`
+}
+
+/**
+ * @summary Generate adventure hooks
+ */
+export const generateLibraryHooks = async (hookGenerateInput: HookGenerateInput, options?: RequestInit): Promise<GeneratedHook[]> => {
+
+  return customFetch<GeneratedHook[]>(getGenerateLibraryHooksUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      hookGenerateInput,)
+  }
+);}
+
+
+
+
+export const getGenerateLibraryHooksMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateLibraryHooks>>, TError,{data: BodyType<HookGenerateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateLibraryHooks>>, TError,{data: BodyType<HookGenerateInput>}, TContext> => {
+
+const mutationKey = ['generateLibraryHooks'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateLibraryHooks>>, {data: BodyType<HookGenerateInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  generateLibraryHooks(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateLibraryHooksMutationResult = NonNullable<Awaited<ReturnType<typeof generateLibraryHooks>>>
+    export type GenerateLibraryHooksMutationBody = BodyType<HookGenerateInput>
+    export type GenerateLibraryHooksMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse>
+
+    /**
+ * @summary Generate adventure hooks
+ */
+export const useGenerateLibraryHooks = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateLibraryHooks>>, TError,{data: BodyType<HookGenerateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateLibraryHooks>>,
+        TError,
+        {data: BodyType<HookGenerateInput>},
+        TContext
+      > => {
+      return useMutation(getGenerateLibraryHooksMutationOptions(options));
+    }
+
+export const getDeleteLibraryHookUrl = (hookId: string,) => {
+
+
+
+
+  return `/api/library/hooks/${hookId}`
+}
+
+/**
+ * @summary Delete an adventure hook from the personal library
+ */
+export const deleteLibraryHook = async (hookId: string, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteLibraryHookUrl(hookId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteLibraryHookMutationOptions = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteLibraryHook>>, TError,{hookId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteLibraryHook>>, TError,{hookId: string}, TContext> => {
+
+const mutationKey = ['deleteLibraryHook'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteLibraryHook>>, {hookId: string}> = (props) => {
+          const {hookId} = props ?? {};
+
+          return  deleteLibraryHook(hookId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteLibraryHookMutationResult = NonNullable<Awaited<ReturnType<typeof deleteLibraryHook>>>
+
+    export type DeleteLibraryHookMutationError = ErrorType<UnauthorizedResponse | NotFoundResponse>
+
+    /**
+ * @summary Delete an adventure hook from the personal library
+ */
+export const useDeleteLibraryHook = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteLibraryHook>>, TError,{hookId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteLibraryHook>>,
+        TError,
+        {hookId: string},
+        TContext
+      > => {
+      return useMutation(getDeleteLibraryHookMutationOptions(options));
+    }
+
+export const getListLibrarySettlementsUrl = () => {
+
+
+
+
+  return `/api/library/settlements`
+}
+
+/**
+ * @summary List saved settlements in the personal library
+ */
+export const listLibrarySettlements = async ( options?: RequestInit): Promise<Settlement[]> => {
+
+  return customFetch<Settlement[]>(getListLibrarySettlementsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListLibrarySettlementsQueryKey = () => {
+    return [
+    `/api/library/settlements`
+    ] as const;
+    }
+
+
+export const getListLibrarySettlementsQueryOptions = <TData = Awaited<ReturnType<typeof listLibrarySettlements>>, TError = ErrorType<UnauthorizedResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listLibrarySettlements>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListLibrarySettlementsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listLibrarySettlements>>> = ({ signal }) => listLibrarySettlements({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listLibrarySettlements>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListLibrarySettlementsQueryResult = NonNullable<Awaited<ReturnType<typeof listLibrarySettlements>>>
+export type ListLibrarySettlementsQueryError = ErrorType<UnauthorizedResponse>
+
+
+/**
+ * @summary List saved settlements in the personal library
+ */
+
+export function useListLibrarySettlements<TData = Awaited<ReturnType<typeof listLibrarySettlements>>, TError = ErrorType<UnauthorizedResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listLibrarySettlements>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListLibrarySettlementsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getSaveLibrarySettlementUrl = () => {
+
+
+
+
+  return `/api/library/settlements`
+}
+
+/**
+ * @summary Save a settlement to the personal library
+ */
+export const saveLibrarySettlement = async (settlementSaveInput: SettlementSaveInput, options?: RequestInit): Promise<Settlement> => {
+
+  return customFetch<Settlement>(getSaveLibrarySettlementUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      settlementSaveInput,)
+  }
+);}
+
+
+
+
+export const getSaveLibrarySettlementMutationOptions = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveLibrarySettlement>>, TError,{data: BodyType<SettlementSaveInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveLibrarySettlement>>, TError,{data: BodyType<SettlementSaveInput>}, TContext> => {
+
+const mutationKey = ['saveLibrarySettlement'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveLibrarySettlement>>, {data: BodyType<SettlementSaveInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  saveLibrarySettlement(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveLibrarySettlementMutationResult = NonNullable<Awaited<ReturnType<typeof saveLibrarySettlement>>>
+    export type SaveLibrarySettlementMutationBody = BodyType<SettlementSaveInput>
+    export type SaveLibrarySettlementMutationError = ErrorType<UnauthorizedResponse>
+
+    /**
+ * @summary Save a settlement to the personal library
+ */
+export const useSaveLibrarySettlement = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveLibrarySettlement>>, TError,{data: BodyType<SettlementSaveInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveLibrarySettlement>>,
+        TError,
+        {data: BodyType<SettlementSaveInput>},
+        TContext
+      > => {
+      return useMutation(getSaveLibrarySettlementMutationOptions(options));
+    }
+
+export const getGenerateLibrarySettlementUrl = () => {
+
+
+
+
+  return `/api/library/settlements/generate`
+}
+
+/**
+ * @summary Generate a settlement scaled to size
+ */
+export const generateLibrarySettlement = async (settlementGenerateInput: SettlementGenerateInput, options?: RequestInit): Promise<GeneratedSettlement> => {
+
+  return customFetch<GeneratedSettlement>(getGenerateLibrarySettlementUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      settlementGenerateInput,)
+  }
+);}
+
+
+
+
+export const getGenerateLibrarySettlementMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateLibrarySettlement>>, TError,{data: BodyType<SettlementGenerateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateLibrarySettlement>>, TError,{data: BodyType<SettlementGenerateInput>}, TContext> => {
+
+const mutationKey = ['generateLibrarySettlement'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateLibrarySettlement>>, {data: BodyType<SettlementGenerateInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  generateLibrarySettlement(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateLibrarySettlementMutationResult = NonNullable<Awaited<ReturnType<typeof generateLibrarySettlement>>>
+    export type GenerateLibrarySettlementMutationBody = BodyType<SettlementGenerateInput>
+    export type GenerateLibrarySettlementMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse>
+
+    /**
+ * @summary Generate a settlement scaled to size
+ */
+export const useGenerateLibrarySettlement = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateLibrarySettlement>>, TError,{data: BodyType<SettlementGenerateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateLibrarySettlement>>,
+        TError,
+        {data: BodyType<SettlementGenerateInput>},
+        TContext
+      > => {
+      return useMutation(getGenerateLibrarySettlementMutationOptions(options));
+    }
+
+export const getDeleteLibrarySettlementUrl = (settlementId: string,) => {
+
+
+
+
+  return `/api/library/settlements/${settlementId}`
+}
+
+/**
+ * @summary Remove a settlement from the personal library
+ */
+export const deleteLibrarySettlement = async (settlementId: string, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteLibrarySettlementUrl(settlementId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteLibrarySettlementMutationOptions = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteLibrarySettlement>>, TError,{settlementId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteLibrarySettlement>>, TError,{settlementId: string}, TContext> => {
+
+const mutationKey = ['deleteLibrarySettlement'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteLibrarySettlement>>, {settlementId: string}> = (props) => {
+          const {settlementId} = props ?? {};
+
+          return  deleteLibrarySettlement(settlementId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteLibrarySettlementMutationResult = NonNullable<Awaited<ReturnType<typeof deleteLibrarySettlement>>>
+
+    export type DeleteLibrarySettlementMutationError = ErrorType<UnauthorizedResponse | NotFoundResponse>
+
+    /**
+ * @summary Remove a settlement from the personal library
+ */
+export const useDeleteLibrarySettlement = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteLibrarySettlement>>, TError,{settlementId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteLibrarySettlement>>,
+        TError,
+        {settlementId: string},
+        TContext
+      > => {
+      return useMutation(getDeleteLibrarySettlementMutationOptions(options));
+    }
+
+export const getListLibraryMapsUrl = () => {
+
+
+
+
+  return `/api/library/maps`
+}
+
+/**
+ * @summary List saved battle maps in the personal library
+ */
+export const listLibraryMaps = async ( options?: RequestInit): Promise<GameMap[]> => {
+
+  return customFetch<GameMap[]>(getListLibraryMapsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListLibraryMapsQueryKey = () => {
+    return [
+    `/api/library/maps`
+    ] as const;
+    }
+
+
+export const getListLibraryMapsQueryOptions = <TData = Awaited<ReturnType<typeof listLibraryMaps>>, TError = ErrorType<UnauthorizedResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listLibraryMaps>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListLibraryMapsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listLibraryMaps>>> = ({ signal }) => listLibraryMaps({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listLibraryMaps>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListLibraryMapsQueryResult = NonNullable<Awaited<ReturnType<typeof listLibraryMaps>>>
+export type ListLibraryMapsQueryError = ErrorType<UnauthorizedResponse>
+
+
+/**
+ * @summary List saved battle maps in the personal library
+ */
+
+export function useListLibraryMaps<TData = Awaited<ReturnType<typeof listLibraryMaps>>, TError = ErrorType<UnauthorizedResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listLibraryMaps>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListLibraryMapsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGenerateLibraryMapUrl = () => {
+
+
+
+
+  return `/api/library/maps/generate`
+}
+
+/**
+ * @summary Generate a battle map and save it to the personal library
+ */
+export const generateLibraryMap = async (mapGenerateInput: MapGenerateInput, options?: RequestInit): Promise<GameMap> => {
+
+  return customFetch<GameMap>(getGenerateLibraryMapUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      mapGenerateInput,)
+  }
+);}
+
+
+
+
+export const getGenerateLibraryMapMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateLibraryMap>>, TError,{data: BodyType<MapGenerateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateLibraryMap>>, TError,{data: BodyType<MapGenerateInput>}, TContext> => {
+
+const mutationKey = ['generateLibraryMap'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateLibraryMap>>, {data: BodyType<MapGenerateInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  generateLibraryMap(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateLibraryMapMutationResult = NonNullable<Awaited<ReturnType<typeof generateLibraryMap>>>
+    export type GenerateLibraryMapMutationBody = BodyType<MapGenerateInput>
+    export type GenerateLibraryMapMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse>
+
+    /**
+ * @summary Generate a battle map and save it to the personal library
+ */
+export const useGenerateLibraryMap = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateLibraryMap>>, TError,{data: BodyType<MapGenerateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateLibraryMap>>,
+        TError,
+        {data: BodyType<MapGenerateInput>},
+        TContext
+      > => {
+      return useMutation(getGenerateLibraryMapMutationOptions(options));
+    }
+
+export const getDeleteLibraryMapUrl = (mapId: string,) => {
+
+
+
+
+  return `/api/library/maps/${mapId}`
+}
+
+/**
+ * @summary Remove a battle map from the personal library
+ */
+export const deleteLibraryMap = async (mapId: string, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteLibraryMapUrl(mapId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteLibraryMapMutationOptions = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteLibraryMap>>, TError,{mapId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteLibraryMap>>, TError,{mapId: string}, TContext> => {
+
+const mutationKey = ['deleteLibraryMap'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteLibraryMap>>, {mapId: string}> = (props) => {
+          const {mapId} = props ?? {};
+
+          return  deleteLibraryMap(mapId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteLibraryMapMutationResult = NonNullable<Awaited<ReturnType<typeof deleteLibraryMap>>>
+
+    export type DeleteLibraryMapMutationError = ErrorType<UnauthorizedResponse | NotFoundResponse>
+
+    /**
+ * @summary Remove a battle map from the personal library
+ */
+export const useDeleteLibraryMap = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteLibraryMap>>, TError,{mapId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteLibraryMap>>,
+        TError,
+        {mapId: string},
+        TContext
+      > => {
+      return useMutation(getDeleteLibraryMapMutationOptions(options));
     }
 
 export const getGenerateBackgroundUrl = () => {

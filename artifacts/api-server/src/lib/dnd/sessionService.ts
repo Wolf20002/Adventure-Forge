@@ -33,9 +33,10 @@ export async function buildSessionDto(session: SessionRow, userId: string) {
 }
 
 export async function isSessionMember(
-  sessionId: string,
+  sessionId: string | null,
   userId: string,
 ): Promise<boolean> {
+  if (!sessionId) return false;
   const members = await db
     .select()
     .from(sessionMembersTable)

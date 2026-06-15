@@ -19,6 +19,7 @@ import { CharacterCreatorPage } from "./pages/character-creator";
 import { CharacterSheetPage } from "./pages/character-sheet";
 import { SessionRoomPage } from "./pages/session-room";
 import { CompendiumPage } from "./pages/compendium";
+import { DmToolsPage } from "./pages/dm-tools";
 
 const clerkPubKey = publishableKeyFromHost(window.location.hostname, import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
 const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
@@ -126,6 +127,7 @@ function ClerkProviderWithRoutes() {
           <Route path="/characters/new">{() => <RequireAuth><CharacterCreatorPage /></RequireAuth>}</Route>
           <Route path="/characters/:id">{(p) => <RequireAuth><CharacterSheetPage id={p.id} /></RequireAuth>}</Route>
           <Route path="/compendium">{() => <RequireAuth><CompendiumPage /></RequireAuth>}</Route>
+          <Route path="/dm-tools">{() => <RequireAuth><DmToolsPage /></RequireAuth>}</Route>
           <Route path="/sessions/:id">{(p) => <RequireAuth><SessionRoomPage id={p.id} /></RequireAuth>}</Route>
           <Route component={NotFound} />
         </Switch>

@@ -11,7 +11,8 @@ import type { SettlementStatistics } from './settlementStatistics';
 
 export interface Settlement {
   id: string;
-  sessionId: string;
+  /** @nullable */
+  sessionId: string | null;
   name: string;
   size: string;
   statistics: SettlementStatistics;

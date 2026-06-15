@@ -9,7 +9,8 @@ import type { SessionMemberRole } from './sessionMemberRole';
 
 export interface SessionMember {
   id: string;
-  sessionId: string;
+  /** @nullable */
+  sessionId: string | null;
   userId: string;
   displayName: string;
   role: SessionMemberRole;

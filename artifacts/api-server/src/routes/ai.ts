@@ -98,7 +98,8 @@ function aiErrorResponse(err: unknown): { status: number; message: string } {
   };
 }
 
-async function loadDmSession(sessionId: string, userId: string) {
+async function loadDmSession(sessionId: string | null, userId: string) {
+  if (!sessionId) return { session: null, isDm: false };
   const [session] = await db
     .select()
     .from(sessionsTable)

@@ -1,5 +1,6 @@
 import { pgTable, text, boolean, jsonb, timestamp } from "drizzle-orm/pg-core";
 import { sessionsTable } from "./sessions";
+import { usersTable } from "./users";
 
 export type NpcAbilityScores = {
   strength: number;
@@ -24,9 +25,12 @@ export const npcsTable = pgTable("npcs", {
   id: text("id")
     .primaryKey()
     .$defaultFn(() => crypto.randomUUID()),
-  sessionId: text("session_id")
-    .notNull()
-    .references(() => sessionsTable.id, { onDelete: "cascade" }),
+  sessionId: text("session_id").references(() => sessionsTable.id, {
+    onDelete: "cascade",
+  }),
+  ownerUserId: text("owner_user_id").references(() => usersTable.id, {
+    onDelete: "cascade",
+  }),
   name: text("name").notNull(),
   race: text("race").notNull(),
   role: text("role").notNull(),

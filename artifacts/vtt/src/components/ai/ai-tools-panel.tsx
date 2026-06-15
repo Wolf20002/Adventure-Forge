@@ -61,7 +61,7 @@ type Section =
   | "settlement"
   | "map";
 
-const ABILITY_KEYS = [
+export const ABILITY_KEYS = [
   "strength",
   "dexterity",
   "constitution",
@@ -70,7 +70,7 @@ const ABILITY_KEYS = [
   "charisma",
 ] as const;
 
-function aiErrorMessage(err: unknown): string {
+export function aiErrorMessage(err: unknown): string {
   const anyErr = err as { data?: { error?: string }; message?: string };
   return (
     anyErr?.data?.error ??
@@ -305,7 +305,7 @@ function RecapCard({
 
 // --- NPC Generator + library ---------------------------------------------
 
-type GeneratedNpc = {
+export type GeneratedNpc = {
   name: string;
   race: string;
   role: string;
@@ -473,7 +473,7 @@ function NpcGenerator({ sessionId }: { sessionId: string }) {
   );
 }
 
-function NpcDetails({
+export function NpcDetails({
   npc,
   source,
 }: {
@@ -555,7 +555,7 @@ function NpcDetails({
 
 // --- Encounter generator --------------------------------------------------
 
-type GeneratedEncounter = {
+export type GeneratedEncounter = {
   name: string;
   monsters: { name: string; challengeRating: string; count: number }[];
   tactics: string;
@@ -730,7 +730,7 @@ function EncounterGenerator({ sessionId }: { sessionId: string }) {
 
 // --- Adventure hook board -------------------------------------------------
 
-type GeneratedHook = {
+export type GeneratedHook = {
   title: string;
   premise: string;
   keyNpcs: string[];
@@ -880,7 +880,7 @@ function HookBoard({ sessionId }: { sessionId: string }) {
   );
 }
 
-function HookCard({
+export function HookCard({
   hook,
   action,
 }: {
@@ -910,7 +910,7 @@ function HookCard({
 
 // --- Settlement generator + library --------------------------------------
 
-const SETTLEMENT_SIZES = [
+export const SETTLEMENT_SIZES = [
   "hamlet",
   "village",
   "town",
@@ -918,9 +918,9 @@ const SETTLEMENT_SIZES = [
   "metropolis",
 ] as const;
 
-type SettlementSize = (typeof SETTLEMENT_SIZES)[number];
+export type SettlementSize = (typeof SETTLEMENT_SIZES)[number];
 
-type SettlementStatistics = {
+export type SettlementStatistics = {
   population: string;
   government: string;
   economy: string;
@@ -930,7 +930,7 @@ type SettlementStatistics = {
   dangers: string;
 };
 
-type GeneratedSettlement = {
+export type GeneratedSettlement = {
   name: string;
   size: string;
   statistics: SettlementStatistics;
@@ -1284,7 +1284,7 @@ function SettlementDetails({
   );
 }
 
-const SETTLEMENT_TO_MAP_SIZE: Record<string, "small" | "medium" | "large"> = {
+export const SETTLEMENT_TO_MAP_SIZE: Record<string, "small" | "medium" | "large"> = {
   hamlet: "small",
   village: "small",
   town: "medium",

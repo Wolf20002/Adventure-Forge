@@ -253,7 +253,7 @@ export const ListSessionMembersParams = zod.object({
 
 export const ListSessionMembersResponseItem = zod.object({
   "id": zod.string(),
-  "sessionId": zod.string(),
+  "sessionId": zod.string().nullable(),
   "userId": zod.string(),
   "displayName": zod.string(),
   "role": zod.enum(['dm', 'player']),
@@ -365,7 +365,7 @@ export const ListMessagesParams = zod.object({
 
 export const ListMessagesResponseItem = zod.object({
   "id": zod.string(),
-  "sessionId": zod.string(),
+  "sessionId": zod.string().nullable(),
   "userId": zod.string(),
   "authorName": zod.string(),
   "content": zod.string(),
@@ -859,7 +859,7 @@ export const ListInitiativeParams = zod.object({
 
 export const ListInitiativeResponseItem = zod.object({
   "id": zod.string(),
-  "sessionId": zod.string(),
+  "sessionId": zod.string().nullable(),
   "name": zod.string(),
   "initiative": zod.number(),
   "characterId": zod.string().nullish(),
@@ -907,7 +907,7 @@ export const AdvanceInitiativeParams = zod.object({
 
 export const AdvanceInitiativeResponseItem = zod.object({
   "id": zod.string(),
-  "sessionId": zod.string(),
+  "sessionId": zod.string().nullable(),
   "name": zod.string(),
   "initiative": zod.number(),
   "characterId": zod.string().nullish(),
@@ -942,7 +942,7 @@ export const UpdateInitiativeEntryBody = zod.object({
 
 export const UpdateInitiativeEntryResponse = zod.object({
   "id": zod.string(),
-  "sessionId": zod.string(),
+  "sessionId": zod.string().nullable(),
   "name": zod.string(),
   "initiative": zod.number(),
   "characterId": zod.string().nullish(),
@@ -1105,7 +1105,7 @@ export const ListMapsParams = zod.object({
 
 export const ListMapsResponseItem = zod.object({
   "id": zod.string(),
-  "sessionId": zod.string(),
+  "sessionId": zod.string().nullable(),
   "name": zod.string(),
   "backgroundUrl": zod.string().nullish(),
   "gridType": zod.enum(['square', 'hex']),
@@ -1166,7 +1166,7 @@ export const ListMapsResponseItem = zod.object({
   "tokens": zod.array(zod.object({
   "id": zod.string(),
   "mapId": zod.string(),
-  "sessionId": zod.string(),
+  "sessionId": zod.string().nullable(),
   "characterId": zod.string().nullish(),
   "name": zod.string(),
   "imageUrl": zod.string().nullish(),
@@ -1235,7 +1235,7 @@ export const GetMapParams = zod.object({
 
 export const GetMapResponse = zod.object({
   "id": zod.string(),
-  "sessionId": zod.string(),
+  "sessionId": zod.string().nullable(),
   "name": zod.string(),
   "backgroundUrl": zod.string().nullish(),
   "gridType": zod.enum(['square', 'hex']),
@@ -1296,7 +1296,7 @@ export const GetMapResponse = zod.object({
   "tokens": zod.array(zod.object({
   "id": zod.string(),
   "mapId": zod.string(),
-  "sessionId": zod.string(),
+  "sessionId": zod.string().nullable(),
   "characterId": zod.string().nullish(),
   "name": zod.string(),
   "imageUrl": zod.string().nullish(),
@@ -1386,7 +1386,7 @@ export const UpdateMapBody = zod.object({
 
 export const UpdateMapResponse = zod.object({
   "id": zod.string(),
-  "sessionId": zod.string(),
+  "sessionId": zod.string().nullable(),
   "name": zod.string(),
   "backgroundUrl": zod.string().nullish(),
   "gridType": zod.enum(['square', 'hex']),
@@ -1447,7 +1447,7 @@ export const UpdateMapResponse = zod.object({
   "tokens": zod.array(zod.object({
   "id": zod.string(),
   "mapId": zod.string(),
-  "sessionId": zod.string(),
+  "sessionId": zod.string().nullable(),
   "characterId": zod.string().nullish(),
   "name": zod.string(),
   "imageUrl": zod.string().nullish(),
@@ -1524,7 +1524,7 @@ export const UpdateMapTokenBody = zod.object({
 export const UpdateMapTokenResponse = zod.object({
   "id": zod.string(),
   "mapId": zod.string(),
-  "sessionId": zod.string(),
+  "sessionId": zod.string().nullable(),
   "characterId": zod.string().nullish(),
   "name": zod.string(),
   "imageUrl": zod.string().nullish(),
@@ -1565,7 +1565,7 @@ export const ListRecapsParams = zod.object({
 
 export const ListRecapsResponseItem = zod.object({
   "id": zod.string(),
-  "sessionId": zod.string(),
+  "sessionId": zod.string().nullable(),
   "title": zod.string(),
   "content": zod.object({
   "events": zod.array(zod.string()),
@@ -1597,7 +1597,7 @@ export const UpdateRecapBody = zod.object({
 
 export const UpdateRecapResponse = zod.object({
   "id": zod.string(),
-  "sessionId": zod.string(),
+  "sessionId": zod.string().nullable(),
   "title": zod.string(),
   "content": zod.object({
   "events": zod.array(zod.string()),
@@ -1628,7 +1628,7 @@ export const ListNpcsParams = zod.object({
 
 export const ListNpcsResponseItem = zod.object({
   "id": zod.string(),
-  "sessionId": zod.string(),
+  "sessionId": zod.string().nullable(),
   "name": zod.string(),
   "race": zod.string(),
   "role": zod.string(),
@@ -1790,7 +1790,7 @@ export const ListHooksParams = zod.object({
 
 export const ListHooksResponseItem = zod.object({
   "id": zod.string(),
-  "sessionId": zod.string(),
+  "sessionId": zod.string().nullable(),
   "title": zod.string(),
   "premise": zod.string(),
   "keyNpcs": zod.array(zod.string()),
@@ -1859,7 +1859,7 @@ export const ListSettlementsParams = zod.object({
 
 export const ListSettlementsResponseItem = zod.object({
   "id": zod.string(),
-  "sessionId": zod.string(),
+  "sessionId": zod.string().nullable(),
   "name": zod.string(),
   "size": zod.string(),
   "statistics": zod.object({
@@ -1972,6 +1972,477 @@ export const GenerateSettlementResponse = zod.object({
  */
 export const DeleteSettlementParams = zod.object({
   "settlementId": zod.coerce.string()
+})
+
+
+/**
+ * @summary List the personal NPC library
+ */
+export const ListLibraryNpcsResponseItem = zod.object({
+  "id": zod.string(),
+  "sessionId": zod.string().nullable(),
+  "name": zod.string(),
+  "race": zod.string(),
+  "role": zod.string(),
+  "challengeRating": zod.string(),
+  "abilityScores": zod.object({
+  "strength": zod.number(),
+  "dexterity": zod.number(),
+  "constitution": zod.number(),
+  "intelligence": zod.number(),
+  "wisdom": zod.number(),
+  "charisma": zod.number()
+}),
+  "inventory": zod.array(zod.string()),
+  "personality": zod.string(),
+  "background": zod.string(),
+  "wares": zod.array(zod.object({
+  "item": zod.string(),
+  "price": zod.string()
+})),
+  "services": zod.array(zod.object({
+  "service": zod.string(),
+  "cost": zod.string()
+})),
+  "source": zod.enum(['manual', 'chat']),
+  "locationKeyword": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+export const ListLibraryNpcsResponse = zod.array(ListLibraryNpcsResponseItem)
+
+
+/**
+ * @summary Save an NPC to the personal library
+ */
+
+
+
+export const SaveLibraryNpcBody = zod.object({
+  "name": zod.string().min(1),
+  "race": zod.string(),
+  "role": zod.string(),
+  "challengeRating": zod.string(),
+  "abilityScores": zod.object({
+  "strength": zod.number(),
+  "dexterity": zod.number(),
+  "constitution": zod.number(),
+  "intelligence": zod.number(),
+  "wisdom": zod.number(),
+  "charisma": zod.number()
+}),
+  "inventory": zod.array(zod.string()),
+  "personality": zod.string(),
+  "background": zod.string(),
+  "wares": zod.array(zod.object({
+  "item": zod.string(),
+  "price": zod.string()
+})).optional(),
+  "services": zod.array(zod.object({
+  "service": zod.string(),
+  "cost": zod.string()
+})).optional(),
+  "source": zod.enum(['manual', 'chat']).optional(),
+  "locationKeyword": zod.string().optional()
+})
+
+
+/**
+ * @summary Generate an NPC from a prompt
+ */
+
+
+
+export const GenerateLibraryNpcBody = zod.object({
+  "prompt": zod.string().min(1),
+  "locationType": zod.string().optional(),
+  "partyLevel": zod.number().optional(),
+  "tone": zod.string().optional()
+})
+
+export const GenerateLibraryNpcResponse = zod.object({
+  "name": zod.string(),
+  "race": zod.string(),
+  "role": zod.string(),
+  "challengeRating": zod.string(),
+  "abilityScores": zod.object({
+  "strength": zod.number(),
+  "dexterity": zod.number(),
+  "constitution": zod.number(),
+  "intelligence": zod.number(),
+  "wisdom": zod.number(),
+  "charisma": zod.number()
+}),
+  "inventory": zod.array(zod.string()),
+  "personality": zod.string(),
+  "background": zod.string(),
+  "wares": zod.array(zod.object({
+  "item": zod.string(),
+  "price": zod.string()
+})),
+  "services": zod.array(zod.object({
+  "service": zod.string(),
+  "cost": zod.string()
+}))
+})
+
+
+/**
+ * @summary Remove an NPC from the personal library
+ */
+export const DeleteLibraryNpcParams = zod.object({
+  "npcId": zod.coerce.string()
+})
+
+
+/**
+ * @summary List saved encounters in the personal library
+ */
+export const ListLibraryEncountersResponseItem = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "monsters": zod.array(zod.object({
+  "name": zod.string(),
+  "challengeRating": zod.string(),
+  "count": zod.number()
+})),
+  "tactics": zod.string(),
+  "flavor": zod.string(),
+  "xpReward": zod.number(),
+  "createdAt": zod.string()
+})
+export const ListLibraryEncountersResponse = zod.array(ListLibraryEncountersResponseItem)
+
+
+/**
+ * @summary Save an encounter to the personal library
+ */
+
+
+
+export const SaveLibraryEncounterBody = zod.object({
+  "name": zod.string().min(1),
+  "monsters": zod.array(zod.object({
+  "name": zod.string(),
+  "challengeRating": zod.string(),
+  "count": zod.number()
+})),
+  "tactics": zod.string(),
+  "flavor": zod.string(),
+  "xpReward": zod.number()
+})
+
+
+/**
+ * @summary Generate a random encounter
+ */
+
+
+
+
+export const GenerateLibraryEncounterBody = zod.object({
+  "partyLevel": zod.number().min(1),
+  "partySize": zod.number().min(1),
+  "terrain": zod.string(),
+  "difficulty": zod.enum(['easy', 'medium', 'hard', 'deadly']).optional()
+})
+
+export const GenerateLibraryEncounterResponse = zod.object({
+  "name": zod.string(),
+  "monsters": zod.array(zod.object({
+  "name": zod.string(),
+  "challengeRating": zod.string(),
+  "count": zod.number()
+})),
+  "tactics": zod.string(),
+  "flavor": zod.string(),
+  "xpReward": zod.number()
+})
+
+
+/**
+ * @summary Remove an encounter from the personal library
+ */
+export const DeleteLibraryEncounterParams = zod.object({
+  "encounterId": zod.coerce.string()
+})
+
+
+/**
+ * @summary List saved adventure hooks in the personal library
+ */
+export const ListLibraryHooksResponseItem = zod.object({
+  "id": zod.string(),
+  "sessionId": zod.string().nullable(),
+  "title": zod.string(),
+  "premise": zod.string(),
+  "keyNpcs": zod.array(zod.string()),
+  "consequence": zod.string(),
+  "createdAt": zod.string()
+})
+export const ListLibraryHooksResponse = zod.array(ListLibraryHooksResponseItem)
+
+
+/**
+ * @summary Save an adventure hook to the personal library
+ */
+
+
+
+export const SaveLibraryHookBody = zod.object({
+  "title": zod.string().min(1),
+  "premise": zod.string(),
+  "keyNpcs": zod.array(zod.string()),
+  "consequence": zod.string()
+})
+
+
+/**
+ * @summary Generate adventure hooks
+ */
+
+
+
+export const GenerateLibraryHooksBody = zod.object({
+  "theme": zod.string().min(1),
+  "recentEvents": zod.string().optional()
+})
+
+export const GenerateLibraryHooksResponseItem = zod.object({
+  "title": zod.string(),
+  "premise": zod.string(),
+  "keyNpcs": zod.array(zod.string()),
+  "consequence": zod.string()
+})
+export const GenerateLibraryHooksResponse = zod.array(GenerateLibraryHooksResponseItem)
+
+
+/**
+ * @summary Delete an adventure hook from the personal library
+ */
+export const DeleteLibraryHookParams = zod.object({
+  "hookId": zod.coerce.string()
+})
+
+
+/**
+ * @summary List saved settlements in the personal library
+ */
+export const ListLibrarySettlementsResponseItem = zod.object({
+  "id": zod.string(),
+  "sessionId": zod.string().nullable(),
+  "name": zod.string(),
+  "size": zod.string(),
+  "statistics": zod.object({
+  "population": zod.string(),
+  "government": zod.string(),
+  "economy": zod.string(),
+  "defenses": zod.string(),
+  "demographics": zod.string(),
+  "notableFeature": zod.string(),
+  "dangers": zod.string()
+}),
+  "npcs": zod.array(zod.object({
+  "name": zod.string(),
+  "race": zod.string(),
+  "role": zod.string(),
+  "description": zod.string()
+})),
+  "locations": zod.array(zod.object({
+  "name": zod.string(),
+  "type": zod.string(),
+  "description": zod.string()
+})),
+  "hooks": zod.array(zod.string()),
+  "createdAt": zod.string()
+})
+export const ListLibrarySettlementsResponse = zod.array(ListLibrarySettlementsResponseItem)
+
+
+/**
+ * @summary Save a settlement to the personal library
+ */
+
+
+
+export const SaveLibrarySettlementBody = zod.object({
+  "name": zod.string().min(1),
+  "size": zod.enum(['hamlet', 'village', 'town', 'city', 'metropolis']),
+  "statistics": zod.object({
+  "population": zod.string(),
+  "government": zod.string(),
+  "economy": zod.string(),
+  "defenses": zod.string(),
+  "demographics": zod.string(),
+  "notableFeature": zod.string(),
+  "dangers": zod.string()
+}),
+  "npcs": zod.array(zod.object({
+  "name": zod.string(),
+  "race": zod.string(),
+  "role": zod.string(),
+  "description": zod.string()
+})),
+  "locations": zod.array(zod.object({
+  "name": zod.string(),
+  "type": zod.string(),
+  "description": zod.string()
+})),
+  "hooks": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Generate a settlement scaled to size
+ */
+
+
+
+export const GenerateLibrarySettlementBody = zod.object({
+  "description": zod.string().min(1),
+  "size": zod.enum(['hamlet', 'village', 'town', 'city', 'metropolis'])
+})
+
+export const GenerateLibrarySettlementResponse = zod.object({
+  "name": zod.string(),
+  "size": zod.string(),
+  "statistics": zod.object({
+  "population": zod.string(),
+  "government": zod.string(),
+  "economy": zod.string(),
+  "defenses": zod.string(),
+  "demographics": zod.string(),
+  "notableFeature": zod.string(),
+  "dangers": zod.string()
+}),
+  "npcs": zod.array(zod.object({
+  "name": zod.string(),
+  "race": zod.string(),
+  "role": zod.string(),
+  "description": zod.string()
+})),
+  "locations": zod.array(zod.object({
+  "name": zod.string(),
+  "type": zod.string(),
+  "description": zod.string()
+})),
+  "hooks": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Remove a settlement from the personal library
+ */
+export const DeleteLibrarySettlementParams = zod.object({
+  "settlementId": zod.coerce.string()
+})
+
+
+/**
+ * @summary List saved battle maps in the personal library
+ */
+export const ListLibraryMapsResponseItem = zod.object({
+  "id": zod.string(),
+  "sessionId": zod.string().nullable(),
+  "name": zod.string(),
+  "backgroundUrl": zod.string().nullish(),
+  "gridType": zod.enum(['square', 'hex']),
+  "gridSize": zod.number(),
+  "gridVisible": zod.boolean(),
+  "width": zod.number(),
+  "height": zod.number(),
+  "drawings": zod.array(zod.object({
+  "id": zod.string(),
+  "tool": zod.enum(['pen', 'line', 'rect', 'circle', 'text', 'fill']),
+  "points": zod.array(zod.number()),
+  "x": zod.number().optional(),
+  "y": zod.number().optional(),
+  "width": zod.number().optional(),
+  "height": zod.number().optional(),
+  "radius": zod.number().optional(),
+  "text": zod.string().optional(),
+  "fontSize": zod.number().optional(),
+  "color": zod.string(),
+  "strokeWidth": zod.number(),
+  "filled": zod.boolean().optional()
+})),
+  "annotations": zod.array(zod.object({
+  "id": zod.string(),
+  "tool": zod.enum(['pen', 'line', 'rect', 'circle', 'text', 'fill']),
+  "points": zod.array(zod.number()),
+  "x": zod.number().optional(),
+  "y": zod.number().optional(),
+  "width": zod.number().optional(),
+  "height": zod.number().optional(),
+  "radius": zod.number().optional(),
+  "text": zod.string().optional(),
+  "fontSize": zod.number().optional(),
+  "color": zod.string(),
+  "strokeWidth": zod.number(),
+  "filled": zod.boolean().optional()
+})),
+  "fog": zod.object({
+  "reveals": zod.array(zod.object({
+  "x": zod.number(),
+  "y": zod.number(),
+  "radius": zod.number()
+}))
+}),
+  "fogEnabled": zod.boolean(),
+  "lootCaches": zod.array(zod.object({
+  "id": zod.string(),
+  "label": zod.string(),
+  "x": zod.number(),
+  "y": zod.number(),
+  "items": zod.array(zod.object({
+  "name": zod.string(),
+  "quantity": zod.number(),
+  "value": zod.string()
+}))
+})),
+  "isActive": zod.boolean(),
+  "tokens": zod.array(zod.object({
+  "id": zod.string(),
+  "mapId": zod.string(),
+  "sessionId": zod.string().nullable(),
+  "characterId": zod.string().nullish(),
+  "name": zod.string(),
+  "imageUrl": zod.string().nullish(),
+  "color": zod.string(),
+  "x": zod.number(),
+  "y": zod.number(),
+  "size": zod.number(),
+  "currentHp": zod.number().nullish(),
+  "maxHp": zod.number().nullish(),
+  "conditions": zod.array(zod.string()),
+  "hiddenFromPlayers": zod.boolean(),
+  "createdAt": zod.string()
+})),
+  "createdAt": zod.string()
+})
+export const ListLibraryMapsResponse = zod.array(ListLibraryMapsResponseItem)
+
+
+/**
+ * @summary Generate a battle map and save it to the personal library
+ */
+
+export const generateLibraryMapBodyLevelMax = 20;
+
+
+
+export const GenerateLibraryMapBody = zod.object({
+  "description": zod.string().min(1),
+  "level": zod.number().min(1).max(generateLibraryMapBodyLevelMax),
+  "size": zod.enum(['small', 'medium', 'large']),
+  "environment": zod.string().optional()
+})
+
+
+/**
+ * @summary Remove a battle map from the personal library
+ */
+export const DeleteLibraryMapParams = zod.object({
+  "mapId": zod.coerce.string()
 })
 
 

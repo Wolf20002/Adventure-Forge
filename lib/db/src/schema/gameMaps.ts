@@ -8,6 +8,7 @@ import {
   timestamp,
 } from "drizzle-orm/pg-core";
 import { sessionsTable } from "./sessions";
+import { usersTable } from "./users";
 
 export type DrawingShape = {
   id: string;
@@ -53,9 +54,12 @@ export const gameMapsTable = pgTable("game_maps", {
   id: text("id")
     .primaryKey()
     .$defaultFn(() => crypto.randomUUID()),
-  sessionId: text("session_id")
-    .notNull()
-    .references(() => sessionsTable.id, { onDelete: "cascade" }),
+  sessionId: text("session_id").references(() => sessionsTable.id, {
+    onDelete: "cascade",
+  }),
+  ownerUserId: text("owner_user_id").references(() => usersTable.id, {
+    onDelete: "cascade",
+  }),
   name: text("name").notNull(),
   backgroundUrl: text("background_url"),
   gridType: text("grid_type").notNull().default("square"),

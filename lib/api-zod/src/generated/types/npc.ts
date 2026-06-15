@@ -12,7 +12,8 @@ import type { NpcWare } from './npcWare';
 
 export interface Npc {
   id: string;
-  sessionId: string;
+  /** @nullable */
+  sessionId: string | null;
   name: string;
   race: string;
   role: string;

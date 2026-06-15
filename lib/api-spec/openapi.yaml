@@ -1236,6 +1236,359 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
 
+  /library/npcs:
+    get:
+      operationId: listLibraryNpcs
+      tags: [library]
+      summary: List the personal NPC library
+      responses:
+        "200":
+          description: NPCs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Npc"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: saveLibraryNpc
+      tags: [library]
+      summary: Save an NPC to the personal library
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NpcSaveInput"
+      responses:
+        "201":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Npc"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /library/npcs/generate:
+    post:
+      operationId: generateLibraryNpc
+      tags: [library]
+      summary: Generate an NPC from a prompt
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NpcGenerateInput"
+      responses:
+        "200":
+          description: Generated NPC (not yet saved)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedNpc"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /library/npcs/{npcId}:
+    delete:
+      operationId: deleteLibraryNpc
+      tags: [library]
+      summary: Remove an NPC from the personal library
+      parameters:
+        - $ref: "#/components/parameters/NpcId"
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /library/encounters:
+    get:
+      operationId: listLibraryEncounters
+      tags: [library]
+      summary: List saved encounters in the personal library
+      responses:
+        "200":
+          description: Encounters
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LibraryEncounter"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: saveLibraryEncounter
+      tags: [library]
+      summary: Save an encounter to the personal library
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EncounterSaveInput"
+      responses:
+        "201":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LibraryEncounter"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /library/encounters/generate:
+    post:
+      operationId: generateLibraryEncounter
+      tags: [library]
+      summary: Generate a random encounter
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EncounterInput"
+      responses:
+        "200":
+          description: Generated encounter (not yet saved)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedEncounter"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /library/encounters/{encounterId}:
+    delete:
+      operationId: deleteLibraryEncounter
+      tags: [library]
+      summary: Remove an encounter from the personal library
+      parameters:
+        - $ref: "#/components/parameters/EncounterId"
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /library/hooks:
+    get:
+      operationId: listLibraryHooks
+      tags: [library]
+      summary: List saved adventure hooks in the personal library
+      responses:
+        "200":
+          description: Hooks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdventureHook"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: saveLibraryHook
+      tags: [library]
+      summary: Save an adventure hook to the personal library
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HookSaveInput"
+      responses:
+        "201":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdventureHook"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /library/hooks/generate:
+    post:
+      operationId: generateLibraryHooks
+      tags: [library]
+      summary: Generate adventure hooks
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HookGenerateInput"
+      responses:
+        "200":
+          description: Generated hooks (not yet saved)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GeneratedHook"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /library/hooks/{hookId}:
+    delete:
+      operationId: deleteLibraryHook
+      tags: [library]
+      summary: Delete an adventure hook from the personal library
+      parameters:
+        - $ref: "#/components/parameters/HookId"
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /library/settlements:
+    get:
+      operationId: listLibrarySettlements
+      tags: [library]
+      summary: List saved settlements in the personal library
+      responses:
+        "200":
+          description: Settlements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Settlement"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: saveLibrarySettlement
+      tags: [library]
+      summary: Save a settlement to the personal library
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettlementSaveInput"
+      responses:
+        "201":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settlement"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /library/settlements/generate:
+    post:
+      operationId: generateLibrarySettlement
+      tags: [library]
+      summary: Generate a settlement scaled to size
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettlementGenerateInput"
+      responses:
+        "200":
+          description: Generated settlement (not yet saved)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedSettlement"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /library/settlements/{settlementId}:
+    delete:
+      operationId: deleteLibrarySettlement
+      tags: [library]
+      summary: Remove a settlement from the personal library
+      parameters:
+        - $ref: "#/components/parameters/SettlementId"
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /library/maps:
+    get:
+      operationId: listLibraryMaps
+      tags: [library]
+      summary: List saved battle maps in the personal library
+      responses:
+        "200":
+          description: Maps
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GameMap"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /library/maps/generate:
+    post:
+      operationId: generateLibraryMap
+      tags: [library]
+      summary: Generate a battle map and save it to the personal library
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MapGenerateInput"
+      responses:
+        "201":
+          description: Generated map
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameMap"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /library/maps/{mapId}:
+    delete:
+      operationId: deleteLibraryMap
+      tags: [library]
+      summary: Remove a battle map from the personal library
+      parameters:
+        - $ref: "#/components/parameters/MapId"
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
   /characters/background:
     post:
       operationId: generateBackground
@@ -1571,6 +1924,12 @@ components:
       required: true
       schema:
         type: string
+    EncounterId:
+      name: encounterId
+      in: path
+      required: true
+      schema:
+        type: string
   responses:
     Unauthorized:
       description: Unauthorized
@@ -1694,7 +2053,7 @@ components:
         id:
           type: string
         sessionId:
-          type: string
+          type: ["string", "null"]
         userId:
           type: string
         displayName:
@@ -1715,7 +2074,7 @@ components:
         id:
           type: string
         sessionId:
-          type: string
+          type: ["string", "null"]
         userId:
           type: string
         authorName:
@@ -2159,7 +2518,7 @@ components:
         mapId:
           type: string
         sessionId:
-          type: string
+          type: ["string", "null"]
         characterId:
           type: ["string", "null"]
         name:
@@ -2220,7 +2579,7 @@ components:
         id:
           type: string
         sessionId:
-          type: string
+          type: ["string", "null"]
         name:
           type: string
         backgroundUrl:
@@ -2543,7 +2902,7 @@ components:
         id:
           type: string
         sessionId:
-          type: string
+          type: ["string", "null"]
         name:
           type: string
         initiative:
@@ -2799,7 +3158,7 @@ components:
         id:
           type: string
         sessionId:
-          type: string
+          type: ["string", "null"]
         name:
           type: string
         race:
@@ -2913,7 +3272,7 @@ components:
         id:
           type: string
         sessionId:
-          type: string
+          type: ["string", "null"]
         title:
           type: string
         content:
@@ -2992,7 +3351,7 @@ components:
         id:
           type: string
         sessionId:
-          type: string
+          type: ["string", "null"]
         title:
           type: string
         premise:
@@ -3098,7 +3457,7 @@ components:
         id:
           type: string
         sessionId:
-          type: string
+          type: ["string", "null"]
         name:
           type: string
         size:
@@ -3153,6 +3512,43 @@ components:
           type: array
           items:
             type: string
+    LibraryEncounter:
+      type: object
+      required: [id, name, monsters, tactics, flavor, xpReward, createdAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        monsters:
+          type: array
+          items:
+            $ref: "#/components/schemas/EncounterMonster"
+        tactics:
+          type: string
+        flavor:
+          type: string
+        xpReward:
+          type: integer
+        createdAt:
+          type: string
+    EncounterSaveInput:
+      type: object
+      required: [name, monsters, tactics, flavor, xpReward]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        monsters:
+          type: array
+          items:
+            $ref: "#/components/schemas/EncounterMonster"
+        tactics:
+          type: string
+        flavor:
+          type: string
+        xpReward:
+          type: integer
     BackgroundGenerateInput:
       type: object
       required: [race, className, personality, tone]

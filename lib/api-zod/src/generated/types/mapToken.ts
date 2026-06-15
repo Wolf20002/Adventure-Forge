@@ -9,7 +9,8 @@
 export interface MapToken {
   id: string;
   mapId: string;
-  sessionId: string;
+  /** @nullable */
+  sessionId: string | null;
   /** @nullable */
   characterId?: string | null;
   name: string;

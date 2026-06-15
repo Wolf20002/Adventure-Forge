@@ -9,7 +9,8 @@ import type { RecapContent } from './recapContent';
 
 export interface SessionRecap {
   id: string;
-  sessionId: string;
+  /** @nullable */
+  sessionId: string | null;
   title: string;
   content: RecapContent;
   notes: string;
