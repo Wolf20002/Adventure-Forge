@@ -5,3 +5,5 @@ export * from "./generated/types";
 // a TypeScript type of the same name (query params) in ./generated/types. Re-export
 // the zod schema explicitly to resolve the star-export ambiguity.
 export { ListCompendiumParams } from "./generated/api";
+// `listImportCandidates` has the same path-param + query-param collision.
+export { ListImportCandidatesParams } from "./generated/api";

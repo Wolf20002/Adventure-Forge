@@ -1862,6 +1862,181 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
 
+  /import/jobs:
+    get:
+      operationId: listImportJobs
+      tags: [import]
+      summary: List the current user's import jobs (newest first)
+      responses:
+        "200":
+          description: Import jobs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ImportJob"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: createImportJob
+      tags: [import]
+      summary: Create an import job from uploaded files and start processing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateImportJob"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportJob"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /import/jobs/{jobId}:
+    get:
+      operationId: getImportJob
+      tags: [import]
+      summary: Get an import job's status and progress
+      parameters:
+        - $ref: "#/components/parameters/JobId"
+      responses:
+        "200":
+          description: Import job
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportJob"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    delete:
+      operationId: deleteImportJob
+      tags: [import]
+      summary: Delete an import job and its staged candidates
+      parameters:
+        - $ref: "#/components/parameters/JobId"
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /import/jobs/{jobId}/candidates:
+    get:
+      operationId: listImportCandidates
+      tags: [import]
+      summary: List staged candidates for an import job
+      parameters:
+        - $ref: "#/components/parameters/JobId"
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [pending, approved, rejected, committed]
+        - name: type
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Candidates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ImportCandidate"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /import/jobs/{jobId}/candidates/bulk:
+    post:
+      operationId: bulkUpdateImportCandidates
+      tags: [import]
+      summary: Approve or reject many candidates at once
+      parameters:
+        - $ref: "#/components/parameters/JobId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BulkCandidateUpdate"
+      responses:
+        "200":
+          description: Updated count
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BulkCandidateResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /import/jobs/{jobId}/commit:
+    post:
+      operationId: commitImportJob
+      tags: [import]
+      summary: Commit approved candidates into the live compendium, NPCs, and hooks
+      parameters:
+        - $ref: "#/components/parameters/JobId"
+      responses:
+        "200":
+          description: Commit result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommitImportResult"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /import/candidates/{candidateId}:
+    patch:
+      operationId: updateImportCandidate
+      tags: [import]
+      summary: Edit a candidate's content or approve/reject it
+      parameters:
+        - $ref: "#/components/parameters/CandidateId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateImportCandidate"
+      responses:
+        "200":
+          description: Updated candidate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportCandidate"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
 components:
   parameters:
     SessionId:
@@ -1926,6 +2101,18 @@ components:
         type: string
     EncounterId:
       name: encounterId
+      in: path
+      required: true
+      schema:
+        type: string
+    JobId:
+      name: jobId
+      in: path
+      required: true
+      schema:
+        type: string
+    CandidateId:
+      name: candidateId
       in: path
       required: true
       schema:
@@ -3742,3 +3929,137 @@ components:
           type: array
           items:
             type: string
+    ImportFile:
+      type: object
+      required: [objectPath, name, contentType]
+      properties:
+        objectPath:
+          type: string
+        name:
+          type: string
+        contentType:
+          type: string
+    CreateImportJob:
+      type: object
+      required: [files]
+      properties:
+        files:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/ImportFile"
+    ImportJob:
+      type: object
+      required:
+        [id, status, files, totalFiles, processedFiles, totalUnits, processedUnits, message, counts, candidateCount, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+          enum: [pending, processing, completed, failed]
+        files:
+          type: array
+          items:
+            $ref: "#/components/schemas/ImportFile"
+        totalFiles:
+          type: integer
+        processedFiles:
+          type: integer
+        currentFile:
+          type: ["string", "null"]
+        totalUnits:
+          type: integer
+        processedUnits:
+          type: integer
+        message:
+          type: string
+        counts:
+          type: object
+          additionalProperties:
+            type: integer
+        candidateCount:
+          type: integer
+        error:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+    ImportCandidate:
+      type: object
+      required: [id, jobId, type, name, summary, data, isDuplicate, status, createdAt]
+      properties:
+        id:
+          type: string
+        jobId:
+          type: string
+        type:
+          type: string
+        name:
+          type: string
+        summary:
+          type: string
+        data:
+          type: object
+          additionalProperties: true
+        isDuplicate:
+          type: boolean
+        duplicateOf:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [pending, approved, rejected, committed]
+        committedId:
+          type: ["string", "null"]
+        sourceFile:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+    UpdateImportCandidate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        summary:
+          type: ["string", "null"]
+        data:
+          type: object
+          additionalProperties: true
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+    BulkCandidateUpdate:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [approved, rejected, pending]
+        ids:
+          type: array
+          items:
+            type: string
+        type:
+          type: ["string", "null"]
+    BulkCandidateResult:
+      type: object
+      required: [updated]
+      properties:
+        updated:
+          type: integer
+    CommitImportResult:
+      type: object
+      required: [committed, errors, counts]
+      properties:
+        committed:
+          type: integer
+        errors:
+          type: array
+          items:
+            type: string
+        counts:
+          type: object
+          additionalProperties:
+            type: integer

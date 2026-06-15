@@ -1142,6 +1142,126 @@ export interface CompendiumImportResult {
   errors: string[];
 }
 
+export interface ImportFile {
+  objectPath: string;
+  name: string;
+  contentType: string;
+}
+
+export interface CreateImportJob {
+  /** @minItems 1 */
+  files: ImportFile[];
+}
+
+export type ImportJobStatus = typeof ImportJobStatus[keyof typeof ImportJobStatus];
+
+
+export const ImportJobStatus = {
+  pending: 'pending',
+  processing: 'processing',
+  completed: 'completed',
+  failed: 'failed',
+} as const;
+
+export type ImportJobCounts = {[key: string]: number};
+
+export interface ImportJob {
+  id: string;
+  status: ImportJobStatus;
+  files: ImportFile[];
+  totalFiles: number;
+  processedFiles: number;
+  /** @nullable */
+  currentFile?: string | null;
+  totalUnits: number;
+  processedUnits: number;
+  message: string;
+  counts: ImportJobCounts;
+  candidateCount: number;
+  /** @nullable */
+  error?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type ImportCandidateData = { [key: string]: unknown };
+
+export type ImportCandidateStatus = typeof ImportCandidateStatus[keyof typeof ImportCandidateStatus];
+
+
+export const ImportCandidateStatus = {
+  pending: 'pending',
+  approved: 'approved',
+  rejected: 'rejected',
+  committed: 'committed',
+} as const;
+
+export interface ImportCandidate {
+  id: string;
+  jobId: string;
+  type: string;
+  name: string;
+  summary: string;
+  data: ImportCandidateData;
+  isDuplicate: boolean;
+  /** @nullable */
+  duplicateOf?: string | null;
+  status: ImportCandidateStatus;
+  /** @nullable */
+  committedId?: string | null;
+  /** @nullable */
+  sourceFile?: string | null;
+  createdAt: string;
+}
+
+export type UpdateImportCandidateData = { [key: string]: unknown };
+
+export type UpdateImportCandidateStatus = typeof UpdateImportCandidateStatus[keyof typeof UpdateImportCandidateStatus];
+
+
+export const UpdateImportCandidateStatus = {
+  pending: 'pending',
+  approved: 'approved',
+  rejected: 'rejected',
+} as const;
+
+export interface UpdateImportCandidate {
+  /** @minLength 1 */
+  name?: string;
+  /** @nullable */
+  summary?: string | null;
+  data?: UpdateImportCandidateData;
+  status?: UpdateImportCandidateStatus;
+}
+
+export type BulkCandidateUpdateStatus = typeof BulkCandidateUpdateStatus[keyof typeof BulkCandidateUpdateStatus];
+
+
+export const BulkCandidateUpdateStatus = {
+  approved: 'approved',
+  rejected: 'rejected',
+  pending: 'pending',
+} as const;
+
+export interface BulkCandidateUpdate {
+  status: BulkCandidateUpdateStatus;
+  ids?: string[];
+  /** @nullable */
+  type?: string | null;
+}
+
+export interface BulkCandidateResult {
+  updated: number;
+}
+
+export type CommitImportResultCounts = {[key: string]: number};
+
+export interface CommitImportResult {
+  committed: number;
+  errors: string[];
+  counts: CommitImportResultCounts;
+}
+
 /**
  * Unauthorized
  */
@@ -1174,5 +1294,20 @@ export type ListCompendiumSource = typeof ListCompendiumSource[keyof typeof List
 export const ListCompendiumSource = {
   srd: 'srd',
   homebrew: 'homebrew',
+} as const;
+
+export type ListImportCandidatesParams = {
+status?: ListImportCandidatesStatus;
+type?: string;
+};
+
+export type ListImportCandidatesStatus = typeof ListImportCandidatesStatus[keyof typeof ListImportCandidatesStatus];
+
+
+export const ListImportCandidatesStatus = {
+  pending: 'pending',
+  approved: 'approved',
+  rejected: 'rejected',
+  committed: 'committed',
 } as const;
 

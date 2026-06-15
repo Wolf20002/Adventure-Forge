@@ -25,17 +25,21 @@ import type {
   BackgroundGenerateInput,
   BackgroundResult,
   BadRequestResponse,
+  BulkCandidateResult,
+  BulkCandidateUpdate,
   Character,
   CharacterInput,
   CharacterUpdate,
   ChatMessage,
   ClassRef,
+  CommitImportResult,
   CompendiumEntry,
   CompendiumEntryInput,
   CompendiumEntryUpdate,
   CompendiumFacets,
   CompendiumImport,
   CompendiumImportResult,
+  CreateImportJob,
   Dashboard,
   EncounterInput,
   EncounterSaveInput,
@@ -48,6 +52,8 @@ import type {
   HealthStatus,
   HookGenerateInput,
   HookSaveInput,
+  ImportCandidate,
+  ImportJob,
   InitiativeEntry,
   InitiativeInput,
   InitiativeUpdate,
@@ -56,6 +62,7 @@ import type {
   InventoryItemUpdate,
   LibraryEncounter,
   ListCompendiumParams,
+  ListImportCandidatesParams,
   MapGenerateInput,
   MapInput,
   MapToken,
@@ -83,6 +90,7 @@ import type {
   SettlementSaveInput,
   SkillRef,
   UnauthorizedResponse,
+  UpdateImportCandidate,
   UploadUrlRequest,
   UploadUrlResponse,
   User
@@ -6724,5 +6732,603 @@ export const useDeleteCompendiumEntry = <TError = ErrorType<UnauthorizedResponse
         TContext
       > => {
       return useMutation(getDeleteCompendiumEntryMutationOptions(options));
+    }
+
+export const getListImportJobsUrl = () => {
+
+
+
+
+  return `/api/import/jobs`
+}
+
+/**
+ * @summary List the current user's import jobs (newest first)
+ */
+export const listImportJobs = async ( options?: RequestInit): Promise<ImportJob[]> => {
+
+  return customFetch<ImportJob[]>(getListImportJobsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListImportJobsQueryKey = () => {
+    return [
+    `/api/import/jobs`
+    ] as const;
+    }
+
+
+export const getListImportJobsQueryOptions = <TData = Awaited<ReturnType<typeof listImportJobs>>, TError = ErrorType<UnauthorizedResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listImportJobs>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListImportJobsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listImportJobs>>> = ({ signal }) => listImportJobs({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listImportJobs>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListImportJobsQueryResult = NonNullable<Awaited<ReturnType<typeof listImportJobs>>>
+export type ListImportJobsQueryError = ErrorType<UnauthorizedResponse>
+
+
+/**
+ * @summary List the current user's import jobs (newest first)
+ */
+
+export function useListImportJobs<TData = Awaited<ReturnType<typeof listImportJobs>>, TError = ErrorType<UnauthorizedResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listImportJobs>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListImportJobsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreateImportJobUrl = () => {
+
+
+
+
+  return `/api/import/jobs`
+}
+
+/**
+ * @summary Create an import job from uploaded files and start processing
+ */
+export const createImportJob = async (createImportJob: CreateImportJob, options?: RequestInit): Promise<ImportJob> => {
+
+  return customFetch<ImportJob>(getCreateImportJobUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      createImportJob,)
+  }
+);}
+
+
+
+
+export const getCreateImportJobMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createImportJob>>, TError,{data: BodyType<CreateImportJob>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createImportJob>>, TError,{data: BodyType<CreateImportJob>}, TContext> => {
+
+const mutationKey = ['createImportJob'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createImportJob>>, {data: BodyType<CreateImportJob>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createImportJob(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateImportJobMutationResult = NonNullable<Awaited<ReturnType<typeof createImportJob>>>
+    export type CreateImportJobMutationBody = BodyType<CreateImportJob>
+    export type CreateImportJobMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse>
+
+    /**
+ * @summary Create an import job from uploaded files and start processing
+ */
+export const useCreateImportJob = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createImportJob>>, TError,{data: BodyType<CreateImportJob>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createImportJob>>,
+        TError,
+        {data: BodyType<CreateImportJob>},
+        TContext
+      > => {
+      return useMutation(getCreateImportJobMutationOptions(options));
+    }
+
+export const getGetImportJobUrl = (jobId: string,) => {
+
+
+
+
+  return `/api/import/jobs/${jobId}`
+}
+
+/**
+ * @summary Get an import job's status and progress
+ */
+export const getImportJob = async (jobId: string, options?: RequestInit): Promise<ImportJob> => {
+
+  return customFetch<ImportJob>(getGetImportJobUrl(jobId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetImportJobQueryKey = (jobId: string,) => {
+    return [
+    `/api/import/jobs/${jobId}`
+    ] as const;
+    }
+
+
+export const getGetImportJobQueryOptions = <TData = Awaited<ReturnType<typeof getImportJob>>, TError = ErrorType<UnauthorizedResponse | NotFoundResponse>>(jobId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getImportJob>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetImportJobQueryKey(jobId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getImportJob>>> = ({ signal }) => getImportJob(jobId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(jobId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getImportJob>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetImportJobQueryResult = NonNullable<Awaited<ReturnType<typeof getImportJob>>>
+export type GetImportJobQueryError = ErrorType<UnauthorizedResponse | NotFoundResponse>
+
+
+/**
+ * @summary Get an import job's status and progress
+ */
+
+export function useGetImportJob<TData = Awaited<ReturnType<typeof getImportJob>>, TError = ErrorType<UnauthorizedResponse | NotFoundResponse>>(
+ jobId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getImportJob>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetImportJobQueryOptions(jobId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getDeleteImportJobUrl = (jobId: string,) => {
+
+
+
+
+  return `/api/import/jobs/${jobId}`
+}
+
+/**
+ * @summary Delete an import job and its staged candidates
+ */
+export const deleteImportJob = async (jobId: string, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteImportJobUrl(jobId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteImportJobMutationOptions = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteImportJob>>, TError,{jobId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteImportJob>>, TError,{jobId: string}, TContext> => {
+
+const mutationKey = ['deleteImportJob'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteImportJob>>, {jobId: string}> = (props) => {
+          const {jobId} = props ?? {};
+
+          return  deleteImportJob(jobId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteImportJobMutationResult = NonNullable<Awaited<ReturnType<typeof deleteImportJob>>>
+
+    export type DeleteImportJobMutationError = ErrorType<UnauthorizedResponse | NotFoundResponse>
+
+    /**
+ * @summary Delete an import job and its staged candidates
+ */
+export const useDeleteImportJob = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteImportJob>>, TError,{jobId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteImportJob>>,
+        TError,
+        {jobId: string},
+        TContext
+      > => {
+      return useMutation(getDeleteImportJobMutationOptions(options));
+    }
+
+export const getListImportCandidatesUrl = (jobId: string,
+    params?: ListImportCandidatesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/import/jobs/${jobId}/candidates?${stringifiedParams}` : `/api/import/jobs/${jobId}/candidates`
+}
+
+/**
+ * @summary List staged candidates for an import job
+ */
+export const listImportCandidates = async (jobId: string,
+    params?: ListImportCandidatesParams, options?: RequestInit): Promise<ImportCandidate[]> => {
+
+  return customFetch<ImportCandidate[]>(getListImportCandidatesUrl(jobId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListImportCandidatesQueryKey = (jobId: string,
+    params?: ListImportCandidatesParams,) => {
+    return [
+    `/api/import/jobs/${jobId}/candidates`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListImportCandidatesQueryOptions = <TData = Awaited<ReturnType<typeof listImportCandidates>>, TError = ErrorType<UnauthorizedResponse | NotFoundResponse>>(jobId: string,
+    params?: ListImportCandidatesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listImportCandidates>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListImportCandidatesQueryKey(jobId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listImportCandidates>>> = ({ signal }) => listImportCandidates(jobId,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(jobId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listImportCandidates>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListImportCandidatesQueryResult = NonNullable<Awaited<ReturnType<typeof listImportCandidates>>>
+export type ListImportCandidatesQueryError = ErrorType<UnauthorizedResponse | NotFoundResponse>
+
+
+/**
+ * @summary List staged candidates for an import job
+ */
+
+export function useListImportCandidates<TData = Awaited<ReturnType<typeof listImportCandidates>>, TError = ErrorType<UnauthorizedResponse | NotFoundResponse>>(
+ jobId: string,
+    params?: ListImportCandidatesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listImportCandidates>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListImportCandidatesQueryOptions(jobId,params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getBulkUpdateImportCandidatesUrl = (jobId: string,) => {
+
+
+
+
+  return `/api/import/jobs/${jobId}/candidates/bulk`
+}
+
+/**
+ * @summary Approve or reject many candidates at once
+ */
+export const bulkUpdateImportCandidates = async (jobId: string,
+    bulkCandidateUpdate: BulkCandidateUpdate, options?: RequestInit): Promise<BulkCandidateResult> => {
+
+  return customFetch<BulkCandidateResult>(getBulkUpdateImportCandidatesUrl(jobId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      bulkCandidateUpdate,)
+  }
+);}
+
+
+
+
+export const getBulkUpdateImportCandidatesMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bulkUpdateImportCandidates>>, TError,{jobId: string;data: BodyType<BulkCandidateUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof bulkUpdateImportCandidates>>, TError,{jobId: string;data: BodyType<BulkCandidateUpdate>}, TContext> => {
+
+const mutationKey = ['bulkUpdateImportCandidates'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof bulkUpdateImportCandidates>>, {jobId: string;data: BodyType<BulkCandidateUpdate>}> = (props) => {
+          const {jobId,data} = props ?? {};
+
+          return  bulkUpdateImportCandidates(jobId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type BulkUpdateImportCandidatesMutationResult = NonNullable<Awaited<ReturnType<typeof bulkUpdateImportCandidates>>>
+    export type BulkUpdateImportCandidatesMutationBody = BodyType<BulkCandidateUpdate>
+    export type BulkUpdateImportCandidatesMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse | NotFoundResponse>
+
+    /**
+ * @summary Approve or reject many candidates at once
+ */
+export const useBulkUpdateImportCandidates = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bulkUpdateImportCandidates>>, TError,{jobId: string;data: BodyType<BulkCandidateUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof bulkUpdateImportCandidates>>,
+        TError,
+        {jobId: string;data: BodyType<BulkCandidateUpdate>},
+        TContext
+      > => {
+      return useMutation(getBulkUpdateImportCandidatesMutationOptions(options));
+    }
+
+export const getCommitImportJobUrl = (jobId: string,) => {
+
+
+
+
+  return `/api/import/jobs/${jobId}/commit`
+}
+
+/**
+ * @summary Commit approved candidates into the live compendium, NPCs, and hooks
+ */
+export const commitImportJob = async (jobId: string, options?: RequestInit): Promise<CommitImportResult> => {
+
+  return customFetch<CommitImportResult>(getCommitImportJobUrl(jobId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getCommitImportJobMutationOptions = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof commitImportJob>>, TError,{jobId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof commitImportJob>>, TError,{jobId: string}, TContext> => {
+
+const mutationKey = ['commitImportJob'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof commitImportJob>>, {jobId: string}> = (props) => {
+          const {jobId} = props ?? {};
+
+          return  commitImportJob(jobId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CommitImportJobMutationResult = NonNullable<Awaited<ReturnType<typeof commitImportJob>>>
+
+    export type CommitImportJobMutationError = ErrorType<UnauthorizedResponse | NotFoundResponse>
+
+    /**
+ * @summary Commit approved candidates into the live compendium, NPCs, and hooks
+ */
+export const useCommitImportJob = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof commitImportJob>>, TError,{jobId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof commitImportJob>>,
+        TError,
+        {jobId: string},
+        TContext
+      > => {
+      return useMutation(getCommitImportJobMutationOptions(options));
+    }
+
+export const getUpdateImportCandidateUrl = (candidateId: string,) => {
+
+
+
+
+  return `/api/import/candidates/${candidateId}`
+}
+
+/**
+ * @summary Edit a candidate's content or approve/reject it
+ */
+export const updateImportCandidate = async (candidateId: string,
+    updateImportCandidate: UpdateImportCandidate, options?: RequestInit): Promise<ImportCandidate> => {
+
+  return customFetch<ImportCandidate>(getUpdateImportCandidateUrl(candidateId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      updateImportCandidate,)
+  }
+);}
+
+
+
+
+export const getUpdateImportCandidateMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateImportCandidate>>, TError,{candidateId: string;data: BodyType<UpdateImportCandidate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateImportCandidate>>, TError,{candidateId: string;data: BodyType<UpdateImportCandidate>}, TContext> => {
+
+const mutationKey = ['updateImportCandidate'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateImportCandidate>>, {candidateId: string;data: BodyType<UpdateImportCandidate>}> = (props) => {
+          const {candidateId,data} = props ?? {};
+
+          return  updateImportCandidate(candidateId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateImportCandidateMutationResult = NonNullable<Awaited<ReturnType<typeof updateImportCandidate>>>
+    export type UpdateImportCandidateMutationBody = BodyType<UpdateImportCandidate>
+    export type UpdateImportCandidateMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse | NotFoundResponse>
+
+    /**
+ * @summary Edit a candidate's content or approve/reject it
+ */
+export const useUpdateImportCandidate = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateImportCandidate>>, TError,{candidateId: string;data: BodyType<UpdateImportCandidate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateImportCandidate>>,
+        TError,
+        {candidateId: string;data: BodyType<UpdateImportCandidate>},
+        TContext
+      > => {
+      return useMutation(getUpdateImportCandidateMutationOptions(options));
     }
 

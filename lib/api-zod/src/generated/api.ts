@@ -2656,3 +2656,175 @@ export const DeleteCompendiumEntryParams = zod.object({
 })
 
 
+/**
+ * @summary List the current user's import jobs (newest first)
+ */
+export const ListImportJobsResponseItem = zod.object({
+  "id": zod.string(),
+  "status": zod.enum(['pending', 'processing', 'completed', 'failed']),
+  "files": zod.array(zod.object({
+  "objectPath": zod.string(),
+  "name": zod.string(),
+  "contentType": zod.string()
+})),
+  "totalFiles": zod.number(),
+  "processedFiles": zod.number(),
+  "currentFile": zod.string().nullish(),
+  "totalUnits": zod.number(),
+  "processedUnits": zod.number(),
+  "message": zod.string(),
+  "counts": zod.record(zod.string(), zod.number()),
+  "candidateCount": zod.number(),
+  "error": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+export const ListImportJobsResponse = zod.array(ListImportJobsResponseItem)
+
+
+/**
+ * @summary Create an import job from uploaded files and start processing
+ */
+
+
+
+export const CreateImportJobBody = zod.object({
+  "files": zod.array(zod.object({
+  "objectPath": zod.string(),
+  "name": zod.string(),
+  "contentType": zod.string()
+})).min(1)
+})
+
+
+/**
+ * @summary Get an import job's status and progress
+ */
+export const GetImportJobParams = zod.object({
+  "jobId": zod.coerce.string()
+})
+
+export const GetImportJobResponse = zod.object({
+  "id": zod.string(),
+  "status": zod.enum(['pending', 'processing', 'completed', 'failed']),
+  "files": zod.array(zod.object({
+  "objectPath": zod.string(),
+  "name": zod.string(),
+  "contentType": zod.string()
+})),
+  "totalFiles": zod.number(),
+  "processedFiles": zod.number(),
+  "currentFile": zod.string().nullish(),
+  "totalUnits": zod.number(),
+  "processedUnits": zod.number(),
+  "message": zod.string(),
+  "counts": zod.record(zod.string(), zod.number()),
+  "candidateCount": zod.number(),
+  "error": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Delete an import job and its staged candidates
+ */
+export const DeleteImportJobParams = zod.object({
+  "jobId": zod.coerce.string()
+})
+
+
+/**
+ * @summary List staged candidates for an import job
+ */
+export const ListImportCandidatesParams = zod.object({
+  "jobId": zod.coerce.string()
+})
+
+export const ListImportCandidatesQueryParams = zod.object({
+  "status": zod.enum(['pending', 'approved', 'rejected', 'committed']).optional(),
+  "type": zod.coerce.string().optional()
+})
+
+export const ListImportCandidatesResponseItem = zod.object({
+  "id": zod.string(),
+  "jobId": zod.string(),
+  "type": zod.string(),
+  "name": zod.string(),
+  "summary": zod.string(),
+  "data": zod.record(zod.string(), zod.unknown()),
+  "isDuplicate": zod.boolean(),
+  "duplicateOf": zod.string().nullish(),
+  "status": zod.enum(['pending', 'approved', 'rejected', 'committed']),
+  "committedId": zod.string().nullish(),
+  "sourceFile": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+export const ListImportCandidatesResponse = zod.array(ListImportCandidatesResponseItem)
+
+
+/**
+ * @summary Approve or reject many candidates at once
+ */
+export const BulkUpdateImportCandidatesParams = zod.object({
+  "jobId": zod.coerce.string()
+})
+
+export const BulkUpdateImportCandidatesBody = zod.object({
+  "status": zod.enum(['approved', 'rejected', 'pending']),
+  "ids": zod.array(zod.string()).optional(),
+  "type": zod.string().nullish()
+})
+
+export const BulkUpdateImportCandidatesResponse = zod.object({
+  "updated": zod.number()
+})
+
+
+/**
+ * @summary Commit approved candidates into the live compendium, NPCs, and hooks
+ */
+export const CommitImportJobParams = zod.object({
+  "jobId": zod.coerce.string()
+})
+
+export const CommitImportJobResponse = zod.object({
+  "committed": zod.number(),
+  "errors": zod.array(zod.string()),
+  "counts": zod.record(zod.string(), zod.number())
+})
+
+
+/**
+ * @summary Edit a candidate's content or approve/reject it
+ */
+export const UpdateImportCandidateParams = zod.object({
+  "candidateId": zod.coerce.string()
+})
+
+
+
+
+export const UpdateImportCandidateBody = zod.object({
+  "name": zod.string().min(1).optional(),
+  "summary": zod.string().nullish(),
+  "data": zod.record(zod.string(), zod.unknown()).optional(),
+  "status": zod.enum(['pending', 'approved', 'rejected']).optional()
+})
+
+export const UpdateImportCandidateResponse = zod.object({
+  "id": zod.string(),
+  "jobId": zod.string(),
+  "type": zod.string(),
+  "name": zod.string(),
+  "summary": zod.string(),
+  "data": zod.record(zod.string(), zod.unknown()),
+  "isDuplicate": zod.boolean(),
+  "duplicateOf": zod.string().nullish(),
+  "status": zod.enum(['pending', 'approved', 'rejected', 'committed']),
+  "committedId": zod.string().nullish(),
+  "sourceFile": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+

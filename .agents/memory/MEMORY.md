@@ -4,3 +4,4 @@
 - [AI image generation is square-only](image-gen-square-only.md) — generateImageBuffer only accepts 256/512/1024 square; generate at 1024x1024 and stretch to non-square targets.
 - [AI endpoint error-status spec convention](ai-endpoint-error-status-convention.md) — ai.ts generator routes emit 403/404/502 but openapi only documents happy path + 400/401 by convention; client handles errors generically.
 - [Dual-mode generator entities](dual-mode-generator-entities.md) — DM content tables (npcs/hooks/settlements/maps/tokens/encounters) are either session-scoped OR owner-scoped via nullable sessionId + ownerUserId; keep both paths additive.
+- [pdf-parse in bundled Node](pdf-parse-node-canvas.md) — pdf.js needs DOMMatrix polyfill; install @napi-rs/canvas, externalize in build.mjs, dynamic-import after setting globals.
