@@ -21,7 +21,9 @@ export function randomInt(min: number, max: number): number {
 
 // --- Shared quick-pick + Random control -----------------------------------
 
-export type Preset<T> = { label: string; values: T };
+// A preset re-rolls a fresh set of values every time it is picked, so the
+// same label produces a different (but on-theme) result on each selection.
+export type Preset<T> = { label: string; roll: () => T };
 
 export function PresetBar<T>({
   presets,
@@ -42,7 +44,7 @@ export function PresetBar<T>({
           value=""
           onValueChange={(chosen) => {
             const preset = presets.find((p) => p.label === chosen);
-            if (preset) onPreset(preset.values);
+            if (preset) onPreset(preset.roll());
           }}
         >
           <SelectTrigger>
@@ -69,89 +71,266 @@ export function PresetBar<T>({
   );
 }
 
-// --- Preset data ----------------------------------------------------------
+// --- NPC presets ----------------------------------------------------------
 
 export type NpcPreset = { prompt: string; locationType?: string; tone?: string };
 
-export const NPC_PRESETS: Preset<NpcPreset>[] = [
+type NpcTheme = {
+  label: string;
+  base: string;
+  locationType: string;
+  tones: readonly string[];
+  traits: readonly string[];
+  hooks: readonly string[];
+};
+
+const NPC_THEMES: readonly NpcTheme[] = [
   {
     label: "Tavern keeper",
-    values: {
-      prompt: "A warm, gossipy tavern keeper who knows everyone's business",
-      locationType: "Tavern",
-      tone: "Friendly",
-    },
+    base: "tavern keeper",
+    locationType: "Tavern",
+    tones: ["Friendly", "Warm", "Gossipy", "Wry"],
+    traits: [
+      "warm",
+      "gossipy",
+      "ruddy-faced",
+      "jovial",
+      "sharp-eared",
+      "world-weary",
+      "quick-witted",
+      "barrel-chested",
+    ],
+    hooks: [
+      "who knows everyone's business",
+      "trading rumors for a free round",
+      "hiding a fugitive down in the cellar",
+      "who hears every secret whispered over ale",
+      "nursing a quiet grudge against the local lord",
+      "always one bad night from bankruptcy",
+      "with a back room only regulars know about",
+      "who collects stories from passing travelers",
+    ],
   },
   {
     label: "Blacksmith",
-    values: {
-      prompt:
-        "A grizzled blacksmith with a mysterious past and a secret commission",
-      locationType: "Forge",
-      tone: "Gruff",
-    },
+    base: "blacksmith",
+    locationType: "Forge",
+    tones: ["Gruff", "Stern", "Reserved", "Wry"],
+    traits: [
+      "grizzled",
+      "soot-stained",
+      "barrel-chested",
+      "one-eyed",
+      "tireless",
+      "scarred",
+      "brooding",
+      "broad-shouldered",
+    ],
+    hooks: [
+      "with a mysterious past and a secret commission",
+      "hammering out blades for a buyer they won't name",
+      "haunted by a weapon they once forged",
+      "chasing a rare ore from the deep mountains",
+      "who owes a dangerous debt to the wrong people",
+      "rumored to have once armed a king",
+      "guarding a half-finished masterwork",
+      "who only works the forge by moonlight",
+    ],
   },
   {
     label: "Town guard",
-    values: {
-      prompt:
-        "A weary town guard captain stretched thin by recent troubles",
-      locationType: "Gatehouse",
-      tone: "Stern",
-    },
+    base: "town guard captain",
+    locationType: "Gatehouse",
+    tones: ["Stern", "Gruff", "Dutiful", "Cynical"],
+    traits: [
+      "weary",
+      "by-the-book",
+      "battle-scarred",
+      "overworked",
+      "sharp-eyed",
+      "grizzled",
+      "cynical",
+      "iron-jawed",
+    ],
+    hooks: [
+      "stretched thin by recent troubles",
+      "quietly taking bribes to look the other way",
+      "hunting a killer the captain refuses to chase",
+      "who suspects corruption rotting the watch",
+      "counting the days to a hard-earned retirement",
+      "covering for a patrol that never came back",
+      "haunted by an order they once obeyed",
+      "who knows exactly which laws are worth bending",
+    ],
   },
   {
     label: "Traveling merchant",
-    values: {
-      prompt:
-        "A silver-tongued traveling merchant peddling exotic and questionable wares",
-      locationType: "Market",
-      tone: "Charming",
-    },
+    base: "traveling merchant",
+    locationType: "Market",
+    tones: ["Charming", "Cunning", "Jovial", "Smooth"],
+    traits: [
+      "silver-tongued",
+      "flamboyant",
+      "road-worn",
+      "fast-talking",
+      "exotic",
+      "shrewd",
+      "ever-smiling",
+      "soft-spoken",
+    ],
+    hooks: [
+      "peddling exotic and questionable wares",
+      "with a wagon of curios from distant lands",
+      "who can find anything you want — for a price",
+      "smuggling something beneath the floorboards",
+      "fleeing a deal that went very sour",
+      "hunting a buyer for one priceless item",
+      "who deals in secrets as readily as silk",
+      "trailed by unpaid debts in three cities",
+    ],
   },
   {
     label: "Hedge wizard",
-    values: {
-      prompt:
-        "An eccentric hedge wizard brewing potions in a cluttered cottage",
-      locationType: "Cottage",
-      tone: "Whimsical",
-    },
+    base: "hedge wizard",
+    locationType: "Cottage",
+    tones: ["Whimsical", "Eccentric", "Dreamy", "Cryptic"],
+    traits: [
+      "eccentric",
+      "absent-minded",
+      "bramble-haired",
+      "soft-spoken",
+      "wild-eyed",
+      "ink-stained",
+      "half-mad",
+      "gentle",
+    ],
+    hooks: [
+      "brewing potions in a cluttered cottage",
+      "who lost a spellbook they desperately need back",
+      "convinced the stars are whispering to them",
+      "trading remedies for the strangest ingredients",
+      "guarding an experiment that must not be disturbed",
+      "who chats with a familiar no one else can see",
+      "searching for an apprentice worthy of a secret",
+      "haunted by a spell that went terribly wrong",
+    ],
   },
   {
     label: "Innkeeper",
-    values: {
-      prompt: "A motherly innkeeper who treats every guest like family",
-      locationType: "Inn",
-      tone: "Warm",
-    },
+    base: "innkeeper",
+    locationType: "Inn",
+    tones: ["Warm", "Motherly", "Cheerful", "Kind"],
+    traits: [
+      "motherly",
+      "fussy",
+      "kind-eyed",
+      "no-nonsense",
+      "cheerful",
+      "watchful",
+      "grandmotherly",
+      "soft-hearted",
+    ],
+    hooks: [
+      "who treats every guest like family",
+      "keeping a private ledger of guests' secrets",
+      "with a room that's always 'just been taken'",
+      "sheltering someone from the cold world outside",
+      "who remembers a guest that never checked out",
+      "running the only safe house for miles around",
+      "worried sick about a guest who won't leave",
+      "who trades a warm bed for a good story",
+    ],
   },
   {
     label: "Thieves' guild fence",
-    values: {
-      prompt:
-        "A cautious thieves' guild fence who deals in stolen goods and secrets",
-      locationType: "Back alley",
-      tone: "Sinister",
-    },
+    base: "thieves' guild fence",
+    locationType: "Back alley",
+    tones: ["Sinister", "Cagey", "Cold", "Sly"],
+    traits: [
+      "cautious",
+      "smooth-talking",
+      "twitchy",
+      "well-connected",
+      "soft-spoken",
+      "scarred",
+      "ever-watchful",
+      "cold-eyed",
+    ],
+    hooks: [
+      "who deals in stolen goods and secrets",
+      "moving a hot item too dangerous to keep",
+      "who knows the price of every face in the city",
+      "skimming from the guild and praying no one notices",
+      "with a buyer for anything — no questions asked",
+      "hunted by a former partner gone straight",
+      "guarding a list that could topple the guild",
+      "who trades in favors more than in coin",
+    ],
   },
   {
     label: "Temple acolyte",
-    values: {
-      prompt: "A devout temple acolyte wrestling with a crisis of faith",
-      locationType: "Temple",
-      tone: "Earnest",
-    },
+    base: "temple acolyte",
+    locationType: "Temple",
+    tones: ["Earnest", "Devout", "Troubled", "Gentle"],
+    traits: [
+      "devout",
+      "wide-eyed",
+      "soft-spoken",
+      "doubting",
+      "fervent",
+      "gentle",
+      "sleepless",
+      "dutiful",
+    ],
+    hooks: [
+      "wrestling with a crisis of faith",
+      "who witnessed something they can't explain",
+      "hiding a forbidden text in their cell",
+      "convinced the high priest is hiding something",
+      "praying for a sign that won't come",
+      "who tends the sick and asks nothing in return",
+      "haunted by a vision of what is to come",
+      "torn between their vows and a forbidden love",
+    ],
   },
   {
     label: "Noble heir",
-    values: {
-      prompt: "A spoiled noble heir desperate to prove themselves",
-      locationType: "Manor",
-      tone: "Haughty",
-    },
+    base: "noble heir",
+    locationType: "Manor",
+    tones: ["Haughty", "Aloof", "Ambitious", "Petulant"],
+    traits: [
+      "spoiled",
+      "restless",
+      "sharp-tongued",
+      "naive",
+      "ambitious",
+      "sheltered",
+      "reckless",
+      "charming",
+    ],
+    hooks: [
+      "desperate to prove themselves",
+      "secretly fleeing an arranged marriage",
+      "who gambled away the family fortune",
+      "quietly plotting against their own house",
+      "chasing the adventure their parents forbid",
+      "hiding a scandal that could ruin everything",
+      "convinced they're heir to far more than a title",
+      "who keeps trusting all the wrong friends",
+    ],
   },
 ];
+
+export const NPC_PRESETS: Preset<NpcPreset>[] = NPC_THEMES.map((t) => ({
+  label: t.label,
+  roll: () => ({
+    prompt: `A ${randomItem(t.traits)} ${t.base} ${randomItem(t.hooks)}`,
+    locationType: t.locationType,
+    tone: randomItem(t.tones),
+  }),
+}));
+
+// --- Encounter presets ----------------------------------------------------
 
 export type EncounterDifficulty = "easy" | "medium" | "hard" | "deadly";
 export const ENCOUNTER_DIFFICULTIES: readonly EncounterDifficulty[] = [
@@ -178,74 +357,214 @@ export type EncounterPreset = {
   difficulty: EncounterDifficulty;
 };
 
-export const ENCOUNTER_PRESETS: Preset<EncounterPreset>[] = [
-  { label: "Forest ambush", values: { terrain: "forest", difficulty: "medium" } },
-  { label: "Dungeon delve", values: { terrain: "dungeon", difficulty: "hard" } },
-  { label: "Swamp horror", values: { terrain: "swamp", difficulty: "deadly" } },
+type EncounterTheme = {
+  label: string;
+  terrains: readonly string[];
+  difficulties: readonly EncounterDifficulty[];
+};
+
+const ENCOUNTER_THEMES: readonly EncounterTheme[] = [
+  {
+    label: "Forest ambush",
+    terrains: [
+      "a dense pine forest",
+      "an ancient overgrown wood",
+      "a misty woodland trail",
+      "a sun-dappled forest glade",
+    ],
+    difficulties: ["easy", "medium", "hard"],
+  },
+  {
+    label: "Dungeon delve",
+    terrains: [
+      "a crumbling dungeon",
+      "a flooded dungeon level",
+      "a trap-laden dungeon vault",
+      "a forgotten dungeon complex",
+    ],
+    difficulties: ["medium", "hard", "deadly"],
+  },
+  {
+    label: "Swamp horror",
+    terrains: [
+      "a fetid swamp",
+      "a sunken bog",
+      "a mist-shrouded marsh",
+      "a leech-infested fen",
+    ],
+    difficulties: ["hard", "deadly"],
+  },
   {
     label: "Mountain pass",
-    values: { terrain: "mountain pass", difficulty: "medium" },
+    terrains: [
+      "a windswept mountain pass",
+      "a narrow cliffside trail",
+      "a snowbound high pass",
+      "a rockslide-choked ravine",
+    ],
+    difficulties: ["easy", "medium", "hard"],
   },
   {
     label: "Coastal raid",
-    values: { terrain: "coastal cliffs", difficulty: "hard" },
+    terrains: [
+      "storm-battered coastal cliffs",
+      "a rocky tidal cove",
+      "a wreck-strewn shoreline",
+      "windswept sea cliffs",
+    ],
+    difficulties: ["medium", "hard"],
   },
   {
     label: "Desert ruins",
-    values: { terrain: "desert ruins", difficulty: "medium" },
+    terrains: [
+      "sand-choked desert ruins",
+      "a sun-scorched ruined temple",
+      "a half-buried desert tomb",
+      "dune-swept crumbling ruins",
+    ],
+    difficulties: ["medium", "hard"],
   },
   {
     label: "Frozen tundra",
-    values: { terrain: "frozen tundra", difficulty: "hard" },
+    terrains: [
+      "a howling frozen tundra",
+      "an icebound wasteland",
+      "a blizzard-swept plain",
+      "the cracking edge of a glacier",
+    ],
+    difficulties: ["medium", "hard", "deadly"],
   },
   {
     label: "City alley brawl",
-    values: { terrain: "city streets", difficulty: "easy" },
+    terrains: [
+      "a cramped city alley",
+      "crowded market streets",
+      "a rain-slick back alley",
+      "a torchlit slum district",
+    ],
+    difficulties: ["easy", "medium"],
   },
 ];
+
+export const ENCOUNTER_PRESETS: Preset<EncounterPreset>[] = ENCOUNTER_THEMES.map(
+  (t) => ({
+    label: t.label,
+    roll: () => ({
+      terrain: randomItem(t.terrains),
+      difficulty: randomItem(t.difficulties),
+    }),
+  }),
+);
+
+// --- Hook presets ---------------------------------------------------------
 
 export type HookPreset = { theme: string };
 
-export const HOOK_PRESETS: Preset<HookPreset>[] = [
+const HOOK_THEMES: readonly { label: string; themes: readonly string[] }[] = [
   {
     label: "Political intrigue",
-    values: { theme: "Political intrigue and betrayal among rival noble houses" },
+    themes: [
+      "Political intrigue and betrayal among rival noble houses",
+      "A web of blackmail tightening around the royal court",
+      "A succession crisis as a dying ruler names no heir",
+      "A forged treaty meant to spark a war",
+      "Assassins moving against an outspoken senator",
+      "A spy ring selling secrets to a foreign power",
+      "A rigged election dividing a once-proud city",
+    ],
   },
   {
     label: "Ancient evil stirs",
-    values: { theme: "An ancient evil long sealed away begins to stir" },
+    themes: [
+      "An ancient evil long sealed away begins to stir",
+      "A slumbering titan whose dreams warp the land",
+      "Cracks spreading across a prison older than memory",
+      "An eclipse heralding a forgotten god's return",
+      "A relic awakening with a hunger for souls",
+      "Whispers leaking from a tomb that should have stayed shut",
+      "A blight creeping out from a buried temple",
+    ],
   },
   {
     label: "Missing persons",
-    values: {
-      theme: "A string of mysterious disappearances in a frightened town",
-    },
+    themes: [
+      "A string of mysterious disappearances in a frightened town",
+      "Children vanishing from their beds without a trace",
+      "An entire village gone silent overnight",
+      "Travelers who never arrive at the next town",
+      "A search party that went looking and never returned",
+      "People returning home... but somehow wrong",
+      "Fresh graves dug for those still living",
+    ],
   },
   {
     label: "Cult uprising",
-    values: { theme: "A secret cult working to summon their dark patron" },
+    themes: [
+      "A secret cult working to summon their dark patron",
+      "Robed figures recruiting the town's most desperate",
+      "A charismatic prophet promising salvation for a price",
+      "Ritual sites appearing at the city's edges",
+      "A cult that has quietly infiltrated the local watch",
+      "Sacrifices timed to a coming blood moon",
+      "A heresy spreading faster than the temple can stop it",
+    ],
   },
   {
     label: "Daring heist",
-    values: { theme: "A daring heist against a heavily guarded vault" },
+    themes: [
+      "A daring heist against a heavily guarded vault",
+      "A one-night theft from a paranoid archmage",
+      "Stealing a crown jewel during a public festival",
+      "Breaking into a prison to free — or silence — a witness",
+      "Lifting a ledger that could topple a powerful guild",
+      "A con to swindle a corrupt merchant prince",
+      "Cracking a vault that has never once been breached",
+    ],
   },
   {
     label: "Cursed bloodline",
-    values: {
-      theme: "A cursed bloodline haunted by the sins of its ancestors",
-    },
+    themes: [
+      "A cursed bloodline haunted by the sins of its ancestors",
+      "An heir who transforms under the full moon",
+      "A family portrait whose subjects keep dying",
+      "A debt to a fiend coming due across generations",
+      "A manor that claims one heir in every age",
+      "A birthmark that marks its bearer for doom",
+      "An inheritance that no one dares to claim",
+    ],
   },
   {
     label: "War on the horizon",
-    values: { theme: "Two nations sliding toward an inevitable war" },
+    themes: [
+      "Two nations sliding toward an inevitable war",
+      "A border skirmish threatening to ignite a continent",
+      "Mercenary companies massing for an unknown patron",
+      "A peace summit one betrayal away from collapse",
+      "A stolen heir used as a pretext for invasion",
+      "Refugees fleeing an army no one can name",
+      "A warlord uniting the savage frontier tribes",
+    ],
   },
   {
     label: "Planar rift",
-    values: {
-      theme: "A tear in reality leaking creatures from another plane",
-    },
+    themes: [
+      "A tear in reality leaking creatures from another plane",
+      "A town slowly slipping into the Feywild",
+      "Devils bargaining through a crack in the world",
+      "Nights where the dead walk as the veil thins",
+      "A storm that drops impossible things from the sky",
+      "A door that opens onto a different world each dawn",
+      "Elemental chaos bleeding into the material plane",
+    ],
   },
 ];
+
+export const HOOK_PRESETS: Preset<HookPreset>[] = HOOK_THEMES.map((t) => ({
+  label: t.label,
+  roll: () => ({ theme: randomItem(t.themes) }),
+}));
+
+// --- Settlement presets ---------------------------------------------------
 
 export type SettlementSizeValue =
   | "hamlet"
@@ -266,66 +585,105 @@ export type SettlementPreset = {
   size: SettlementSizeValue;
 };
 
-export const SETTLEMENT_PRESETS: Preset<SettlementPreset>[] = [
+type SettlementTheme = {
+  label: string;
+  descriptions: readonly string[];
+  sizes: readonly SettlementSizeValue[];
+};
+
+const SETTLEMENT_THEMES: readonly SettlementTheme[] = [
   {
     label: "Fishing village",
-    values: {
-      description: "A frosty fishing village clinging to a northern fjord",
-      size: "village",
-    },
+    descriptions: [
+      "A frosty fishing village clinging to a northern fjord",
+      "A weather-beaten fishing village of salt and netting",
+      "A sleepy fishing village where gulls outnumber folk",
+      "A fishing village wary of what the tide drags in",
+    ],
+    sizes: ["hamlet", "village"],
   },
   {
     label: "Trade town",
-    values: {
-      description: "A bustling crossroads trade town where every road meets",
-      size: "town",
-    },
+    descriptions: [
+      "A bustling crossroads trade town where every road meets",
+      "A prosperous trade town grown fat on caravan tolls",
+      "A trade town where a dozen tongues haggle at once",
+      "A trade town quietly run by its merchant guilds",
+    ],
+    sizes: ["town", "city"],
   },
   {
     label: "Mining outpost",
-    values: {
-      description: "A rough mining outpost carved into a mountainside",
-      size: "hamlet",
-    },
+    descriptions: [
+      "A rough mining outpost carved into a mountainside",
+      "A soot-stained mining outpost dug far too deep",
+      "A mining outpost guarding a nearly played-out vein",
+      "A mining outpost that struck something it shouldn't have",
+    ],
+    sizes: ["hamlet", "village"],
   },
   {
     label: "Capital city",
-    values: {
-      description:
-        "A sprawling capital city of marble spires and crowded markets",
-      size: "city",
-    },
+    descriptions: [
+      "A sprawling capital city of marble spires and crowded markets",
+      "A proud capital city ringed by ancient walls",
+      "A capital city where intrigue fills every hall",
+      "A capital city straining under its own grandeur",
+    ],
+    sizes: ["city", "metropolis"],
   },
   {
     label: "Forest hamlet",
-    values: {
-      description: "A secluded hamlet hidden deep within an ancient forest",
-      size: "hamlet",
-    },
+    descriptions: [
+      "A secluded hamlet hidden deep within an ancient forest",
+      "A forest hamlet that stubbornly keeps to the old ways",
+      "A hamlet of woodcutters wary of the deep wood",
+      "A moss-roofed hamlet half-swallowed by the trees",
+    ],
+    sizes: ["hamlet", "village"],
   },
   {
     label: "Desert oasis",
-    values: {
-      description:
-        "A sun-baked oasis town surviving on a single sacred spring",
-      size: "town",
-    },
+    descriptions: [
+      "A sun-baked oasis town surviving on a single sacred spring",
+      "A caravan oasis where every drop of water is rationed",
+      "An oasis town built atop forgotten ruins",
+      "An oasis town that bows to no desert warlord",
+    ],
+    sizes: ["village", "town"],
   },
   {
     label: "Port metropolis",
-    values: {
-      description: "A teeming port metropolis ruled by merchant princes",
-      size: "metropolis",
-    },
+    descriptions: [
+      "A teeming port metropolis ruled by merchant princes",
+      "A fog-wreathed port metropolis of a thousand ships",
+      "A port metropolis where the docks never sleep",
+      "A port metropolis riddled with smugglers' tunnels",
+    ],
+    sizes: ["city", "metropolis"],
   },
   {
     label: "Border fortress",
-    values: {
-      description: "A grim border fortress town bracing for invasion",
-      size: "town",
-    },
+    descriptions: [
+      "A grim border fortress town bracing for invasion",
+      "A border fortress town that has never known peace",
+      "A fortress town watching a restless frontier",
+      "A border fortress town swollen with refugees",
+    ],
+    sizes: ["town", "city"],
   },
 ];
+
+export const SETTLEMENT_PRESETS: Preset<SettlementPreset>[] =
+  SETTLEMENT_THEMES.map((t) => ({
+    label: t.label,
+    roll: () => ({
+      description: randomItem(t.descriptions),
+      size: randomItem(t.sizes),
+    }),
+  }));
+
+// --- Map presets ----------------------------------------------------------
 
 export type MapSizeValue = "small" | "medium" | "large";
 export const MAP_SIZE_VALUES: readonly MapSizeValue[] = [
@@ -340,74 +698,114 @@ export type MapPreset = {
   environment?: string;
 };
 
-export const MAP_PRESETS: Preset<MapPreset>[] = [
+type MapTheme = {
+  label: string;
+  descriptions: readonly string[];
+  environment: string;
+  sizes: readonly MapSizeValue[];
+};
+
+const MAP_THEMES: readonly MapTheme[] = [
   {
     label: "Goblin warren",
-    values: {
-      description: "A ruined goblin warren in a flooded cave system",
-      size: "medium",
-      environment: "cavern",
-    },
+    descriptions: [
+      "A ruined goblin warren in a flooded cave system",
+      "A reeking goblin warren of bone totems and traps",
+      "A goblin warren burrowed beneath old ruins",
+      "A goblin warren lit by guttering cookfires",
+    ],
+    environment: "cavern",
+    sizes: ["medium", "large"],
   },
   {
     label: "Ancient crypt",
-    values: {
-      description:
-        "A torch-lit crypt of forgotten kings, sealed for centuries",
-      size: "medium",
-      environment: "crypt",
-    },
+    descriptions: [
+      "A torch-lit crypt of forgotten kings, sealed for centuries",
+      "A cobwebbed crypt where the dead refuse to rest",
+      "A flooded crypt of cracked and toppled sarcophagi",
+      "A crypt whose halls seem to rearrange in the dark",
+    ],
+    environment: "crypt",
+    sizes: ["small", "medium"],
   },
   {
     label: "Forest clearing",
-    values: {
-      description:
-        "A moonlit forest clearing around a ring of standing stones",
-      size: "small",
-      environment: "forest",
-    },
+    descriptions: [
+      "A moonlit forest clearing around a ring of standing stones",
+      "A fog-laced clearing where the trees lean inward",
+      "A forest clearing scarred by an old battle",
+      "A clearing around a spring the locals fear",
+    ],
+    environment: "forest",
+    sizes: ["small", "medium"],
   },
   {
     label: "Bandit camp",
-    values: {
-      description: "A fortified bandit camp behind a wooden palisade",
-      size: "medium",
-      environment: "wilderness",
-    },
+    descriptions: [
+      "A fortified bandit camp behind a wooden palisade",
+      "A bandit camp of patched tents and stolen goods",
+      "A bandit camp straddling a vital trade road",
+      "A bandit camp clinging to a ruined watchtower",
+    ],
+    environment: "wilderness",
+    sizes: ["medium", "large"],
   },
   {
     label: "Wizard's tower",
-    values: {
-      description: "The cluttered upper chamber of a mad wizard's tower",
-      size: "small",
-      environment: "interior",
-    },
+    descriptions: [
+      "The cluttered upper chamber of a mad wizard's tower",
+      "A wizard's tower humming with unstable magic",
+      "A wizard's study choked with books and beakers",
+      "A wizard's tower where rooms defy their own walls",
+    ],
+    environment: "interior",
+    sizes: ["small", "medium"],
   },
   {
     label: "Frozen cavern",
-    values: {
-      description: "A glittering ice cavern with treacherous frozen pools",
-      size: "medium",
-      environment: "cavern",
-    },
+    descriptions: [
+      "A glittering ice cavern with treacherous frozen pools",
+      "An ice cavern echoing with distant, ominous cracks",
+      "A frozen cavern entombing something very ancient",
+      "An ice cavern of blue light and brittle bridges",
+    ],
+    environment: "cavern",
+    sizes: ["medium", "large"],
   },
   {
     label: "Dragon's lair",
-    values: {
-      description: "A vast volcanic cavern serving as a dragon's lair",
-      size: "large",
-      environment: "cavern",
-    },
+    descriptions: [
+      "A vast volcanic cavern serving as a dragon's lair",
+      "A dragon's lair heaped with scorched treasure",
+      "A dragon's lair of sulfur vents and bone piles",
+      "A cliffside dragon's lair open to the open sky",
+    ],
+    environment: "cavern",
+    sizes: ["large"],
   },
   {
     label: "Castle courtyard",
-    values: {
-      description: "A grand castle courtyard ringed by battlements",
-      size: "large",
-      environment: "exterior",
-    },
+    descriptions: [
+      "A grand castle courtyard ringed by high battlements",
+      "A castle courtyard set for a tense parley",
+      "A storm-lashed castle courtyard under siege",
+      "A moonlit courtyard with far too many shadows",
+    ],
+    environment: "exterior",
+    sizes: ["medium", "large"],
   },
 ];
+
+export const MAP_PRESETS: Preset<MapPreset>[] = MAP_THEMES.map((t) => ({
+  label: t.label,
+  roll: () => ({
+    description: randomItem(t.descriptions),
+    size: randomItem(t.sizes),
+    environment: t.environment,
+  }),
+}));
+
+// --- Treasure presets -----------------------------------------------------
 
 export type TreasureTierValue = "0-4" | "5-10" | "11-16" | "17+";
 export const TREASURE_TIER_VALUES: readonly TreasureTierValue[] = [
@@ -419,49 +817,106 @@ export const TREASURE_TIER_VALUES: readonly TreasureTierValue[] = [
 
 export type TreasurePreset = { tier: TreasureTierValue; theme: string };
 
-export const TREASURE_PRESETS: Preset<TreasurePreset>[] = [
+type TreasureTheme = {
+  label: string;
+  themes: readonly string[];
+  tiers: readonly TreasureTierValue[];
+};
+
+const TREASURE_THEMES: readonly TreasureTheme[] = [
   {
     label: "Pirate's cache",
-    values: { tier: "5-10", theme: "A drowned pirate's barnacle-crusted cache" },
+    themes: [
+      "A drowned pirate's barnacle-crusted cache",
+      "A pirate captain's deeply buried sea-chest",
+      "A smuggler's cache hidden in a sea cave",
+      "Plunder spilled from a sunken galleon",
+    ],
+    tiers: ["0-4", "5-10"],
   },
   {
     label: "Dragon's hoard",
-    values: { tier: "17+", theme: "A legendary dragon's mountainous hoard" },
+    themes: [
+      "A legendary dragon's mountainous hoard",
+      "A wyrm's hoard heaped up over centuries",
+      "A dragon's hoard bound by ancient wards",
+      "A hoard of scorched crowns and melted gold",
+    ],
+    tiers: ["11-16", "17+"],
   },
   {
     label: "Goblin loot",
-    values: { tier: "0-4", theme: "A grubby pile of goblin plunder" },
+    themes: [
+      "A grubby pile of goblin plunder",
+      "A goblin warlord's stolen trinkets",
+      "A goblin stash of shiny odds and ends",
+      "Loot the goblins raided from a caravan",
+    ],
+    tiers: ["0-4"],
   },
   {
     label: "Noble's vault",
-    values: {
-      tier: "11-16",
-      theme: "A noble family's hidden vault of heirlooms",
-    },
+    themes: [
+      "A noble family's hidden vault of heirlooms",
+      "The sealed vault of a disgraced noble house",
+      "A locked vault of jewels and old deeds",
+      "A noble's vault hidden from hungry creditors",
+    ],
+    tiers: ["11-16", "17+"],
   },
   {
     label: "Tomb treasure",
-    values: { tier: "11-16", theme: "Funerary treasures from an ancient tomb" },
+    themes: [
+      "Funerary treasures from an ancient tomb",
+      "The grave-goods of a long-forgotten king",
+      "Offerings sealed within a royal tomb",
+      "Burial wealth cursed to its keeper",
+    ],
+    tiers: ["5-10", "11-16"],
   },
   {
     label: "Wizard's reagents",
-    values: {
-      tier: "5-10",
-      theme: "A wizard's trove of rare reagents and curios",
-    },
+    themes: [
+      "A wizard's trove of rare reagents and curios",
+      "A mage's locked cabinet of strange oddments",
+      "A wizard's stash of scrolls and components",
+      "An alchemist's shelf of priceless ingredients",
+    ],
+    tiers: ["5-10", "11-16"],
   },
   {
     label: "Cult offerings",
-    values: {
-      tier: "5-10",
-      theme: "Dark offerings hoarded by a forgotten cult",
-    },
+    themes: [
+      "Dark offerings hoarded by a forgotten cult",
+      "Tithes gathered at a hidden shrine",
+      "A cult's reliquary of unholy relics",
+      "Sacrificial wealth piled before a grim idol",
+    ],
+    tiers: ["5-10", "11-16"],
   },
   {
     label: "Bandit stash",
-    values: { tier: "0-4", theme: "A bandit gang's stolen stash" },
+    themes: [
+      "A bandit gang's pooled stolen stash",
+      "A highwayman's carefully hidden loot",
+      "A bandit camp's heap of plunder",
+      "Stolen goods waiting on a fence",
+    ],
+    tiers: ["0-4", "5-10"],
   },
 ];
+
+export const TREASURE_PRESETS: Preset<TreasurePreset>[] = TREASURE_THEMES.map(
+  (t) => ({
+    label: t.label,
+    roll: () => ({
+      theme: randomItem(t.themes),
+      tier: randomItem(t.tiers),
+    }),
+  }),
+);
+
+// --- Trap presets ---------------------------------------------------------
 
 export type TrapSeverityValue = "setback" | "dangerous" | "deadly";
 export const TRAP_SEVERITY_VALUES: readonly TrapSeverityValue[] = [
@@ -472,64 +927,104 @@ export const TRAP_SEVERITY_VALUES: readonly TrapSeverityValue[] = [
 
 export type TrapPreset = { prompt: string; severity: TrapSeverityValue };
 
-export const TRAP_PRESETS: Preset<TrapPreset>[] = [
+type TrapTheme = {
+  label: string;
+  prompts: readonly string[];
+  severities: readonly TrapSeverityValue[];
+};
+
+const TRAP_THEMES: readonly TrapTheme[] = [
   {
     label: "Spiked pit",
-    values: {
-      prompt: "A concealed spiked pit beneath loose floorboards",
-      severity: "dangerous",
-    },
+    prompts: [
+      "A concealed spiked pit beneath loose floorboards",
+      "A camouflaged pit lined with rusted spikes",
+      "A pit trap hidden under a false rug",
+      "A deep spiked pit sprung by a pressure plate",
+    ],
+    severities: ["dangerous", "deadly"],
   },
   {
     label: "Poison darts",
-    values: {
-      prompt: "Pressure-plate poison darts lining a narrow hall",
-      severity: "dangerous",
-    },
+    prompts: [
+      "Pressure-plate poison darts lining a narrow hall",
+      "Hidden slots that spit venom-tipped needles",
+      "A tripwire loosing a volley of poison darts",
+      "Wall holes spraying darts across a doorway",
+    ],
+    severities: ["setback", "dangerous"],
   },
   {
     label: "Collapsing bridge",
-    values: {
-      prompt: "A rope bridge rigged to collapse over a chasm",
-      severity: "deadly",
-    },
+    prompts: [
+      "A rope bridge rigged to collapse over a chasm",
+      "A stone bridge weakened to give way underfoot",
+      "A bridge whose planks drop into a deep ravine",
+      "A collapsing span over a rushing torrent",
+    ],
+    severities: ["dangerous", "deadly"],
   },
   {
     label: "Flame jets",
-    values: {
-      prompt: "Hidden nozzles that gout flame across a corridor",
-      severity: "deadly",
-    },
+    prompts: [
+      "Hidden nozzles that gout flame across a corridor",
+      "Floor vents that erupt in roaring gouts of fire",
+      "A rune-triggered wall of searing flame",
+      "Jets of fire timed to a marching rhythm",
+    ],
+    severities: ["dangerous", "deadly"],
   },
   {
     label: "Swinging blade",
-    values: {
-      prompt: "A pendulum blade triggered by a tripwire",
-      severity: "dangerous",
-    },
+    prompts: [
+      "A pendulum blade triggered by a tripwire",
+      "Scything blades that sweep a narrow hall",
+      "A blade trap hidden within a doorway arch",
+      "Twin axes that swing down from the ceiling",
+    ],
+    severities: ["setback", "dangerous"],
   },
   {
     label: "Sleeping gas",
-    values: {
-      prompt: "A sealed room that floods with sleeping gas",
-      severity: "setback",
-    },
+    prompts: [
+      "A sealed room that floods with sleeping gas",
+      "Vents releasing a thick soporific mist",
+      "A chest that bursts with knockout fumes",
+      "A corridor that slowly fills with sweet gas",
+    ],
+    severities: ["setback", "dangerous"],
   },
   {
     label: "Crushing walls",
-    values: {
-      prompt: "Walls that slowly grind inward to crush intruders",
-      severity: "deadly",
-    },
+    prompts: [
+      "Walls that slowly grind inward to crush intruders",
+      "A room whose ceiling descends like a press",
+      "Walls closing to seal and crush the unwary",
+      "A shrinking chamber with no obvious exit",
+    ],
+    severities: ["dangerous", "deadly"],
   },
   {
     label: "Alarm rune",
-    values: {
-      prompt: "A glowing rune that shrieks and summons guards",
-      severity: "setback",
-    },
+    prompts: [
+      "A glowing rune that shrieks and summons guards",
+      "A glyph that wails the moment it is crossed",
+      "A warding rune that alerts the whole keep",
+      "A silent alarm that calls in reinforcements",
+    ],
+    severities: ["setback", "dangerous"],
   },
 ];
+
+export const TRAP_PRESETS: Preset<TrapPreset>[] = TRAP_THEMES.map((t) => ({
+  label: t.label,
+  roll: () => ({
+    prompt: randomItem(t.prompts),
+    severity: randomItem(t.severities),
+  }),
+}));
+
+// --- Table presets --------------------------------------------------------
 
 export type TableTypeValue = "random-encounter" | "travel-event" | "weather";
 export const TABLE_TYPE_VALUES: readonly TableTypeValue[] = [
@@ -541,116 +1036,200 @@ export const TABLE_DIE_VALUES = [8, 12, 20] as const;
 
 export type TablePreset = { region: string; tableType: TableTypeValue };
 
-export const TABLE_PRESETS: Preset<TablePreset>[] = [
+type TableTheme = {
+  label: string;
+  regions: readonly string[];
+  tableTypes: readonly TableTypeValue[];
+};
+
+const TABLE_THEMES: readonly TableTheme[] = [
   {
     label: "Mountain passes",
-    values: {
-      region: "The Stonefang mountain passes",
-      tableType: "random-encounter",
-    },
+    regions: [
+      "The Stonefang mountain passes",
+      "The wind-scoured Cragspine passes",
+      "The treacherous Frosthorn switchbacks",
+      "The avalanche-prone Greypeak trail",
+    ],
+    tableTypes: ["random-encounter", "weather"],
   },
   {
     label: "Forest road",
-    values: {
-      region: "The old forest road through the Whisperwood",
-      tableType: "travel-event",
-    },
+    regions: [
+      "The old forest road through the Whisperwood",
+      "The overgrown Thornwild track",
+      "The shaded Elderleaf trade road",
+      "The haunted path through Gloomwood",
+    ],
+    tableTypes: ["travel-event", "random-encounter"],
   },
   {
     label: "Coastal storms",
-    values: { region: "The storm-lashed Saltmist coast", tableType: "weather" },
+    regions: [
+      "The storm-lashed Saltmist coast",
+      "The wreck-strewn Graveside shore",
+      "The squall-battered Tideglass cliffs",
+      "The fog-bound Mariner's Reach",
+    ],
+    tableTypes: ["weather", "travel-event"],
   },
   {
     label: "Desert crossing",
-    values: { region: "The scorching Ashen Waste", tableType: "travel-event" },
+    regions: [
+      "The scorching Ashen Waste",
+      "The shifting dunes of the Sunfall Desert",
+      "The bone-dry Embersand expanse",
+      "The mirage-haunted Glasslands",
+    ],
+    tableTypes: ["travel-event", "weather"],
   },
   {
     label: "Haunted marsh",
-    values: {
-      region: "The fog-choked Mournmire marsh",
-      tableType: "random-encounter",
-    },
+    regions: [
+      "The fog-choked Mournmire marsh",
+      "The wisp-lit depths of Blackfen",
+      "The sunken ruins of Sorrowmere",
+      "The leech-ridden Gloammarsh",
+    ],
+    tableTypes: ["random-encounter", "travel-event"],
   },
   {
     label: "City underbelly",
-    values: {
-      region: "The crime-ridden docks district",
-      tableType: "random-encounter",
-    },
+    regions: [
+      "The crime-ridden docks district",
+      "The lantern-lit thieves' quarter",
+      "The smoke-choked foundry slums",
+      "The tangled alleys of the Old Town",
+    ],
+    tableTypes: ["random-encounter", "travel-event"],
   },
   {
     label: "Frozen north",
-    values: {
-      region: "The frozen reaches beyond the Frostwall",
-      tableType: "weather",
-    },
+    regions: [
+      "The frozen reaches beyond the Frostwall",
+      "The blizzard-swept Hethland steppes",
+      "The ice-locked Rimecoast",
+      "The aurora-lit Whitewaste",
+    ],
+    tableTypes: ["weather", "random-encounter"],
   },
   {
     label: "Underdark tunnels",
-    values: {
-      region: "The lightless Underdark tunnels",
-      tableType: "random-encounter",
-    },
+    regions: [
+      "The lightless Underdark tunnels",
+      "The fungus-choked Deeproads",
+      "The echoing caverns below Mount Hald",
+      "The spider-haunted Gloomdeep",
+    ],
+    tableTypes: ["random-encounter", "travel-event"],
   },
 ];
+
+export const TABLE_PRESETS: Preset<TablePreset>[] = TABLE_THEMES.map((t) => ({
+  label: t.label,
+  roll: () => ({
+    region: randomItem(t.regions),
+    tableType: randomItem(t.tableTypes),
+  }),
+}));
+
+// --- Quest presets --------------------------------------------------------
 
 export type QuestPreset = { premise: string; tone?: string };
 
-export const QUEST_PRESETS: Preset<QuestPreset>[] = [
+type QuestTheme = {
+  label: string;
+  premises: readonly string[];
+  tones: readonly string[];
+};
+
+const QUEST_THEMES: readonly QuestTheme[] = [
   {
     label: "Cult summoning",
-    values: {
-      premise: "A cult is summoning a star-spawn beneath the city",
-      tone: "Grimdark",
-    },
+    premises: [
+      "A cult is summoning a star-spawn beneath the city",
+      "A cult races to finish a ritual before the blood moon",
+      "A doomsday cult has stolen the relics for a summoning",
+      "A cult seeks three keys to free their imprisoned god",
+    ],
+    tones: ["Grimdark", "Cosmic horror", "Apocalyptic"],
   },
   {
     label: "Stolen heirloom",
-    values: {
-      premise: "A noble's priceless heirloom has been stolen by a rival",
-      tone: "Intrigue",
-    },
+    premises: [
+      "A noble's priceless heirloom has been stolen by a rival",
+      "A treasured relic vanished the night of the grand gala",
+      "A family heirloom has resurfaced in a fence's shop",
+      "A stolen heirloom hides a secret worth killing for",
+    ],
+    tones: ["Intrigue", "Mystery", "Lighthearted"],
   },
   {
     label: "Rescue mission",
-    values: {
-      premise: "Villagers have been dragged off to a monster's lair",
-      tone: "Heroic",
-    },
+    premises: [
+      "Villagers have been dragged off to a monster's lair",
+      "A captured ally is held deep in an enemy stronghold",
+      "Miners are trapped behind a cave-in — with something else",
+      "Children were taken in the night by unknown raiders",
+    ],
+    tones: ["Heroic", "Gritty", "Tense"],
   },
   {
     label: "Dragon threat",
-    values: {
-      premise: "A young dragon has begun terrorizing the countryside",
-      tone: "Epic",
-    },
+    premises: [
+      "A young dragon has begun terrorizing the countryside",
+      "A dragon demands a ruinous tribute from the town",
+      "A wounded dragon has grown desperate and cruel",
+      "A dragon stirs after a century of deep slumber",
+    ],
+    tones: ["Epic", "Heroic", "Grim"],
   },
   {
     label: "Haunted manor",
-    values: {
-      premise: "A grand manor is plagued by a vengeful spirit",
-      tone: "Gothic horror",
-    },
+    premises: [
+      "A grand manor is plagued by a vengeful spirit",
+      "A manor's new owners are vanishing one by one",
+      "A haunted manor refuses to let its guests leave",
+      "An old manor's restless ghosts beg for justice",
+    ],
+    tones: ["Gothic horror", "Mystery", "Melancholy"],
   },
   {
     label: "Lost expedition",
-    values: {
-      premise: "An expedition into ancient ruins has gone silent",
-      tone: "Mystery",
-    },
+    premises: [
+      "An expedition into ancient ruins has gone silent",
+      "A research party vanished mapping the deep jungle",
+      "A lost expedition's last letter spoke of a discovery",
+      "A rescue team must find what the first one woke",
+    ],
+    tones: ["Mystery", "Exploration", "Ominous"],
   },
   {
     label: "Rebellion brewing",
-    values: {
-      premise: "An oppressed town is on the brink of open rebellion",
-      tone: "Gritty",
-    },
+    premises: [
+      "An oppressed town is on the brink of open rebellion",
+      "A tyrant's crushing new tax has pushed the people too far",
+      "Rebels need outsiders to spark their uprising",
+      "A rebellion needs hard proof of the lord's crimes",
+    ],
+    tones: ["Gritty", "Heroic", "Tragic"],
   },
   {
     label: "Planar incursion",
-    values: {
-      premise: "Fiends are slipping through a weakening planar seal",
-      tone: "Apocalyptic",
-    },
+    premises: [
+      "Fiends are slipping through a weakening planar seal",
+      "A rift is slowly pulling the town into another world",
+      "Elementals rampage where reality has torn open",
+      "Devils bargain for souls through a widening crack",
+    ],
+    tones: ["Apocalyptic", "Cosmic horror", "Epic"],
   },
 ];
+
+export const QUEST_PRESETS: Preset<QuestPreset>[] = QUEST_THEMES.map((t) => ({
+  label: t.label,
+  roll: () => ({
+    premise: randomItem(t.premises),
+    tone: randomItem(t.tones),
+  }),
+}));

@@ -96,19 +96,12 @@ import {
   randomInt,
   NPC_PRESETS,
   ENCOUNTER_PRESETS,
-  ENCOUNTER_TERRAINS,
-  ENCOUNTER_DIFFICULTIES,
   HOOK_PRESETS,
   SETTLEMENT_PRESETS,
-  SETTLEMENT_SIZE_VALUES,
   MAP_PRESETS,
-  MAP_SIZE_VALUES,
   TREASURE_PRESETS,
-  TREASURE_TIER_VALUES,
   TRAP_PRESETS,
-  TRAP_SEVERITY_VALUES,
   TABLE_PRESETS,
-  TABLE_TYPE_VALUES,
   TABLE_DIE_VALUES,
   QUEST_PRESETS,
   type NpcPreset,
@@ -205,7 +198,7 @@ function NpcGenerator() {
     setLocationType(v.locationType ?? "");
     setTone(v.tone ?? "");
   };
-  const handleRandom = () => applyPreset(randomItem(NPC_PRESETS).values);
+  const handleRandom = () => applyPreset(randomItem(NPC_PRESETS).roll());
 
   const handleGenerate = () => {
     if (!prompt.trim()) return;
@@ -383,8 +376,9 @@ function EncounterGenerator() {
     setDifficulty(v.difficulty);
   };
   const handleRandom = () => {
-    setTerrain(randomItem(ENCOUNTER_TERRAINS));
-    setDifficulty(randomItem(ENCOUNTER_DIFFICULTIES));
+    const preset = randomItem(ENCOUNTER_PRESETS).roll();
+    setTerrain(preset.terrain);
+    setDifficulty(preset.difficulty);
     setPartyLevel(String(randomInt(1, 15)));
     setPartySize(String(randomInt(3, 6)));
   };
@@ -589,7 +583,7 @@ function HookBoard() {
     queryClient.invalidateQueries({ queryKey: getListLibraryHooksQueryKey() });
 
   const applyPreset = (v: HookPreset) => setTheme(v.theme);
-  const handleRandom = () => applyPreset(randomItem(HOOK_PRESETS).values);
+  const handleRandom = () => applyPreset(randomItem(HOOK_PRESETS).roll());
 
   const handleGenerate = () => {
     if (!theme.trim()) return;
@@ -750,9 +744,9 @@ function SettlementGenerator() {
     setSize(v.size);
   };
   const handleRandom = () => {
-    const preset = randomItem(SETTLEMENT_PRESETS).values;
+    const preset = randomItem(SETTLEMENT_PRESETS).roll();
     setDescription(preset.description);
-    setSize(randomItem(SETTLEMENT_SIZE_VALUES));
+    setSize(preset.size);
   };
 
   const handleGenerate = () => {
@@ -1166,10 +1160,10 @@ function MapGenerator() {
     setEnvironment(v.environment ?? "");
   };
   const handleRandom = () => {
-    const preset = randomItem(MAP_PRESETS).values;
+    const preset = randomItem(MAP_PRESETS).roll();
     setDescription(preset.description);
     setEnvironment(preset.environment ?? "");
-    setSize(randomItem(MAP_SIZE_VALUES));
+    setSize(preset.size);
     setLevel(String(randomInt(1, 20)));
   };
 
@@ -1429,9 +1423,9 @@ function TreasureGenerator() {
     setTheme(v.theme);
   };
   const handleRandom = () => {
-    const preset = randomItem(TREASURE_PRESETS).values;
+    const preset = randomItem(TREASURE_PRESETS).roll();
     setTheme(preset.theme);
-    setTier(randomItem(TREASURE_TIER_VALUES));
+    setTier(preset.tier);
     setPartyLevel(String(randomInt(1, 20)));
   };
 
@@ -1664,9 +1658,9 @@ function TrapGenerator() {
     setSeverity(v.severity);
   };
   const handleRandom = () => {
-    const preset = randomItem(TRAP_PRESETS).values;
+    const preset = randomItem(TRAP_PRESETS).roll();
     setPrompt(preset.prompt);
-    setSeverity(randomItem(TRAP_SEVERITY_VALUES));
+    setSeverity(preset.severity);
     setPartyLevel(String(randomInt(1, 20)));
   };
 
@@ -1901,9 +1895,9 @@ function TableGenerator() {
     setTableType(v.tableType);
   };
   const handleRandom = () => {
-    const preset = randomItem(TABLE_PRESETS).values;
+    const preset = randomItem(TABLE_PRESETS).roll();
     setRegion(preset.region);
-    setTableType(randomItem(TABLE_TYPE_VALUES));
+    setTableType(preset.tableType);
     setDieSize(randomItem(TABLE_DIE_VALUES));
   };
 
@@ -2146,7 +2140,7 @@ function QuestGenerator() {
     setTone(v.tone ?? "");
   };
   const handleRandom = () => {
-    const preset = randomItem(QUEST_PRESETS).values;
+    const preset = randomItem(QUEST_PRESETS).roll();
     setPremise(preset.premise);
     setTone(preset.tone ?? "");
     setPartyLevel(String(randomInt(1, 20)));
