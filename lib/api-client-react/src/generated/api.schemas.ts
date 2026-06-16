@@ -1267,6 +1267,81 @@ export interface QuestSaveInput {
   rewards: string[];
 }
 
+export interface PuzzleSkillCheck {
+  skill: string;
+  dc: number;
+  purpose: string;
+}
+
+export interface GeneratedPuzzle {
+  name: string;
+  puzzleType: string;
+  difficulty: string;
+  theme: string;
+  setup: string;
+  solution: string;
+  hints: string[];
+  skillChecks: PuzzleSkillCheck[];
+  successOutcome: string;
+  failureConsequence: string;
+}
+
+export interface Puzzle {
+  id: string;
+  name: string;
+  puzzleType: string;
+  difficulty: string;
+  theme: string;
+  setup: string;
+  solution: string;
+  hints: string[];
+  skillChecks: PuzzleSkillCheck[];
+  successOutcome: string;
+  failureConsequence: string;
+  createdAt: string;
+}
+
+export type PuzzleGenerateInputDifficulty = typeof PuzzleGenerateInputDifficulty[keyof typeof PuzzleGenerateInputDifficulty];
+
+
+export const PuzzleGenerateInputDifficulty = {
+  easy: 'easy',
+  medium: 'medium',
+  hard: 'hard',
+} as const;
+
+export type PuzzleGenerateInputPuzzleType = typeof PuzzleGenerateInputPuzzleType[keyof typeof PuzzleGenerateInputPuzzleType];
+
+
+export const PuzzleGenerateInputPuzzleType = {
+  riddle: 'riddle',
+  mechanical: 'mechanical',
+  logic: 'logic',
+  environmental: 'environmental',
+  magical: 'magical',
+} as const;
+
+export interface PuzzleGenerateInput {
+  /** @minLength 1 */
+  prompt: string;
+  difficulty?: PuzzleGenerateInputDifficulty;
+  puzzleType?: PuzzleGenerateInputPuzzleType;
+}
+
+export interface PuzzleSaveInput {
+  /** @minLength 1 */
+  name: string;
+  puzzleType: string;
+  difficulty: string;
+  theme: string;
+  setup: string;
+  solution: string;
+  hints: string[];
+  skillChecks: PuzzleSkillCheck[];
+  successOutcome: string;
+  failureConsequence: string;
+}
+
 export interface BackgroundGenerateInput {
   race: string;
   className: string;

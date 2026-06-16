@@ -10,6 +10,7 @@ import {
   trapsTable,
   randomTablesTable,
   questsTable,
+  puzzlesTable,
   gameMapsTable,
   mapTokensTable,
 } from "@workspace/db";
@@ -66,6 +67,12 @@ import {
   GenerateLibraryQuestBody,
   GenerateLibraryQuestResponse,
   DeleteLibraryQuestParams,
+  ListLibraryPuzzlesResponse,
+  ListLibraryPuzzlesResponseItem,
+  SaveLibraryPuzzleBody,
+  GenerateLibraryPuzzleBody,
+  GenerateLibraryPuzzleResponse,
+  DeleteLibraryPuzzleParams,
 } from "@workspace/api-zod";
 import { generateImageBuffer } from "@workspace/integrations-openai-ai-server";
 import { currentUserId, provisionUser } from "../lib/auth";
@@ -79,6 +86,7 @@ import {
   toApiTrap,
   toApiTable,
   toApiQuest,
+  toApiPuzzle,
 } from "../lib/dnd/mappers";
 import { ObjectStorageService } from "../lib/objectStorage";
 import { AiError } from "../lib/ai";
@@ -92,6 +100,7 @@ import {
   generateTrap,
   generateRandomTable,
   generateQuest,
+  generatePuzzle,
   buildMapBackgroundPrompt,
   buildMonsterTokenPrompt,
 } from "../lib/ai/gm";
@@ -996,6 +1005,85 @@ router.delete("/library/quests/:questId", async (req, res): Promise<void> => {
     return;
   }
   await db.delete(questsTable).where(eq(questsTable.id, row.id));
+  res.sendStatus(204);
+});
+
+// --- Personal puzzle library ---------------------------------------------
+
+router.get("/library/puzzles", async (req, res): Promise<void> => {
+  const userId = currentUserId(req);
+  const rows = await db
+    .select()
+    .from(puzzlesTable)
+    .where(eq(puzzlesTable.ownerUserId, userId))
+    .orderBy(desc(puzzlesTable.createdAt));
+  res.json(ListLibraryPuzzlesResponse.parse(rows.map(toApiPuzzle)));
+});
+
+router.post("/library/puzzles/generate", async (req, res): Promise<void> => {
+  currentUserId(req);
+  const parsed = GenerateLibraryPuzzleBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  try {
+    const puzzle = await generatePuzzle({
+      prompt: parsed.data.prompt,
+      difficulty: parsed.data.difficulty || undefined,
+      puzzleType: parsed.data.puzzleType || undefined,
+    });
+    res.json(GenerateLibraryPuzzleResponse.parse(puzzle));
+  } catch (err) {
+    const { status, message } = aiErrorResponse(err);
+    res.status(status).json({ error: message });
+  }
+});
+
+router.post("/library/puzzles", async (req, res): Promise<void> => {
+  const userId = currentUserId(req);
+  const parsed = SaveLibraryPuzzleBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  await provisionUser(userId);
+  const d = parsed.data;
+  const [row] = await db
+    .insert(puzzlesTable)
+    .values({
+      ownerUserId: userId,
+      name: d.name,
+      puzzleType: d.puzzleType,
+      difficulty: d.difficulty,
+      theme: d.theme,
+      setup: d.setup,
+      solution: d.solution,
+      hints: d.hints,
+      skillChecks: d.skillChecks,
+      successOutcome: d.successOutcome,
+      failureConsequence: d.failureConsequence,
+    })
+    .returning();
+  res.status(201).json(ListLibraryPuzzlesResponseItem.parse(toApiPuzzle(row)));
+});
+
+router.delete("/library/puzzles/:puzzleId", async (req, res): Promise<void> => {
+  const userId = currentUserId(req);
+  const params = DeleteLibraryPuzzleParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const [row] = await db
+    .select()
+    .from(puzzlesTable)
+    .where(eq(puzzlesTable.id, params.data.puzzleId));
+  if (!row || row.ownerUserId !== userId) {
+    res.status(404).json({ error: "Puzzle not found" });
+    return;
+  }
+  await db.delete(puzzlesTable).where(eq(puzzlesTable.id, row.id));
   res.sendStatus(204);
 });
 

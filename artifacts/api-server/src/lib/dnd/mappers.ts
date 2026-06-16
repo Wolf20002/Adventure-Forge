@@ -15,6 +15,7 @@ import type {
   TrapRow,
   RandomTableRow,
   QuestRow,
+  PuzzleRow,
 } from "@workspace/db";
 import { computeDerived, type EquippedItem } from "./rules";
 import { attachStatBlocks, normalizeLoot } from "./statblocks";
@@ -304,6 +305,23 @@ export function toApiQuest(row: QuestRow) {
     antagonist: row.antagonist,
     stages: row.stages ?? [],
     rewards: row.rewards ?? [],
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+export function toApiPuzzle(row: PuzzleRow) {
+  return {
+    id: row.id,
+    name: row.name,
+    puzzleType: row.puzzleType,
+    difficulty: row.difficulty,
+    theme: row.theme,
+    setup: row.setup,
+    solution: row.solution,
+    hints: row.hints ?? [],
+    skillChecks: row.skillChecks ?? [],
+    successOutcome: row.successOutcome,
+    failureConsequence: row.failureConsequence,
     createdAt: row.createdAt.toISOString(),
   };
 }

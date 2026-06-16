@@ -1233,3 +1233,139 @@ export const QUEST_PRESETS: Preset<QuestPreset>[] = QUEST_THEMES.map((t) => ({
     tone: randomItem(t.tones),
   }),
 }));
+
+// --- Puzzle presets -------------------------------------------------------
+
+export type PuzzleDifficultyValue = "easy" | "medium" | "hard";
+export const PUZZLE_DIFFICULTY_VALUES: readonly PuzzleDifficultyValue[] = [
+  "easy",
+  "medium",
+  "hard",
+];
+
+export type PuzzleTypeValue =
+  | "riddle"
+  | "mechanical"
+  | "logic"
+  | "environmental"
+  | "magical";
+export const PUZZLE_TYPE_VALUES: readonly PuzzleTypeValue[] = [
+  "riddle",
+  "mechanical",
+  "logic",
+  "environmental",
+  "magical",
+];
+
+export type PuzzlePreset = {
+  prompt: string;
+  difficulty: PuzzleDifficultyValue;
+  puzzleType: PuzzleTypeValue;
+};
+
+type PuzzleTheme = {
+  label: string;
+  prompts: readonly string[];
+  difficulties: readonly PuzzleDifficultyValue[];
+  puzzleTypes: readonly PuzzleTypeValue[];
+};
+
+const PUZZLE_THEMES: readonly PuzzleTheme[] = [
+  {
+    label: "Sphinx's riddle",
+    prompts: [
+      "A stone sphinx bars the door until its riddle is answered",
+      "An ancient guardian poses a riddle in exchange for passage",
+      "A carved face whispers a riddle to any who approach the gate",
+      "A spectral sphinx demands the right answer or none may pass",
+    ],
+    difficulties: ["easy", "medium", "hard"],
+    puzzleTypes: ["riddle"],
+  },
+  {
+    label: "Pressure plates",
+    prompts: [
+      "A grid of pressure plates must be crossed in the correct order",
+      "Tiles light up in a sequence the party must repeat by stepping",
+      "A floor of runed plates only some of which are safe to tread",
+      "Stone tiles that must be weighted in the right pattern at once",
+    ],
+    difficulties: ["medium", "hard"],
+    puzzleTypes: ["mechanical", "logic"],
+  },
+  {
+    label: "Elemental locks",
+    prompts: [
+      "Four elemental sigils must be activated in the proper order",
+      "Braziers of fire, water, earth, and air must be lit just so",
+      "A door sealed by four elemental keys hidden around the room",
+      "Elemental crystals that must be matched to their pedestals",
+    ],
+    difficulties: ["medium", "hard"],
+    puzzleTypes: ["magical", "logic"],
+  },
+  {
+    label: "Mirror reflections",
+    prompts: [
+      "Mirrors must be rotated to bend a beam of light to its mark",
+      "A shaft of sunlight must be redirected to open a sealed vault",
+      "Reflective panels that route a magical ray across the chamber",
+      "A prism puzzle splitting light into colors to match locks",
+    ],
+    difficulties: ["medium", "hard"],
+    puzzleTypes: ["mechanical", "magical"],
+  },
+  {
+    label: "Weighted scales",
+    prompts: [
+      "A great scale must be balanced with the correct offerings",
+      "Statues hold scales that must be evened to unlock the way",
+      "Weights of unknown value must be balanced to open a door",
+      "A balance puzzle weighing truth against a feather of stone",
+    ],
+    difficulties: ["easy", "medium"],
+    puzzleTypes: ["logic", "mechanical"],
+  },
+  {
+    label: "Singing statues",
+    prompts: [
+      "Statues that must be made to sing the correct chord in turn",
+      "Musical pillars that play a tune the party must complete",
+      "Carved bards whose notes must be sounded in the right order",
+      "A chamber of chimes that opens only to the proper melody",
+    ],
+    difficulties: ["easy", "medium"],
+    puzzleTypes: ["logic", "magical"],
+  },
+  {
+    label: "Flooding chamber",
+    prompts: [
+      "A chamber slowly floods while the party works the valves",
+      "Water rises as the party races to solve the drainage puzzle",
+      "Sluice gates must be opened in sequence before the room fills",
+      "A sinking room whose pumps must be set right to escape",
+    ],
+    difficulties: ["medium", "hard"],
+    puzzleTypes: ["environmental", "mechanical"],
+  },
+  {
+    label: "Constellation map",
+    prompts: [
+      "A ceiling of stars must be aligned to a forgotten constellation",
+      "Glowing star-stones to be arranged into the correct sign",
+      "A planetarium whose orbs must mirror the night sky",
+      "Astral runes that must be lit to trace a hidden constellation",
+    ],
+    difficulties: ["medium", "hard"],
+    puzzleTypes: ["logic", "magical"],
+  },
+];
+
+export const PUZZLE_PRESETS: Preset<PuzzlePreset>[] = PUZZLE_THEMES.map((t) => ({
+  label: t.label,
+  roll: () => ({
+    prompt: randomItem(t.prompts),
+    difficulty: randomItem(t.difficulties),
+    puzzleType: randomItem(t.puzzleTypes),
+  }),
+}));

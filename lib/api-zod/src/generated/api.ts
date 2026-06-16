@@ -2942,6 +2942,92 @@ export const DeleteLibraryQuestParams = zod.object({
 
 
 /**
+ * @summary List saved puzzles in the personal library
+ */
+export const ListLibraryPuzzlesResponseItem = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "puzzleType": zod.string(),
+  "difficulty": zod.string(),
+  "theme": zod.string(),
+  "setup": zod.string(),
+  "solution": zod.string(),
+  "hints": zod.array(zod.string()),
+  "skillChecks": zod.array(zod.object({
+  "skill": zod.string(),
+  "dc": zod.number(),
+  "purpose": zod.string()
+})),
+  "successOutcome": zod.string(),
+  "failureConsequence": zod.string(),
+  "createdAt": zod.string()
+})
+export const ListLibraryPuzzlesResponse = zod.array(ListLibraryPuzzlesResponseItem)
+
+
+/**
+ * @summary Save a puzzle to the personal library
+ */
+
+
+
+export const SaveLibraryPuzzleBody = zod.object({
+  "name": zod.string().min(1),
+  "puzzleType": zod.string(),
+  "difficulty": zod.string(),
+  "theme": zod.string(),
+  "setup": zod.string(),
+  "solution": zod.string(),
+  "hints": zod.array(zod.string()),
+  "skillChecks": zod.array(zod.object({
+  "skill": zod.string(),
+  "dc": zod.number(),
+  "purpose": zod.string()
+})),
+  "successOutcome": zod.string(),
+  "failureConsequence": zod.string()
+})
+
+
+/**
+ * @summary Generate an encounter puzzle
+ */
+
+
+
+export const GenerateLibraryPuzzleBody = zod.object({
+  "prompt": zod.string().min(1),
+  "difficulty": zod.enum(['easy', 'medium', 'hard']).optional(),
+  "puzzleType": zod.enum(['riddle', 'mechanical', 'logic', 'environmental', 'magical']).optional()
+})
+
+export const GenerateLibraryPuzzleResponse = zod.object({
+  "name": zod.string(),
+  "puzzleType": zod.string(),
+  "difficulty": zod.string(),
+  "theme": zod.string(),
+  "setup": zod.string(),
+  "solution": zod.string(),
+  "hints": zod.array(zod.string()),
+  "skillChecks": zod.array(zod.object({
+  "skill": zod.string(),
+  "dc": zod.number(),
+  "purpose": zod.string()
+})),
+  "successOutcome": zod.string(),
+  "failureConsequence": zod.string()
+})
+
+
+/**
+ * @summary Remove a puzzle from the personal library
+ */
+export const DeleteLibraryPuzzleParams = zod.object({
+  "puzzleId": zod.coerce.string()
+})
+
+
+/**
  * @summary Generate a character backstory
  */
 export const GenerateBackgroundBody = zod.object({

@@ -1885,6 +1885,80 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
 
+  /library/puzzles:
+    get:
+      operationId: listLibraryPuzzles
+      tags: [library]
+      summary: List saved puzzles in the personal library
+      responses:
+        "200":
+          description: Puzzles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Puzzle"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: saveLibraryPuzzle
+      tags: [library]
+      summary: Save a puzzle to the personal library
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PuzzleSaveInput"
+      responses:
+        "201":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Puzzle"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /library/puzzles/generate:
+    post:
+      operationId: generateLibraryPuzzle
+      tags: [library]
+      summary: Generate an encounter puzzle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PuzzleGenerateInput"
+      responses:
+        "200":
+          description: Generated puzzle (not yet saved)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedPuzzle"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /library/puzzles/{puzzleId}:
+    delete:
+      operationId: deleteLibraryPuzzle
+      tags: [library]
+      summary: Remove a puzzle from the personal library
+      parameters:
+        - $ref: "#/components/parameters/PuzzleId"
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
   /characters/background:
     post:
       operationId: generateBackground
@@ -2421,6 +2495,12 @@ components:
         type: string
     QuestId:
       name: questId
+      in: path
+      required: true
+      schema:
+        type: string
+    PuzzleId:
+      name: puzzleId
       in: path
       required: true
       schema:
@@ -4497,6 +4577,118 @@ components:
           type: array
           items:
             type: string
+    PuzzleSkillCheck:
+      type: object
+      required: [skill, dc, purpose]
+      properties:
+        skill:
+          type: string
+        dc:
+          type: integer
+        purpose:
+          type: string
+    GeneratedPuzzle:
+      type: object
+      required: [name, puzzleType, difficulty, theme, setup, solution, hints, skillChecks, successOutcome, failureConsequence]
+      properties:
+        name:
+          type: string
+        puzzleType:
+          type: string
+        difficulty:
+          type: string
+        theme:
+          type: string
+        setup:
+          type: string
+        solution:
+          type: string
+        hints:
+          type: array
+          items:
+            type: string
+        skillChecks:
+          type: array
+          items:
+            $ref: "#/components/schemas/PuzzleSkillCheck"
+        successOutcome:
+          type: string
+        failureConsequence:
+          type: string
+    Puzzle:
+      type: object
+      required: [id, name, puzzleType, difficulty, theme, setup, solution, hints, skillChecks, successOutcome, failureConsequence, createdAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        puzzleType:
+          type: string
+        difficulty:
+          type: string
+        theme:
+          type: string
+        setup:
+          type: string
+        solution:
+          type: string
+        hints:
+          type: array
+          items:
+            type: string
+        skillChecks:
+          type: array
+          items:
+            $ref: "#/components/schemas/PuzzleSkillCheck"
+        successOutcome:
+          type: string
+        failureConsequence:
+          type: string
+        createdAt:
+          type: string
+    PuzzleGenerateInput:
+      type: object
+      required: [prompt]
+      properties:
+        prompt:
+          type: string
+          minLength: 1
+        difficulty:
+          type: string
+          enum: [easy, medium, hard]
+        puzzleType:
+          type: string
+          enum: [riddle, mechanical, logic, environmental, magical]
+    PuzzleSaveInput:
+      type: object
+      required: [name, puzzleType, difficulty, theme, setup, solution, hints, skillChecks, successOutcome, failureConsequence]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        puzzleType:
+          type: string
+        difficulty:
+          type: string
+        theme:
+          type: string
+        setup:
+          type: string
+        solution:
+          type: string
+        hints:
+          type: array
+          items:
+            type: string
+        skillChecks:
+          type: array
+          items:
+            $ref: "#/components/schemas/PuzzleSkillCheck"
+        successOutcome:
+          type: string
+        failureConsequence:
+          type: string
     BackgroundGenerateInput:
       type: object
       required: [race, className, personality, tone]

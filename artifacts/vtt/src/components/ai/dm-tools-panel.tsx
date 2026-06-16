@@ -35,6 +35,10 @@ import {
   useGenerateLibraryQuest,
   useSaveLibraryQuest,
   useDeleteLibraryQuest,
+  useListLibraryPuzzles,
+  useGenerateLibraryPuzzle,
+  useSaveLibraryPuzzle,
+  useDeleteLibraryPuzzle,
   getListLibraryNpcsQueryKey,
   getListLibraryEncountersQueryKey,
   getListLibraryHooksQueryKey,
@@ -44,10 +48,12 @@ import {
   getListLibraryTrapsQueryKey,
   getListLibraryTablesQueryKey,
   getListLibraryQuestsQueryKey,
+  getListLibraryPuzzlesQueryKey,
   type GeneratedTreasure,
   type GeneratedTrap,
   type GeneratedTable,
   type GeneratedQuest,
+  type GeneratedPuzzle,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -76,6 +82,7 @@ import {
   AlertTriangle,
   Dices,
   ScrollText,
+  Puzzle as PuzzleIcon,
 } from "lucide-react";
 import {
   aiErrorMessage,
@@ -104,6 +111,7 @@ import {
   TABLE_PRESETS,
   TABLE_DIE_VALUES,
   QUEST_PRESETS,
+  PUZZLE_PRESETS,
   type NpcPreset,
   type EncounterPreset,
   type HookPreset,
@@ -113,6 +121,7 @@ import {
   type TrapPreset,
   type TablePreset,
   type QuestPreset,
+  type PuzzlePreset,
 } from "./generator-presets";
 
 type Section =
@@ -124,7 +133,8 @@ type Section =
   | "treasure"
   | "traps"
   | "tables"
-  | "quests";
+  | "quests"
+  | "puzzles";
 
 export function DmToolsPanel() {
   const [section, setSection] = useState<Section>("npc");
@@ -139,6 +149,7 @@ export function DmToolsPanel() {
     { key: "traps", label: "Traps", icon: AlertTriangle },
     { key: "tables", label: "Tables", icon: Dices },
     { key: "quests", label: "Quests", icon: ScrollText },
+    { key: "puzzles", label: "Puzzles", icon: PuzzleIcon },
   ];
 
   return (
@@ -168,6 +179,7 @@ export function DmToolsPanel() {
         {section === "traps" && <TrapGenerator />}
         {section === "tables" && <TableGenerator />}
         {section === "quests" && <QuestGenerator />}
+        {section === "puzzles" && <PuzzleGenerator />}
       </div>
     </div>
   );
@@ -2295,6 +2307,280 @@ function QuestGenerator() {
               </Button>
             </div>
             <QuestDetails quest={quest as GeneratedQuest} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const PUZZLE_DIFFICULTIES = ["easy", "medium", "hard"] as const;
+const PUZZLE_TYPES = [
+  "riddle",
+  "mechanical",
+  "logic",
+  "environmental",
+  "magical",
+] as const;
+
+function PuzzleDetails({ puzzle }: { puzzle: GeneratedPuzzle }) {
+  return (
+    <div className="space-y-3 text-sm">
+      <div className="flex flex-wrap gap-2">
+        <span className="px-2 py-0.5 rounded-md bg-muted text-xs font-medium capitalize">
+          {puzzle.puzzleType}
+        </span>
+        <span className="px-2 py-0.5 rounded-md bg-muted text-xs font-medium capitalize">
+          {puzzle.difficulty}
+        </span>
+      </div>
+      <p>
+        <span className="font-semibold">Setup: </span>
+        {puzzle.setup}
+      </p>
+      <p>
+        <span className="font-semibold">Solution: </span>
+        {puzzle.solution}
+      </p>
+      {puzzle.hints.length > 0 && (
+        <div>
+          <p className="font-semibold">Hints</p>
+          <ol className="list-decimal pl-5 text-muted-foreground">
+            {puzzle.hints.map((h, i) => (
+              <li key={i}>{h}</li>
+            ))}
+          </ol>
+        </div>
+      )}
+      {puzzle.skillChecks.length > 0 && (
+        <div>
+          <p className="font-semibold">Skill Checks</p>
+          <ul className="list-disc pl-5 text-muted-foreground">
+            {puzzle.skillChecks.map((c, i) => (
+              <li key={i}>
+                <span className="font-medium text-foreground">
+                  {c.skill} (DC {c.dc})
+                </span>
+                {c.purpose ? ` — ${c.purpose}` : ""}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <p>
+        <span className="font-semibold">Success: </span>
+        {puzzle.successOutcome}
+      </p>
+      <p>
+        <span className="font-semibold">Failure: </span>
+        {puzzle.failureConsequence}
+      </p>
+    </div>
+  );
+}
+
+function PuzzleGenerator() {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const { data: puzzles } = useListLibraryPuzzles({
+    query: { queryKey: getListLibraryPuzzlesQueryKey() },
+  });
+  const generate = useGenerateLibraryPuzzle();
+  const save = useSaveLibraryPuzzle();
+  const remove = useDeleteLibraryPuzzle();
+
+  const [prompt, setPrompt] = useState("");
+  const [difficulty, setDifficulty] = useState<
+    (typeof PUZZLE_DIFFICULTIES)[number]
+  >("medium");
+  const [puzzleType, setPuzzleType] = useState<
+    (typeof PUZZLE_TYPES)[number]
+  >("riddle");
+  const [draft, setDraft] = useState<GeneratedPuzzle | null>(null);
+
+  const invalidate = () =>
+    queryClient.invalidateQueries({
+      queryKey: getListLibraryPuzzlesQueryKey(),
+    });
+
+  const applyPreset = (v: PuzzlePreset) => {
+    setPrompt(v.prompt);
+    setDifficulty(v.difficulty);
+    setPuzzleType(v.puzzleType);
+  };
+  const handleRandom = () => {
+    const preset = randomItem(PUZZLE_PRESETS).roll();
+    setPrompt(preset.prompt);
+    setDifficulty(preset.difficulty);
+    setPuzzleType(preset.puzzleType);
+  };
+
+  const handleGenerate = () => {
+    if (!prompt.trim()) return;
+    generate.mutate(
+      {
+        data: { prompt, difficulty, puzzleType },
+      },
+      {
+        onSuccess: (p) => setDraft(p as GeneratedPuzzle),
+        onError: (err) =>
+          toast({
+            title: "Could not generate puzzle",
+            description: aiErrorMessage(err),
+            variant: "destructive",
+          }),
+      },
+    );
+  };
+
+  const handleSaveDraft = () => {
+    if (!draft) return;
+    save.mutate(
+      { data: { ...draft } },
+      {
+        onSuccess: () => {
+          toast({ title: `${draft.name} saved to library` });
+          setDraft(null);
+          invalidate();
+        },
+      },
+    );
+  };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-xl font-serif font-semibold flex items-center gap-2">
+          <PuzzleIcon className="w-5 h-5 text-primary" /> Puzzle Generator
+        </h2>
+        <p className="text-sm text-muted-foreground mt-1">
+          Spin up a ready-to-run puzzle with hints, skill checks, and outcomes.
+        </p>
+      </div>
+
+      <div className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-4">
+        <PresetBar
+          presets={PUZZLE_PRESETS}
+          onPreset={applyPreset}
+          onRandom={handleRandom}
+        />
+        <div className="space-y-2">
+          <Label>Prompt</Label>
+          <Input
+            value={prompt}
+            onChange={(e) => setPrompt(e.target.value)}
+            placeholder="e.g. A stone sphinx bars the door until its riddle is answered"
+          />
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label>Difficulty</Label>
+            <Select
+              value={difficulty}
+              onValueChange={(v) =>
+                setDifficulty(v as (typeof PUZZLE_DIFFICULTIES)[number])
+              }
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {PUZZLE_DIFFICULTIES.map((d) => (
+                  <SelectItem key={d} value={d} className="capitalize">
+                    {d.charAt(0).toUpperCase() + d.slice(1)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label>Type</Label>
+            <Select
+              value={puzzleType}
+              onValueChange={(v) =>
+                setPuzzleType(v as (typeof PUZZLE_TYPES)[number])
+              }
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {PUZZLE_TYPES.map((t) => (
+                  <SelectItem key={t} value={t} className="capitalize">
+                    {t.charAt(0).toUpperCase() + t.slice(1)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        <Button
+          onClick={handleGenerate}
+          disabled={generate.isPending || !prompt.trim()}
+          className="gap-2"
+        >
+          {generate.isPending ? (
+            <Loader2 className="w-4 h-4 animate-spin" />
+          ) : (
+            <Sparkles className="w-4 h-4" />
+          )}
+          Generate Puzzle
+        </Button>
+      </div>
+
+      {draft && (
+        <div className="bg-primary/5 border border-primary/30 rounded-xl p-5 shadow-sm space-y-4">
+          <div className="flex items-start justify-between gap-2">
+            <h3 className="font-serif font-bold text-lg">{draft.name}</h3>
+            <div className="flex flex-col gap-2 shrink-0">
+              <Button
+                size="sm"
+                onClick={handleSaveDraft}
+                disabled={save.isPending}
+                className="gap-1"
+              >
+                <Save className="w-3.5 h-3.5" /> Save
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => setDraft(null)}>
+                Discard
+              </Button>
+            </div>
+          </div>
+          <PuzzleDetails puzzle={draft} />
+        </div>
+      )}
+
+      <div className="space-y-3">
+        <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+          Puzzle Library
+        </h3>
+        {puzzles?.length === 0 && (
+          <p className="text-sm text-muted-foreground text-center py-6">
+            No saved puzzles yet.
+          </p>
+        )}
+        {puzzles?.map((puzzle) => (
+          <div
+            key={puzzle.id}
+            className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-4"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <h3 className="font-serif font-bold text-lg">{puzzle.name}</h3>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="w-8 h-8 text-muted-foreground hover:text-destructive shrink-0"
+                onClick={() =>
+                  remove.mutate(
+                    { puzzleId: puzzle.id },
+                    { onSuccess: invalidate },
+                  )
+                }
+              >
+                <Trash className="w-4 h-4" />
+              </Button>
+            </div>
+            <PuzzleDetails puzzle={puzzle as GeneratedPuzzle} />
           </div>
         ))}
       </div>

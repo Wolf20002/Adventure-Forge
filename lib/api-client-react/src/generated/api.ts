@@ -48,6 +48,7 @@ import type {
   GeneratedEncounter,
   GeneratedHook,
   GeneratedNpc,
+  GeneratedPuzzle,
   GeneratedQuest,
   GeneratedSettlement,
   GeneratedTable,
@@ -80,6 +81,9 @@ import type {
   NpcSaveInput,
   PortraitGenerateInput,
   PortraitResult,
+  Puzzle,
+  PuzzleGenerateInput,
+  PuzzleSaveInput,
   Quest,
   QuestGenerateInput,
   QuestSaveInput,
@@ -7224,6 +7228,295 @@ export const useDeleteLibraryQuest = <TError = ErrorType<UnauthorizedResponse | 
         TContext
       > => {
       return useMutation(getDeleteLibraryQuestMutationOptions(options));
+    }
+
+export const getListLibraryPuzzlesUrl = () => {
+
+
+
+
+  return `/api/library/puzzles`
+}
+
+/**
+ * @summary List saved puzzles in the personal library
+ */
+export const listLibraryPuzzles = async ( options?: RequestInit): Promise<Puzzle[]> => {
+
+  return customFetch<Puzzle[]>(getListLibraryPuzzlesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListLibraryPuzzlesQueryKey = () => {
+    return [
+    `/api/library/puzzles`
+    ] as const;
+    }
+
+
+export const getListLibraryPuzzlesQueryOptions = <TData = Awaited<ReturnType<typeof listLibraryPuzzles>>, TError = ErrorType<UnauthorizedResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listLibraryPuzzles>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListLibraryPuzzlesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listLibraryPuzzles>>> = ({ signal }) => listLibraryPuzzles({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listLibraryPuzzles>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListLibraryPuzzlesQueryResult = NonNullable<Awaited<ReturnType<typeof listLibraryPuzzles>>>
+export type ListLibraryPuzzlesQueryError = ErrorType<UnauthorizedResponse>
+
+
+/**
+ * @summary List saved puzzles in the personal library
+ */
+
+export function useListLibraryPuzzles<TData = Awaited<ReturnType<typeof listLibraryPuzzles>>, TError = ErrorType<UnauthorizedResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listLibraryPuzzles>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListLibraryPuzzlesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getSaveLibraryPuzzleUrl = () => {
+
+
+
+
+  return `/api/library/puzzles`
+}
+
+/**
+ * @summary Save a puzzle to the personal library
+ */
+export const saveLibraryPuzzle = async (puzzleSaveInput: PuzzleSaveInput, options?: RequestInit): Promise<Puzzle> => {
+
+  return customFetch<Puzzle>(getSaveLibraryPuzzleUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      puzzleSaveInput,)
+  }
+);}
+
+
+
+
+export const getSaveLibraryPuzzleMutationOptions = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveLibraryPuzzle>>, TError,{data: BodyType<PuzzleSaveInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveLibraryPuzzle>>, TError,{data: BodyType<PuzzleSaveInput>}, TContext> => {
+
+const mutationKey = ['saveLibraryPuzzle'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveLibraryPuzzle>>, {data: BodyType<PuzzleSaveInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  saveLibraryPuzzle(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveLibraryPuzzleMutationResult = NonNullable<Awaited<ReturnType<typeof saveLibraryPuzzle>>>
+    export type SaveLibraryPuzzleMutationBody = BodyType<PuzzleSaveInput>
+    export type SaveLibraryPuzzleMutationError = ErrorType<UnauthorizedResponse>
+
+    /**
+ * @summary Save a puzzle to the personal library
+ */
+export const useSaveLibraryPuzzle = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveLibraryPuzzle>>, TError,{data: BodyType<PuzzleSaveInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveLibraryPuzzle>>,
+        TError,
+        {data: BodyType<PuzzleSaveInput>},
+        TContext
+      > => {
+      return useMutation(getSaveLibraryPuzzleMutationOptions(options));
+    }
+
+export const getGenerateLibraryPuzzleUrl = () => {
+
+
+
+
+  return `/api/library/puzzles/generate`
+}
+
+/**
+ * @summary Generate an encounter puzzle
+ */
+export const generateLibraryPuzzle = async (puzzleGenerateInput: PuzzleGenerateInput, options?: RequestInit): Promise<GeneratedPuzzle> => {
+
+  return customFetch<GeneratedPuzzle>(getGenerateLibraryPuzzleUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      puzzleGenerateInput,)
+  }
+);}
+
+
+
+
+export const getGenerateLibraryPuzzleMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateLibraryPuzzle>>, TError,{data: BodyType<PuzzleGenerateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateLibraryPuzzle>>, TError,{data: BodyType<PuzzleGenerateInput>}, TContext> => {
+
+const mutationKey = ['generateLibraryPuzzle'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateLibraryPuzzle>>, {data: BodyType<PuzzleGenerateInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  generateLibraryPuzzle(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateLibraryPuzzleMutationResult = NonNullable<Awaited<ReturnType<typeof generateLibraryPuzzle>>>
+    export type GenerateLibraryPuzzleMutationBody = BodyType<PuzzleGenerateInput>
+    export type GenerateLibraryPuzzleMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse>
+
+    /**
+ * @summary Generate an encounter puzzle
+ */
+export const useGenerateLibraryPuzzle = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateLibraryPuzzle>>, TError,{data: BodyType<PuzzleGenerateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateLibraryPuzzle>>,
+        TError,
+        {data: BodyType<PuzzleGenerateInput>},
+        TContext
+      > => {
+      return useMutation(getGenerateLibraryPuzzleMutationOptions(options));
+    }
+
+export const getDeleteLibraryPuzzleUrl = (puzzleId: string,) => {
+
+
+
+
+  return `/api/library/puzzles/${puzzleId}`
+}
+
+/**
+ * @summary Remove a puzzle from the personal library
+ */
+export const deleteLibraryPuzzle = async (puzzleId: string, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteLibraryPuzzleUrl(puzzleId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteLibraryPuzzleMutationOptions = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteLibraryPuzzle>>, TError,{puzzleId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteLibraryPuzzle>>, TError,{puzzleId: string}, TContext> => {
+
+const mutationKey = ['deleteLibraryPuzzle'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteLibraryPuzzle>>, {puzzleId: string}> = (props) => {
+          const {puzzleId} = props ?? {};
+
+          return  deleteLibraryPuzzle(puzzleId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteLibraryPuzzleMutationResult = NonNullable<Awaited<ReturnType<typeof deleteLibraryPuzzle>>>
+
+    export type DeleteLibraryPuzzleMutationError = ErrorType<UnauthorizedResponse | NotFoundResponse>
+
+    /**
+ * @summary Remove a puzzle from the personal library
+ */
+export const useDeleteLibraryPuzzle = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteLibraryPuzzle>>, TError,{puzzleId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteLibraryPuzzle>>,
+        TError,
+        {puzzleId: string},
+        TContext
+      > => {
+      return useMutation(getDeleteLibraryPuzzleMutationOptions(options));
     }
 
 export const getGenerateBackgroundUrl = () => {

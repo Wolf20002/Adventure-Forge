@@ -293,6 +293,52 @@ export function generateQuest(input: {
   return generateJson<GeneratedQuest>(QUEST_SYSTEM, parts.join("\n"));
 }
 
+// --- Puzzle generator ----------------------------------------------------
+
+export type GeneratedPuzzle = {
+  name: string;
+  puzzleType: string;
+  difficulty: string;
+  theme: string;
+  setup: string;
+  solution: string;
+  hints: string[];
+  skillChecks: { skill: string; dc: number; purpose: string }[];
+  successOutcome: string;
+  failureConsequence: string;
+};
+
+export const PUZZLE_DIFFICULTIES = ["easy", "medium", "hard"] as const;
+export type PuzzleDifficulty = (typeof PUZZLE_DIFFICULTIES)[number];
+
+export const PUZZLE_TYPES = [
+  "riddle",
+  "mechanical",
+  "logic",
+  "environmental",
+  "magical",
+] as const;
+export type PuzzleType = (typeof PUZZLE_TYPES)[number];
+
+const PUZZLE_SYSTEM = `You are a Dungeons & Dragons 5th Edition encounter designer specializing in puzzles. Generate a single ready-to-run puzzle. Respond ONLY with a JSON object of the exact shape:
+{"name":string,"puzzleType":string,"difficulty":string,"theme":string,"setup":string,"solution":string,"hints":string[],"skillChecks":[{"skill":string,"dc":integer,"purpose":string}],"successOutcome":string,"failureConsequence":string}
+name is a short evocative puzzle title. puzzleType echoes the requested puzzle type exactly (one of: riddle, mechanical, logic, environmental, magical). difficulty echoes the requested difficulty exactly (one of: easy, medium, hard) and the complexity and DCs should match it. theme echoes the requested theme/prompt.
+setup is what the players see and experience when they encounter the puzzle (2-4 sentences). For a riddle, include the exact riddle text inside the setup. solution is the intended way to solve it (1-3 sentences), clear enough for the DM to adjudicate.
+hints is 2-4 progressive hints the DM can dole out, from subtle nudge to near-giveaway. skillChecks is 1-3 relevant ability/skill checks; skill is the check name (e.g. "Intelligence (Investigation)", "Wisdom (Perception)"), dc is a realistic 5E DC scaled to difficulty (easy ~10-12, medium ~13-15, hard ~16-20), and purpose is what that check reveals or accomplishes (1 sentence).
+successOutcome is what happens / what the party gains when the puzzle is solved (1-2 sentences). failureConsequence is what happens if the party fails, gives up, or triggers the wrong answer (1-2 sentences); it should be meaningful but not necessarily a dead end.
+Do not use emoji.`;
+
+export function generatePuzzle(input: {
+  prompt: string;
+  difficulty?: string;
+  puzzleType?: string;
+}) {
+  const parts = [`Theme/prompt: ${input.prompt}`];
+  if (input.difficulty) parts.push(`Difficulty: ${input.difficulty}`);
+  if (input.puzzleType) parts.push(`Puzzle type: ${input.puzzleType}`);
+  return generateJson<GeneratedPuzzle>(PUZZLE_SYSTEM, parts.join("\n"));
+}
+
 const BACKGROUND_SYSTEM = `You are a Dungeons & Dragons character writer. Write an evocative character backstory. Respond ONLY with a JSON object of the exact shape:
 {"backstory":string}
 The backstory is 2-3 paragraphs separated by newlines. Match the requested tone. Do not use emoji.`;
