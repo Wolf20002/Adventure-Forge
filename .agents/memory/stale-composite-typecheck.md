@@ -18,3 +18,11 @@ consuming projects resolve the OLD declarations and report newer symbols as miss
 **How to apply:** rebuild the lib declarations, then re-typecheck:
 `pnpm exec tsc -b lib/api-client-react/tsconfig.json --force` (deleting stale `.tsbuildinfo` first if needed),
 then re-run the artifact typecheck. This is reconciliation, not an API/schema change.
+
+**Persisting the fix across merges:** lib `dist/` and `*.tsbuildinfo` are gitignored, and the orval
+generated *source* is usually already committed/correct — so a build break from stale declarations
+produces NO committable diff. The durable fix lives in `scripts/post-merge.sh`: it must run
+`pnpm run typecheck:libs` (rebuild declarations) and `rm -rf artifacts/*/node_modules/.vite` (drop
+stale Vite pre-bundles missing new exports) after each merge, or the next codegen-touching merge
+re-blanks the app. A bare `pnpm run build` also fails at the vite-build step needing BASE_PATH/PORT
+(provided by workflows at runtime) — that's expected, not the puzzle/typecheck break.
