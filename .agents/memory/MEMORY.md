@@ -1,8 +1,1 @@
-- [Character ability-score validation](character-ability-validation.md) — standard-array/point-buy reconstruction check only holds at creation; ASIs/feats legitimately break it, so skip it on level-up PATCH.
-- [Build validation must mirror builder option pool](character-build-validation-pool.md) — the builder offers SRD + user homebrew, so validateBuild must validate against the same merged pool (spells/subraces/subclasses/feats), not SRD-only.
-- [Saving throws are class-fixed, not chosen](character-build-validation-pool.md) — validate stored saving-throw proficiencies equal the class's fixed saves; feats are capped by ASI opportunities at the current level.
-- [AI image generation is square-only](image-gen-square-only.md) — generateImageBuffer only accepts 256/512/1024 square; generate at 1024x1024 and stretch to non-square targets.
-- [AI endpoint error-status spec convention](ai-endpoint-error-status-convention.md) — ai.ts generator routes emit 403/404/502 but openapi only documents happy path + 400/401 by convention; client handles errors generically.
-- [Dual-mode generator entities](dual-mode-generator-entities.md) — DM content tables (npcs/hooks/settlements/maps/tokens/encounters) are either session-scoped OR owner-scoped via nullable sessionId + ownerUserId; keep both paths additive.
-- [pdf-parse in bundled Node](pdf-parse-node-canvas.md) — pdf.js needs DOMMatrix polyfill; install @napi-rs/canvas, externalize in build.mjs, dynamic-import after setting globals.
-- [GM prompt placeholder substitution](gm-prompt-placeholder-substitution.md) — never global-replace a JSON field's own name into a gm.ts prompt; use a distinct token, and e2e-test generate (zod-parsed responses 400 on shape drift).
+- [Stale composite declarations break vtt typecheck](stale-composite-typecheck.md) — "no exported member" errors from @workspace/* despite source having them = rebuild the lib's dist .d.ts, not a code bug.

@@ -90,6 +90,37 @@ import {
   type GeneratedSettlement,
   type SettlementSize,
 } from "./ai-tools-panel";
+import {
+  PresetBar,
+  randomItem,
+  randomInt,
+  NPC_PRESETS,
+  ENCOUNTER_PRESETS,
+  ENCOUNTER_TERRAINS,
+  ENCOUNTER_DIFFICULTIES,
+  HOOK_PRESETS,
+  SETTLEMENT_PRESETS,
+  SETTLEMENT_SIZE_VALUES,
+  MAP_PRESETS,
+  MAP_SIZE_VALUES,
+  TREASURE_PRESETS,
+  TREASURE_TIER_VALUES,
+  TRAP_PRESETS,
+  TRAP_SEVERITY_VALUES,
+  TABLE_PRESETS,
+  TABLE_TYPE_VALUES,
+  TABLE_DIE_VALUES,
+  QUEST_PRESETS,
+  type NpcPreset,
+  type EncounterPreset,
+  type HookPreset,
+  type SettlementPreset,
+  type MapPreset,
+  type TreasurePreset,
+  type TrapPreset,
+  type TablePreset,
+  type QuestPreset,
+} from "./generator-presets";
 
 type Section =
   | "npc"
@@ -169,6 +200,13 @@ function NpcGenerator() {
   const invalidate = () =>
     queryClient.invalidateQueries({ queryKey: getListLibraryNpcsQueryKey() });
 
+  const applyPreset = (v: NpcPreset) => {
+    setPrompt(v.prompt);
+    setLocationType(v.locationType ?? "");
+    setTone(v.tone ?? "");
+  };
+  const handleRandom = () => applyPreset(randomItem(NPC_PRESETS).values);
+
   const handleGenerate = () => {
     if (!prompt.trim()) return;
     generate.mutate(
@@ -217,6 +255,11 @@ function NpcGenerator() {
       </div>
 
       <div className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-4">
+        <PresetBar
+          presets={NPC_PRESETS}
+          onPreset={applyPreset}
+          onRandom={handleRandom}
+        />
         <div className="space-y-2">
           <Label>Prompt</Label>
           <Input
@@ -335,6 +378,17 @@ function EncounterGenerator() {
       queryKey: getListLibraryEncountersQueryKey(),
     });
 
+  const applyPreset = (v: EncounterPreset) => {
+    setTerrain(v.terrain);
+    setDifficulty(v.difficulty);
+  };
+  const handleRandom = () => {
+    setTerrain(randomItem(ENCOUNTER_TERRAINS));
+    setDifficulty(randomItem(ENCOUNTER_DIFFICULTIES));
+    setPartyLevel(String(randomInt(1, 15)));
+    setPartySize(String(randomInt(3, 6)));
+  };
+
   const handleGenerate = () => {
     generate.mutate(
       {
@@ -383,6 +437,11 @@ function EncounterGenerator() {
       </div>
 
       <div className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-4">
+        <PresetBar
+          presets={ENCOUNTER_PRESETS}
+          onPreset={applyPreset}
+          onRandom={handleRandom}
+        />
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-2">
             <Label>Party Level</Label>
@@ -529,6 +588,9 @@ function HookBoard() {
   const invalidate = () =>
     queryClient.invalidateQueries({ queryKey: getListLibraryHooksQueryKey() });
 
+  const applyPreset = (v: HookPreset) => setTheme(v.theme);
+  const handleRandom = () => applyPreset(randomItem(HOOK_PRESETS).values);
+
   const handleGenerate = () => {
     if (!theme.trim()) return;
     generate.mutate(
@@ -570,6 +632,11 @@ function HookBoard() {
       </div>
 
       <div className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-4">
+        <PresetBar
+          presets={HOOK_PRESETS}
+          onPreset={applyPreset}
+          onRandom={handleRandom}
+        />
         <div className="space-y-2">
           <Label>Campaign Theme</Label>
           <Input
@@ -678,6 +745,16 @@ function SettlementGenerator() {
       queryKey: getListLibrarySettlementsQueryKey(),
     });
 
+  const applyPreset = (v: SettlementPreset) => {
+    setDescription(v.description);
+    setSize(v.size);
+  };
+  const handleRandom = () => {
+    const preset = randomItem(SETTLEMENT_PRESETS).values;
+    setDescription(preset.description);
+    setSize(randomItem(SETTLEMENT_SIZE_VALUES));
+  };
+
   const handleGenerate = () => {
     if (!description.trim()) return;
     generate.mutate(
@@ -720,6 +797,11 @@ function SettlementGenerator() {
       </div>
 
       <div className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-4">
+        <PresetBar
+          presets={SETTLEMENT_PRESETS}
+          onPreset={applyPreset}
+          onRandom={handleRandom}
+        />
         <div className="space-y-2">
           <Label>Description</Label>
           <Input
@@ -1078,6 +1160,19 @@ function MapGenerator() {
   const invalidate = () =>
     queryClient.invalidateQueries({ queryKey: getListLibraryMapsQueryKey() });
 
+  const applyPreset = (v: MapPreset) => {
+    setDescription(v.description);
+    setSize(v.size);
+    setEnvironment(v.environment ?? "");
+  };
+  const handleRandom = () => {
+    const preset = randomItem(MAP_PRESETS).values;
+    setDescription(preset.description);
+    setEnvironment(preset.environment ?? "");
+    setSize(randomItem(MAP_SIZE_VALUES));
+    setLevel(String(randomInt(1, 20)));
+  };
+
   const handleGenerate = () => {
     if (!description.trim()) return;
     generate.mutate(
@@ -1120,6 +1215,11 @@ function MapGenerator() {
       </div>
 
       <div className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-4">
+        <PresetBar
+          presets={MAP_PRESETS}
+          onPreset={applyPreset}
+          onRandom={handleRandom}
+        />
         <div className="space-y-2">
           <Label>Description</Label>
           <Textarea
@@ -1324,6 +1424,17 @@ function TreasureGenerator() {
       queryKey: getListLibraryTreasuresQueryKey(),
     });
 
+  const applyPreset = (v: TreasurePreset) => {
+    setTier(v.tier);
+    setTheme(v.theme);
+  };
+  const handleRandom = () => {
+    const preset = randomItem(TREASURE_PRESETS).values;
+    setTheme(preset.theme);
+    setTier(randomItem(TREASURE_TIER_VALUES));
+    setPartyLevel(String(randomInt(1, 20)));
+  };
+
   const handleGenerate = () => {
     generate.mutate(
       {
@@ -1371,6 +1482,11 @@ function TreasureGenerator() {
       </div>
 
       <div className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-4">
+        <PresetBar
+          presets={TREASURE_PRESETS}
+          onPreset={applyPreset}
+          onRandom={handleRandom}
+        />
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-2">
             <Label>Challenge Tier</Label>
@@ -1543,6 +1659,17 @@ function TrapGenerator() {
   const invalidate = () =>
     queryClient.invalidateQueries({ queryKey: getListLibraryTrapsQueryKey() });
 
+  const applyPreset = (v: TrapPreset) => {
+    setPrompt(v.prompt);
+    setSeverity(v.severity);
+  };
+  const handleRandom = () => {
+    const preset = randomItem(TRAP_PRESETS).values;
+    setPrompt(preset.prompt);
+    setSeverity(randomItem(TRAP_SEVERITY_VALUES));
+    setPartyLevel(String(randomInt(1, 20)));
+  };
+
   const handleGenerate = () => {
     if (!prompt.trim()) return;
     generate.mutate(
@@ -1591,6 +1718,11 @@ function TrapGenerator() {
       </div>
 
       <div className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-4">
+        <PresetBar
+          presets={TRAP_PRESETS}
+          onPreset={applyPreset}
+          onRandom={handleRandom}
+        />
         <div className="space-y-2">
           <Label>Prompt</Label>
           <Input
@@ -1764,6 +1896,17 @@ function TableGenerator() {
   const invalidate = () =>
     queryClient.invalidateQueries({ queryKey: getListLibraryTablesQueryKey() });
 
+  const applyPreset = (v: TablePreset) => {
+    setRegion(v.region);
+    setTableType(v.tableType);
+  };
+  const handleRandom = () => {
+    const preset = randomItem(TABLE_PRESETS).values;
+    setRegion(preset.region);
+    setTableType(randomItem(TABLE_TYPE_VALUES));
+    setDieSize(randomItem(TABLE_DIE_VALUES));
+  };
+
   const handleGenerate = () => {
     if (!region.trim()) return;
     generate.mutate(
@@ -1806,6 +1949,11 @@ function TableGenerator() {
       </div>
 
       <div className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-4">
+        <PresetBar
+          presets={TABLE_PRESETS}
+          onPreset={applyPreset}
+          onRandom={handleRandom}
+        />
         <div className="space-y-2">
           <Label>Region / Context</Label>
           <Input
@@ -1993,6 +2141,17 @@ function QuestGenerator() {
   const invalidate = () =>
     queryClient.invalidateQueries({ queryKey: getListLibraryQuestsQueryKey() });
 
+  const applyPreset = (v: QuestPreset) => {
+    setPremise(v.premise);
+    setTone(v.tone ?? "");
+  };
+  const handleRandom = () => {
+    const preset = randomItem(QUEST_PRESETS).values;
+    setPremise(preset.premise);
+    setTone(preset.tone ?? "");
+    setPartyLevel(String(randomInt(1, 20)));
+  };
+
   const handleGenerate = () => {
     if (!premise.trim()) return;
     generate.mutate(
@@ -2041,6 +2200,11 @@ function QuestGenerator() {
       </div>
 
       <div className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-4">
+        <PresetBar
+          presets={QUEST_PRESETS}
+          onPreset={applyPreset}
+          onRandom={handleRandom}
+        />
         <div className="space-y-2">
           <Label>Premise</Label>
           <Textarea
