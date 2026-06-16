@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useAuth } from "@clerk/react";
 import { useLocation } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -50,6 +51,7 @@ function jobIsActive(status: ImportJob["status"]): boolean {
 export function ImportPage() {
   const base = import.meta.env.BASE_URL;
   const { toast } = useToast();
+  const { getToken } = useAuth();
   const queryClient = useQueryClient();
   const [, navigate] = useLocation();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -58,6 +60,10 @@ export function ImportPage() {
 
   const { uploadFile, isUploading } = useUpload({
     basePath: `${base}api/storage`,
+    getAuthHeaders: async (): Promise<Record<string, string>> => {
+      const token = await getToken();
+      return token ? { Authorization: `Bearer ${token}` } : {};
+    },
     onError: (err) =>
       toast({
         title: "Upload failed",
