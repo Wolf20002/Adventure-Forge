@@ -83,7 +83,16 @@ import {
   Dices,
   ScrollText,
   Puzzle as PuzzleIcon,
+  Eye,
 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogFooter,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import {
   aiErrorMessage,
   NpcDetails,
@@ -931,51 +940,68 @@ function LibrarySettlementDetails({
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const generate = useGenerateLibraryNpc();
+  const generateForView = useGenerateLibraryNpc();
   const save = useSaveLibraryNpc();
   const [promotingIndex, setPromotingIndex] = useState<number | null>(null);
+  const [viewingIndex, setViewingIndex] = useState<number | null>(null);
+  const [detailsCache, setDetailsCache] = useState<
+    Record<number, GeneratedNpc>
+  >({});
+
+  const npcPrompt = (npc: GeneratedSettlement["npcs"][number]) =>
+    `${npc.name}, a ${npc.race} ${npc.role}. ${npc.description}`;
+
+  const saveNpc = (
+    npc: GeneratedSettlement["npcs"][number],
+    generated: GeneratedNpc,
+    onDone: () => void,
+  ) => {
+    save.mutate(
+      {
+        data: {
+          ...generated,
+          name: npc.name,
+          race: npc.race,
+          role: npc.role,
+          source: "manual",
+        },
+      },
+      {
+        onSuccess: () => {
+          toast({ title: `${npc.name} added to NPC library` });
+          queryClient.invalidateQueries({
+            queryKey: getListLibraryNpcsQueryKey(),
+          });
+          onDone();
+        },
+        onError: (err) => {
+          toast({
+            title: "Could not save NPC",
+            description: aiErrorMessage(err),
+            variant: "destructive",
+          });
+          onDone();
+        },
+      },
+    );
+  };
 
   const promote = (
     npc: GeneratedSettlement["npcs"][number],
     index: number,
   ) => {
     setPromotingIndex(index);
-    const prompt = `${npc.name}, a ${npc.race} ${npc.role}. ${npc.description}`;
     generate.mutate(
       {
         data: {
-          prompt,
+          prompt: npcPrompt(npc),
           locationType: `${settlement.name} (${settlement.size})`,
         },
       },
       {
         onSuccess: (generated) => {
-          save.mutate(
-            {
-              data: {
-                ...(generated as GeneratedNpc),
-                name: npc.name,
-                race: npc.race,
-                role: npc.role,
-                source: "manual",
-              },
-            },
-            {
-              onSuccess: () => {
-                toast({ title: `${npc.name} added to NPC library` });
-                queryClient.invalidateQueries({
-                  queryKey: getListLibraryNpcsQueryKey(),
-                });
-                setPromotingIndex(null);
-              },
-              onError: (err) => {
-                toast({
-                  title: "Could not save NPC",
-                  description: aiErrorMessage(err),
-                  variant: "destructive",
-                });
-                setPromotingIndex(null);
-              },
-            },
+          saveNpc(npc, generated as GeneratedNpc, () =>
+            setPromotingIndex(null),
           );
         },
         onError: (err) => {
@@ -989,6 +1015,46 @@ function LibrarySettlementDetails({
       },
     );
   };
+
+  const viewDetails = (
+    npc: GeneratedSettlement["npcs"][number],
+    index: number,
+  ) => {
+    setViewingIndex(index);
+    if (detailsCache[index]) return;
+    generateForView.mutate(
+      {
+        data: {
+          prompt: npcPrompt(npc),
+          locationType: `${settlement.name} (${settlement.size})`,
+        },
+      },
+      {
+        onSuccess: (generated) => {
+          const full: GeneratedNpc = {
+            ...(generated as GeneratedNpc),
+            name: npc.name,
+            race: npc.race,
+            role: npc.role,
+          };
+          setDetailsCache((prev) => ({ ...prev, [index]: full }));
+        },
+        onError: (err) => {
+          toast({
+            title: "Could not load NPC details",
+            description: aiErrorMessage(err),
+            variant: "destructive",
+          });
+          setViewingIndex(null);
+        },
+      },
+    );
+  };
+
+  const viewingNpc =
+    viewingIndex !== null ? settlement.npcs[viewingIndex] : null;
+  const viewingDetails =
+    viewingIndex !== null ? detailsCache[viewingIndex] : undefined;
 
   const stats: { label: string; value: string }[] = [
     { label: "Population", value: settlement.statistics.population },
@@ -1029,20 +1095,31 @@ function LibrarySettlementDetails({
                   </span>{" "}
                   — {npc.description}
                 </span>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="gap-1 shrink-0 h-7 px-2"
-                  disabled={promotingIndex !== null}
-                  onClick={() => promote(npc, i)}
-                >
-                  {promotingIndex === i ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <UserPlus className="w-3.5 h-3.5" />
-                  )}
-                  Promote
-                </Button>
+                <div className="flex items-center gap-1 shrink-0">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="gap-1 h-7 px-2"
+                    onClick={() => viewDetails(npc, i)}
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    View details
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="gap-1 h-7 px-2"
+                    disabled={promotingIndex !== null}
+                    onClick={() => promote(npc, i)}
+                  >
+                    {promotingIndex === i ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <UserPlus className="w-3.5 h-3.5" />
+                    )}
+                    Promote
+                  </Button>
+                </div>
               </li>
             ))}
           </ul>
@@ -1078,6 +1155,56 @@ function LibrarySettlementDetails({
           </ul>
         </div>
       )}
+
+      <Dialog
+        open={viewingIndex !== null}
+        onOpenChange={(open) => {
+          if (!open) setViewingIndex(null);
+        }}
+      >
+        <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="font-serif">
+              {viewingNpc?.name ?? "NPC Details"}
+            </DialogTitle>
+            <DialogDescription>
+              Full character details, generated on demand. Viewing alone does
+              not save this NPC.
+            </DialogDescription>
+          </DialogHeader>
+          {generateForView.isPending && !viewingDetails ? (
+            <div className="flex items-center justify-center gap-2 py-12 text-muted-foreground">
+              <Loader2 className="w-5 h-5 animate-spin" />
+              Generating full details…
+            </div>
+          ) : viewingDetails ? (
+            <>
+              <NpcDetails npc={viewingDetails} />
+              <DialogFooter>
+                <Button
+                  size="sm"
+                  className="gap-1"
+                  disabled={save.isPending}
+                  onClick={() => {
+                    if (viewingNpc && viewingDetails) {
+                      saveNpc(viewingNpc, viewingDetails, () =>
+                        setViewingIndex(null),
+                      );
+                    }
+                  }}
+                >
+                  {save.isPending ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <UserPlus className="w-3.5 h-3.5" />
+                  )}
+                  Save to library
+                </Button>
+              </DialogFooter>
+            </>
+          ) : null}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
