@@ -1,10 +1,11 @@
-import { Component, useCallback, useEffect, useMemo, useRef, type ReactNode } from "react";
+import { Component, useCallback, useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
 import { Canvas } from "@react-three/fiber";
 import { ContactShadows } from "@react-three/drei";
 import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
 import { dieLabel } from "@/lib/dice";
 import { DieMesh } from "./die-mesh";
+import { getSkin } from "./dice-skins";
 
 interface VisualDie {
   sides: number;
@@ -65,19 +66,29 @@ function layoutSlots(n: number): [number, number][] {
 function Dice2DFallback({
   dice,
   onComplete,
+  tint,
 }: {
   dice: { sides: number; value: number }[];
   onComplete?: () => void;
+  tint?: string;
 }) {
   useEffect(() => {
     onComplete?.();
   }, [onComplete]);
+  const style: CSSProperties | undefined = tint
+    ? {
+        borderColor: tint,
+        color: tint,
+        backgroundColor: `color-mix(in srgb, ${tint} 14%, transparent)`,
+      }
+    : undefined;
   return (
     <div className="absolute inset-0 flex flex-wrap items-center justify-center gap-3 p-4">
       {dice.map((d, i) => (
         <div
           key={i}
           className="flex flex-col items-center justify-center w-16 h-16 rounded-lg border-2 border-primary/40 bg-primary/10 text-primary"
+          style={style}
         >
           <span className="text-[10px] font-mono opacity-70">{dieLabel(d.sides)}</span>
           <span className="text-2xl font-bold font-mono">{d.value}</span>
@@ -124,25 +135,23 @@ export interface DiceTray3DProps {
   dice: { sides: number; value: number }[];
   onComplete?: () => void;
   className?: string;
+  /** Active dice skin id; falls back to the default skin when unset/unknown. */
+  skinId?: string;
 }
 
-export function DiceTray3D({ rollId, dice, onComplete, className }: DiceTray3DProps) {
+export function DiceTray3D({ rollId, dice, onComplete, className, skinId }: DiceTray3DProps) {
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme !== "light";
 
-  const colors = isDark
-    ? {
-        die: "hsl(270, 52%, 54%)",
-        edge: "hsl(270, 80%, 82%)",
-        label: "#f6f3ff",
-        floor: "#15101f",
-      }
-    : {
-        die: "hsl(270, 54%, 50%)",
-        edge: "hsl(270, 60%, 30%)",
-        label: "#ffffff",
-        floor: "#d8d2e6",
-      };
+  const skin = getSkin(skinId);
+  // The die look comes from the active skin; the floor stays theme-based so
+  // both light and dark trays read well behind any skin.
+  const colors = {
+    die: skin.body,
+    edge: skin.edge,
+    label: skin.label,
+    floor: isDark ? "#15101f" : "#d8d2e6",
+  };
 
   const visualDice = useMemo(() => toVisualDice(dice), [dice]);
   const slots = useMemo(() => layoutSlots(visualDice.length), [visualDice.length]);
@@ -169,7 +178,7 @@ export function DiceTray3D({ rollId, dice, onComplete, className }: DiceTray3DPr
   if (!isWebGLAvailable()) {
     return (
       <div className={cn("relative w-full overflow-hidden", className)}>
-        <Dice2DFallback key={rollId} dice={dice} onComplete={onComplete} />
+        <Dice2DFallback key={rollId} dice={dice} onComplete={onComplete} tint={skin.fallbackTint} />
       </div>
     );
   }
@@ -177,7 +186,7 @@ export function DiceTray3D({ rollId, dice, onComplete, className }: DiceTray3DPr
   return (
     <div className={cn("relative w-full overflow-hidden", className)}>
       <WebGLErrorBoundary
-        fallback={<Dice2DFallback key={rollId} dice={dice} onComplete={onComplete} />}
+        fallback={<Dice2DFallback key={rollId} dice={dice} onComplete={onComplete} tint={skin.fallbackTint} />}
       >
       <Canvas
         shadows
@@ -207,6 +216,10 @@ export function DiceTray3D({ rollId, dice, onComplete, className }: DiceTray3DPr
             color={colors.die}
             edgeColor={colors.edge}
             labelColor={colors.label}
+            metalness={skin.metalness}
+            roughness={skin.roughness}
+            opacity={skin.opacity}
+            transparent={skin.transparent}
             onSettled={handleSettled}
           />
         ))}

@@ -4,6 +4,8 @@ import { D20Icon } from "@/components/icons/d20-icon";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DiceTray3D } from "@/components/dice/dice-tray-3d";
+import { DICE_SKINS } from "@/components/dice/dice-skins";
+import { useDiceSkin } from "@/components/dice/use-dice-skin";
 import {
   DIE_SIDES,
   dieLabel,
@@ -21,6 +23,7 @@ export function DicePage() {
   const [outcome, setOutcome] = useState<RollOutcome | null>(null);
   const [rollId, setRollId] = useState(0);
   const [settled, setSettled] = useState(true);
+  const [skinId, setSkinId] = useDiceSkin();
 
   const diceCount = totalDieCount(counts);
 
@@ -140,6 +143,41 @@ export function DicePage() {
             />
           </div>
 
+          <div className="bg-card border border-border rounded-lg p-4 space-y-3">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+              Dice Skin
+            </h2>
+            <div className="grid grid-cols-3 gap-2">
+              {DICE_SKINS.map((skin) => {
+                const active = skin.id === skinId;
+                return (
+                  <button
+                    key={skin.id}
+                    type="button"
+                    onClick={() => setSkinId(skin.id)}
+                    aria-pressed={active}
+                    aria-label={`${skin.name} dice skin`}
+                    className={`group flex flex-col items-center gap-1.5 rounded-md border p-2 transition ${active ? "border-primary ring-2 ring-primary/40" : "border-border hover:border-primary/50"}`}
+                  >
+                    <span
+                      className="h-8 w-8 rounded-md border shadow-inner"
+                      style={{
+                        backgroundColor: skin.body,
+                        borderColor: skin.edge,
+                        opacity: skin.transparent ? 0.7 : 1,
+                      }}
+                    />
+                    <span
+                      className={`text-[11px] font-medium ${active ? "text-foreground" : "text-muted-foreground group-hover:text-foreground"}`}
+                    >
+                      {skin.name}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="flex gap-2">
             <Button
               className="flex-1"
@@ -164,6 +202,7 @@ export function DicePage() {
                 dice={outcome.dice}
                 onComplete={() => setSettled(true)}
                 className="h-[360px]"
+                skinId={skinId}
               />
             ) : (
               <div className="h-[360px] flex flex-col items-center justify-center text-muted-foreground gap-3">

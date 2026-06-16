@@ -5,6 +5,7 @@ import { useSessionSocket, type NpcSuggestion } from "@/hooks/use-socket";
 import { MapBoard } from "@/components/map/map-board";
 import { AiToolsPanel } from "@/components/ai/ai-tools-panel";
 import { DiceTray3D } from "@/components/dice/dice-tray-3d";
+import { useDiceSkin } from "@/components/dice/use-dice-skin";
 import { Send, Users, Menu, Shield, Sword, Plus, ArrowRight, Trash, MessageSquare, Map as MapIcon, Sparkles, X } from "lucide-react";
 import { D20Icon } from "@/components/icons/d20-icon";
 import { Button } from "@/components/ui/button";
@@ -103,6 +104,7 @@ export function SessionRoomPage({ id }: { id: string }) {
   // in turn instead of only the last one playing.
   const rollQueueRef = useRef<{ sides: number; value: number }[][]>([]);
   const animatingRef = useRef(false);
+  const [diceSkinId] = useDiceSkin();
 
   const startNextRoll = useCallback(() => {
     const next = rollQueueRef.current.shift();
@@ -278,6 +280,7 @@ export function SessionRoomPage({ id }: { id: string }) {
                   dice={activeRollDice}
                   onComplete={handleTrayComplete}
                   className="h-full"
+                  skinId={diceSkinId}
                 />
               </div>
             </div>

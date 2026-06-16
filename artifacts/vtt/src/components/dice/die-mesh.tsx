@@ -9,8 +9,16 @@ import {
 } from "./die-faces";
 
 const REST_Y = 0.6;
-const DROP_HEIGHT = 4.2;
-const DURATION = 1.35;
+const DROP_HEIGHT = 5.6;
+const DURATION = 1.5;
+
+function randomAxis(): THREE.Vector3 {
+  return new THREE.Vector3(
+    Math.random() - 0.5,
+    Math.random() - 0.5,
+    Math.random() - 0.5,
+  ).normalize();
+}
 
 const textureCache = new Map<string, THREE.CanvasTexture>();
 
@@ -55,6 +63,10 @@ export interface DieMeshProps {
   color: string;
   edgeColor: string;
   labelColor: string;
+  metalness: number;
+  roughness: number;
+  opacity: number;
+  transparent: boolean;
   onSettled?: () => void;
 }
 
@@ -68,6 +80,10 @@ export function DieMesh({
   color,
   edgeColor,
   labelColor,
+  metalness,
+  roughness,
+  opacity,
+  transparent,
   onSettled,
 }: DieMeshProps) {
   const groupRef = useRef<THREE.Group>(null);
@@ -83,24 +99,20 @@ export function DieMesh({
     const safeIndex = Math.min(targetIndex, faces.length - 1);
     const face: DieFace = faces[safeIndex] ?? faces[0];
     const targetQuat = faceUpQuaternion(face, Math.random() * Math.PI * 2);
-    const axisA = new THREE.Vector3(
-      Math.random() - 0.5,
-      Math.random() - 0.5,
-      Math.random() - 0.5,
-    ).normalize();
-    const axisB = new THREE.Vector3(
-      Math.random() - 0.5,
-      Math.random() - 0.5,
-      Math.random() - 0.5,
-    ).normalize();
-    const spin = Math.PI * (4 + Math.random() * 4);
-    const tumble = Math.PI * (3 + Math.random() * 3);
-    const scatter: [number, number] = [
-      slot[0] + (Math.random() - 0.5) * 1.1,
-      slot[1] + (Math.random() - 0.5) * 1.1,
+    const axisA = randomAxis();
+    const axisB = randomAxis();
+    // Livelier throw: more spin, a longer multi-axis tumble, and a wider
+    // initial scatter so the die flies in from the edge of the tray.
+    const spin = Math.PI * (6 + Math.random() * 5);
+    const tumble = Math.PI * (5 + Math.random() * 4);
+    const throwAngle = Math.random() * Math.PI * 2;
+    const throwDist = 2.4 + Math.random() * 1.6;
+    const origin: [number, number] = [
+      slot[0] + Math.cos(throwAngle) * throwDist,
+      slot[1] + Math.sin(throwAngle) * throwDist,
     ];
-    const bounceFreq = 2.8 + Math.random() * 0.8;
-    return { targetQuat, axisA, axisB, spin, tumble, scatter, bounceFreq };
+    const bounceFreq = 3.3 + Math.random() * 1.3;
+    return { targetQuat, axisA, axisB, spin, tumble, origin, bounceFreq };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rollId, sides, targetIndex, faces]);
 
@@ -125,11 +137,12 @@ export function DieMesh({
       .multiply(new THREE.Quaternion().setFromAxisAngle(plan.axisB, plan.tumble * (1 - e)));
     group.quaternion.copy(delta.multiply(plan.targetQuat));
 
-    // Position: scatter -> slot horizontally, decaying bounce vertically.
-    const px = THREE.MathUtils.lerp(plan.scatter[0], slot[0], e);
-    const pz = THREE.MathUtils.lerp(plan.scatter[1], slot[1], e);
+    // Position: thrown in from the edge -> slot horizontally, with a stronger
+    // decaying multi-bounce vertically for a livelier settle.
+    const px = THREE.MathUtils.lerp(plan.origin[0], slot[0], e);
+    const pz = THREE.MathUtils.lerp(plan.origin[1], slot[1], e);
     const bounce = Math.abs(Math.cos(p * Math.PI * plan.bounceFreq));
-    const py = REST_Y + DROP_HEIGHT * Math.pow(1 - p, 1.4) * bounce;
+    const py = REST_Y + DROP_HEIGHT * Math.pow(1 - p, 1.5) * bounce;
     group.position.set(px, py, pz);
 
     if (p >= 1 && !settledRef.current) {
@@ -143,8 +156,10 @@ export function DieMesh({
       <mesh geometry={geometry} castShadow receiveShadow>
         <meshStandardMaterial
           color={color}
-          metalness={0.4}
-          roughness={0.35}
+          metalness={metalness}
+          roughness={roughness}
+          opacity={opacity}
+          transparent={transparent}
           flatShading
         />
       </mesh>

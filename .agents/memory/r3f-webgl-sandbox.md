@@ -31,3 +31,12 @@ orientation, then ease/slerp to a `faceUpQuaternion` that orients the target
 face to +Y. Top-face correctness is then guaranteed by construction. d100 is
 shown as two d10s (tens + units): value 1 -> 00+1, 10 -> 10+0, 100 -> 00+0.
 **Why:** approved approach for Realms VTT dice tray (artifacts/vtt/src/components/dice).
+
+**Invariant when changing the throw animation (liveliness, scatter, bounce):**
+the delta-rotation must decay to identity at the end of the tween (the
+`(1 - e)` style factors must reach exactly 0 at p=1) so the final quaternion is
+exactly `targetQuat`. Randomized spin/tumble/throw-origin may only shape the
+*path*, never the landed face. Also keep the per-die settle callback firing once
+at p>=1 — the tray counts settles to fire `onComplete`, and the session-room roll
+queue depends on it. Skins are a pure visual layer (color + metalness/roughness/
+opacity), device-local via localStorage; they never touch roll values.
