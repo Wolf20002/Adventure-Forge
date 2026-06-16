@@ -20,6 +20,7 @@ import { CharacterSheetPage } from "./pages/character-sheet";
 import { SessionRoomPage } from "./pages/session-room";
 import { CompendiumPage } from "./pages/compendium";
 import { DmToolsPage } from "./pages/dm-tools";
+import { DicePage } from "./pages/dice";
 import { ImportPage } from "./pages/import";
 import { ImportReviewPage } from "./pages/import-review";
 
@@ -132,6 +133,7 @@ function ClerkProviderWithRoutes() {
           <Route path="/import">{() => <RequireAuth><ImportPage /></RequireAuth>}</Route>
           <Route path="/import/:id">{(p) => <RequireAuth><ImportReviewPage jobId={p.id} /></RequireAuth>}</Route>
           <Route path="/dm-tools">{() => <RequireAuth><DmToolsPage /></RequireAuth>}</Route>
+          <Route path="/dice">{() => <RequireAuth><DicePage /></RequireAuth>}</Route>
           <Route path="/sessions/:id">{(p) => <RequireAuth><SessionRoomPage id={p.id} /></RequireAuth>}</Route>
           <Route component={NotFound} />
         </Switch>

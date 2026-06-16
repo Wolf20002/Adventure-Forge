@@ -1,1 +1,2 @@
 - [Stale composite declarations break vtt typecheck](stale-composite-typecheck.md) — "no exported member" errors from @workspace/* despite source having them = rebuild the lib's dist .d.ts, not a code bug.
+- [R3F / WebGL in screenshot sandbox](r3f-webgl-sandbox.md) — headless sandbox has no WebGL; feature-detect before mounting Canvas + 2D fallback; can't screenshot-verify 3D; deterministic dice = slerp to face-up quaternion, no physics.

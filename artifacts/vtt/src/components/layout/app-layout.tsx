@@ -40,6 +40,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             <Wand2 className="w-4 h-4" />
             DM Tools
           </Link>
+          <Link href="/dice" className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-muted text-sm font-medium transition-colors text-muted-foreground hover:text-foreground">
+            <D20Icon className="w-4 h-4" />
+            Dice Roller
+          </Link>
         </nav>
         <div className="p-4 border-t border-border flex items-center justify-between">
           <div className="flex items-center gap-2 truncate">

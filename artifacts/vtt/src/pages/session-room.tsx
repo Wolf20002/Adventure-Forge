@@ -1,9 +1,10 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { Link } from "wouter";
 import { useGetSession, useListMessages, useListSessionMembers, useListInitiative, useListSessionCharacters, useCreateMessage, useRollDice, useAddInitiativeEntry, useAdvanceInitiative, useUpdateInitiativeEntry, useDeleteInitiativeEntry, useSaveNpc, getGetSessionQueryKey, getListMessagesQueryKey, getListSessionMembersQueryKey, getListInitiativeQueryKey, getListSessionCharactersQueryKey, getListNpcsQueryKey } from "@workspace/api-client-react";
 import { useSessionSocket, type NpcSuggestion } from "@/hooks/use-socket";
 import { MapBoard } from "@/components/map/map-board";
 import { AiToolsPanel } from "@/components/ai/ai-tools-panel";
+import { DiceTray3D } from "@/components/dice/dice-tray-3d";
 import { Send, Users, Menu, Shield, Sword, Plus, ArrowRight, Trash, MessageSquare, Map as MapIcon, Sparkles, X } from "lucide-react";
 import { D20Icon } from "@/components/icons/d20-icon";
 import { Button } from "@/components/ui/button";
@@ -90,6 +91,60 @@ export function SessionRoomPage({ id }: { id: string }) {
     rollDice.mutate({ sessionId: id, data: { notation } });
   };
 
+  // Animate newly-arrived rolls in the 3D tray (covers quick-rolls, /r and /roll
+  // commands, and rolls broadcast from other players). The chat result card stays
+  // the authoritative readout; this is a non-blocking flourish.
+  const [activeRollDice, setActiveRollDice] = useState<{ sides: number; value: number }[] | null>(null);
+  const [trayRollId, setTrayRollId] = useState(0);
+  const seenRollIdsRef = useRef<Set<string>>(new Set());
+  const rollSeededRef = useRef(false);
+  const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Queue so multiple rolls arriving together (e.g. a socket batch) each animate
+  // in turn instead of only the last one playing.
+  const rollQueueRef = useRef<{ sides: number; value: number }[][]>([]);
+  const animatingRef = useRef(false);
+
+  const startNextRoll = useCallback(() => {
+    const next = rollQueueRef.current.shift();
+    if (!next) {
+      animatingRef.current = false;
+      setActiveRollDice(null);
+      return;
+    }
+    animatingRef.current = true;
+    if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
+    setActiveRollDice(next);
+    setTrayRollId((n) => n + 1);
+  }, []);
+
+  useEffect(() => {
+    if (!messages) return;
+    const rollMsgs = messages.filter((m) => m.kind === "roll" && m.roll);
+    if (!rollSeededRef.current) {
+      for (const m of rollMsgs) seenRollIdsRef.current.add(m.id);
+      rollSeededRef.current = true;
+      return;
+    }
+    const fresh = rollMsgs.filter((m) => !seenRollIdsRef.current.has(m.id));
+    if (fresh.length === 0) return;
+    for (const m of fresh) {
+      seenRollIdsRef.current.add(m.id);
+      if (m.roll) rollQueueRef.current.push(m.roll.dice);
+    }
+    if (!animatingRef.current) startNextRoll();
+  }, [messages, startNextRoll]);
+
+  const handleTrayComplete = () => {
+    if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
+    // Keep the settled dice visible briefly, then play the next queued roll
+    // (or clear the tray when the queue is empty).
+    hideTimerRef.current = setTimeout(() => startNextRoll(), 1300);
+  };
+
+  useEffect(() => () => {
+    if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
+  }, []);
+
   if (sessionLoading || !session) {
     return <div className="p-8 animate-pulse text-center">Loading session...</div>;
   }
@@ -117,7 +172,7 @@ export function SessionRoomPage({ id }: { id: string }) {
 
       <div className="flex-1 flex overflow-hidden">
         {/* Left/Middle: Chat & Play Area */}
-        <div className="flex-1 flex flex-col min-w-0">
+        <div className="flex-1 flex flex-col min-w-0 relative">
           <div className="flex items-center gap-1 px-3 pt-2 border-b border-border bg-card shrink-0">
             <button
               onClick={() => setView("chat")}
@@ -213,6 +268,19 @@ export function SessionRoomPage({ id }: { id: string }) {
             </form>
           </div>
           </>
+          )}
+
+          {activeRollDice && (
+            <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center p-4 animate-in fade-in duration-200">
+              <div className="w-[min(92%,440px)] h-[300px] rounded-2xl border border-primary/30 bg-background/60 backdrop-blur-sm shadow-2xl">
+                <DiceTray3D
+                  rollId={trayRollId}
+                  dice={activeRollDice}
+                  onComplete={handleTrayComplete}
+                  className="h-full"
+                />
+              </div>
+            </div>
           )}
         </div>
 
