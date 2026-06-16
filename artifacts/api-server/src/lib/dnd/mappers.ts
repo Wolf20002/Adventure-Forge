@@ -11,6 +11,10 @@ import type {
   AdventureHookRow,
   SettlementRow,
   LibraryEncounterRow,
+  TreasureHoardRow,
+  TrapRow,
+  RandomTableRow,
+  QuestRow,
 } from "@workspace/db";
 import { computeDerived, type EquippedItem } from "./rules";
 import { attachStatBlocks, normalizeLoot } from "./statblocks";
@@ -246,6 +250,60 @@ export function toApiEncounter(row: LibraryEncounterRow) {
     flavor: row.flavor,
     xpReward: row.xpReward,
     loot: normalizeLoot(row.loot),
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+export function toApiTreasure(row: TreasureHoardRow) {
+  return {
+    id: row.id,
+    name: row.name,
+    tier: row.tier,
+    coins: row.coins,
+    gems: row.gems ?? [],
+    artObjects: row.artObjects ?? [],
+    magicItems: row.magicItems ?? [],
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+export function toApiTrap(row: TrapRow) {
+  return {
+    id: row.id,
+    name: row.name,
+    category: row.category,
+    severity: row.severity,
+    trigger: row.trigger,
+    effect: row.effect,
+    saveDcOrAttack: row.saveDcOrAttack,
+    damage: row.damage,
+    detection: row.detection,
+    countermeasures: row.countermeasures,
+    scaling: row.scaling,
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+export function toApiTable(row: RandomTableRow) {
+  return {
+    id: row.id,
+    name: row.name,
+    tableType: row.tableType,
+    region: row.region,
+    dieSize: row.dieSize,
+    entries: row.entries ?? [],
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+export function toApiQuest(row: QuestRow) {
+  return {
+    id: row.id,
+    title: row.title,
+    hook: row.hook,
+    antagonist: row.antagonist,
+    stages: row.stages ?? [],
+    rewards: row.rewards ?? [],
     createdAt: row.createdAt.toISOString(),
   };
 }

@@ -13,4 +13,8 @@ export * from "./adventureHooks";
 export * from "./compendiumEntries";
 export * from "./settlements";
 export * from "./libraryEncounters";
+export * from "./treasureHoards";
+export * from "./traps";
+export * from "./randomTables";
+export * from "./quests";
 export * from "./importJobs";

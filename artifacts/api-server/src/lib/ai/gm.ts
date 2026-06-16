@@ -156,6 +156,143 @@ export function generateSettlement(input: {
   );
 }
 
+// --- Treasure hoard generator --------------------------------------------
+
+export type GeneratedTreasure = {
+  name: string;
+  tier: string;
+  coins: { cp: number; sp: number; ep: number; gp: number; pp: number };
+  gems: { name: string; value: string; quantity: number }[];
+  artObjects: { name: string; value: string; quantity: number }[];
+  magicItems: { name: string; rarity: string; description: string }[];
+};
+
+export const TREASURE_TIERS = ["0-4", "5-10", "11-16", "17+"] as const;
+export type TreasureTier = (typeof TREASURE_TIERS)[number];
+
+const TREASURE_SYSTEM = `You are a Dungeons & Dragons 5th Edition treasure designer. Generate a single treasure hoard scaled to the party's challenge-rating tier. Respond ONLY with a JSON object of the exact shape:
+{"name":string,"tier":string,"coins":{"cp":integer,"sp":integer,"ep":integer,"gp":integer,"pp":integer},"gems":[{"name":string,"value":string,"quantity":integer}],"artObjects":[{"name":string,"value":string,"quantity":integer}],"magicItems":[{"name":string,"rarity":string,"description":string}]}
+"tier" must echo the requested CR tier exactly (one of: 0-4, 5-10, 11-16, 17+).
+name is a short evocative name for the hoard (e.g. "The Bandit King's Cache").
+coins: each field is a non-negative integer count of that coin type (cp=copper, sp=silver, ep=electrum, gp=gold, pp=platinum). Use 0 for coin types that are absent. Scale the total value to the tier following DMG hoard guidelines: tier 0-4 is modest (hundreds of gp), 5-10 is substantial (low thousands), 11-16 is large (tens of thousands), 17+ is legendary (hundreds of thousands).
+gems and artObjects: 0-5 entries each. value is a per-item gp string (e.g. "50 gp"); quantity is a positive integer. Higher tiers have more and more valuable gems/art.
+magicItems: include 1 or more real 5E SRD magic items, using the EXACT official SRD magic-item names. rarity is the item's rarity (Common, Uncommon, Rare, Very Rare, or Legendary) appropriate to the tier — higher tiers yield rarer items. description is one short sentence summarizing the item. Never invent magic items that are not in the SRD.
+Do not use emoji.`;
+
+export function generateTreasure(input: {
+  tier: string;
+  partyLevel?: number;
+  theme?: string;
+}) {
+  const parts = [`CR tier: ${input.tier}`];
+  if (input.partyLevel != null) parts.push(`Party level: ${input.partyLevel}`);
+  if (input.theme) parts.push(`Theme: ${input.theme}`);
+  return generateJson<GeneratedTreasure>(TREASURE_SYSTEM, parts.join("\n"));
+}
+
+// --- Trap & hazard generator ---------------------------------------------
+
+export type GeneratedTrap = {
+  name: string;
+  category: string;
+  severity: string;
+  trigger: string;
+  effect: string;
+  saveDcOrAttack: string;
+  damage: string;
+  detection: string;
+  countermeasures: string;
+  scaling: string;
+};
+
+export const TRAP_SEVERITIES = ["setback", "dangerous", "deadly"] as const;
+export type TrapSeverity = (typeof TRAP_SEVERITIES)[number];
+
+const TRAP_SYSTEM = `You are a Dungeons & Dragons 5th Edition trap and hazard designer. Generate a single trap or environmental hazard. Respond ONLY with a JSON object of the exact shape:
+{"name":string,"category":string,"severity":string,"trigger":string,"effect":string,"saveDcOrAttack":string,"damage":string,"detection":string,"countermeasures":string,"scaling":string}
+name is a short evocative name. category is the kind of danger (e.g. "mechanical trap", "magical trap", "natural hazard"). severity echoes the requested severity exactly (one of: setback, dangerous, deadly) and the lethality should match it.
+trigger is what sets it off (1 sentence). effect is what happens when triggered (1-2 sentences).
+saveDcOrAttack is the relevant save or attack, e.g. "DC 15 Dexterity saving throw" or "+8 to hit", scaled to severity. damage is the dice and type, e.g. "4d10 piercing", or "none" for a non-damaging trap.
+detection is how it is spotted (the passive Perception or Investigation DC and what is noticed). countermeasures is how it is disarmed, avoided, or bypassed (1-2 sentences, including any relevant check and DC).
+scaling is one sentence on how to make it weaker or stronger for different party levels.
+Use realistic 5E DCs and damage for the severity. Do not use emoji.`;
+
+export function generateTrap(input: {
+  prompt: string;
+  severity?: string;
+  partyLevel?: number;
+}) {
+  const parts = [`Prompt: ${input.prompt}`];
+  if (input.severity) parts.push(`Severity: ${input.severity}`);
+  if (input.partyLevel != null) parts.push(`Party level: ${input.partyLevel}`);
+  return generateJson<GeneratedTrap>(TRAP_SYSTEM, parts.join("\n"));
+}
+
+// --- Random table generator ----------------------------------------------
+
+export type GeneratedTable = {
+  name: string;
+  tableType: string;
+  region: string;
+  dieSize: number;
+  entries: { roll: string; result: string }[];
+};
+
+export const TABLE_TYPES = [
+  "random-encounter",
+  "travel-event",
+  "weather",
+] as const;
+export type TableType = (typeof TABLE_TYPES)[number];
+
+export const TABLE_DICE = [8, 12, 20] as const;
+
+const TABLE_SYSTEM = `You are a Dungeons & Dragons 5th Edition game master assistant. Generate a single rollable random table for a region/terrain. Respond ONLY with a JSON object of the exact shape:
+{"name":string,"tableType":string,"region":string,"dieSize":integer,"entries":[{"roll":string,"result":string}]}
+name is a short evocative table title. tableType echoes the requested table type exactly (one of: random-encounter, travel-event, weather). region echoes the requested region/terrain.
+dieSize echoes the requested die size (one of: 8, 12, 20). entries MUST contain exactly {DIE_SIZE} rows covering rolls 1 through {DIE_SIZE} with no gaps; each roll is the string number of that result (e.g. "1", "2", ... up to the die size). result is one concise, evocative, rollable line appropriate to the table type and region (a creature/encounter for random-encounter, a travel occurrence for travel-event, or weather conditions for weather). Keep each result to a single sentence or phrase.
+Do not use emoji.`;
+
+export function generateRandomTable(input: {
+  region: string;
+  tableType: string;
+  dieSize: number;
+}) {
+  const system = TABLE_SYSTEM.replace(/\{DIE_SIZE\}/g, String(input.dieSize));
+  return generateJson<GeneratedTable>(
+    system,
+    `Table type: ${input.tableType}\nRegion/terrain: ${input.region}\nDie size: ${input.dieSize}`,
+  );
+}
+
+// --- Quest / adventure-arc generator -------------------------------------
+
+export type GeneratedQuest = {
+  title: string;
+  hook: string;
+  antagonist: string;
+  stages: { title: string; objective: string; beats: string[] }[];
+  rewards: string[];
+};
+
+const QUEST_SYSTEM = `You are a Dungeons & Dragons 5th Edition adventure designer. Generate a single multi-stage quest / adventure arc. Respond ONLY with a JSON object of the exact shape:
+{"title":string,"hook":string,"antagonist":string,"stages":[{"title":string,"objective":string,"beats":string[]}],"rewards":string[]}
+title is a short evocative name for the arc. hook is the opening hook that draws the party in (1-2 sentences). antagonist is the villain or opposing force driving the arc (name and 1-sentence description).
+stages is 3-5 ordered acts; each has a short title, a one-sentence objective, and beats: 2-4 short key story beats for that stage. The stages must build toward a climactic confrontation with the antagonist.
+rewards is 2-4 short strings describing what the party gains (treasure, allies, story payoffs), scaled to the party level if given.
+Do not use emoji.`;
+
+export function generateQuest(input: {
+  premise: string;
+  partyLevel?: number;
+  tone?: string;
+}) {
+  const parts = [`Premise: ${input.premise}`];
+  if (input.partyLevel != null) parts.push(`Party level: ${input.partyLevel}`);
+  if (input.tone) parts.push(`Tone: ${input.tone}`);
+  return generateJson<GeneratedQuest>(QUEST_SYSTEM, parts.join("\n"));
+}
+
 const BACKGROUND_SYSTEM = `You are a Dungeons & Dragons character writer. Write an evocative character backstory. Respond ONLY with a JSON object of the exact shape:
 {"backstory":string}
 The backstory is 2-3 paragraphs separated by newlines. Match the requested tone. Do not use emoji.`;

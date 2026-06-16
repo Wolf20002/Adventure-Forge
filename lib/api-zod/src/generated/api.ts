@@ -2611,6 +2611,337 @@ export const DeleteLibraryMapParams = zod.object({
 
 
 /**
+ * @summary List saved treasure hoards in the personal library
+ */
+export const ListLibraryTreasuresResponseItem = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "tier": zod.string(),
+  "coins": zod.object({
+  "cp": zod.number(),
+  "sp": zod.number(),
+  "ep": zod.number(),
+  "gp": zod.number(),
+  "pp": zod.number()
+}),
+  "gems": zod.array(zod.object({
+  "name": zod.string(),
+  "value": zod.string(),
+  "quantity": zod.number()
+})),
+  "artObjects": zod.array(zod.object({
+  "name": zod.string(),
+  "value": zod.string(),
+  "quantity": zod.number()
+})),
+  "magicItems": zod.array(zod.object({
+  "name": zod.string(),
+  "rarity": zod.string(),
+  "description": zod.string()
+})),
+  "createdAt": zod.string()
+})
+export const ListLibraryTreasuresResponse = zod.array(ListLibraryTreasuresResponseItem)
+
+
+/**
+ * @summary Save a treasure hoard to the personal library
+ */
+
+
+
+export const SaveLibraryTreasureBody = zod.object({
+  "name": zod.string().min(1),
+  "tier": zod.string(),
+  "coins": zod.object({
+  "cp": zod.number(),
+  "sp": zod.number(),
+  "ep": zod.number(),
+  "gp": zod.number(),
+  "pp": zod.number()
+}),
+  "gems": zod.array(zod.object({
+  "name": zod.string(),
+  "value": zod.string(),
+  "quantity": zod.number()
+})),
+  "artObjects": zod.array(zod.object({
+  "name": zod.string(),
+  "value": zod.string(),
+  "quantity": zod.number()
+})),
+  "magicItems": zod.array(zod.object({
+  "name": zod.string(),
+  "rarity": zod.string(),
+  "description": zod.string()
+}))
+})
+
+
+/**
+ * @summary Generate a treasure hoard scaled to a CR tier
+ */
+
+
+
+export const GenerateLibraryTreasureBody = zod.object({
+  "tier": zod.enum(['0-4', '5-10', '11-16', '17+']),
+  "partyLevel": zod.number().min(1).optional(),
+  "theme": zod.string().optional()
+})
+
+export const GenerateLibraryTreasureResponse = zod.object({
+  "name": zod.string(),
+  "tier": zod.string(),
+  "coins": zod.object({
+  "cp": zod.number(),
+  "sp": zod.number(),
+  "ep": zod.number(),
+  "gp": zod.number(),
+  "pp": zod.number()
+}),
+  "gems": zod.array(zod.object({
+  "name": zod.string(),
+  "value": zod.string(),
+  "quantity": zod.number()
+})),
+  "artObjects": zod.array(zod.object({
+  "name": zod.string(),
+  "value": zod.string(),
+  "quantity": zod.number()
+})),
+  "magicItems": zod.array(zod.object({
+  "name": zod.string(),
+  "rarity": zod.string(),
+  "description": zod.string()
+}))
+})
+
+
+/**
+ * @summary Remove a treasure hoard from the personal library
+ */
+export const DeleteLibraryTreasureParams = zod.object({
+  "treasureId": zod.coerce.string()
+})
+
+
+/**
+ * @summary List saved traps and hazards in the personal library
+ */
+export const ListLibraryTrapsResponseItem = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "category": zod.string(),
+  "severity": zod.string(),
+  "trigger": zod.string(),
+  "effect": zod.string(),
+  "saveDcOrAttack": zod.string(),
+  "damage": zod.string(),
+  "detection": zod.string(),
+  "countermeasures": zod.string(),
+  "scaling": zod.string(),
+  "createdAt": zod.string()
+})
+export const ListLibraryTrapsResponse = zod.array(ListLibraryTrapsResponseItem)
+
+
+/**
+ * @summary Save a trap or hazard to the personal library
+ */
+
+
+
+export const SaveLibraryTrapBody = zod.object({
+  "name": zod.string().min(1),
+  "category": zod.string(),
+  "severity": zod.string(),
+  "trigger": zod.string(),
+  "effect": zod.string(),
+  "saveDcOrAttack": zod.string(),
+  "damage": zod.string(),
+  "detection": zod.string(),
+  "countermeasures": zod.string(),
+  "scaling": zod.string()
+})
+
+
+/**
+ * @summary Generate a trap or hazard
+ */
+
+
+
+
+export const GenerateLibraryTrapBody = zod.object({
+  "prompt": zod.string().min(1),
+  "severity": zod.enum(['setback', 'dangerous', 'deadly']).optional(),
+  "partyLevel": zod.number().min(1).optional()
+})
+
+export const GenerateLibraryTrapResponse = zod.object({
+  "name": zod.string(),
+  "category": zod.string(),
+  "severity": zod.string(),
+  "trigger": zod.string(),
+  "effect": zod.string(),
+  "saveDcOrAttack": zod.string(),
+  "damage": zod.string(),
+  "detection": zod.string(),
+  "countermeasures": zod.string(),
+  "scaling": zod.string()
+})
+
+
+/**
+ * @summary Remove a trap from the personal library
+ */
+export const DeleteLibraryTrapParams = zod.object({
+  "trapId": zod.coerce.string()
+})
+
+
+/**
+ * @summary List saved random tables in the personal library
+ */
+export const ListLibraryTablesResponseItem = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "tableType": zod.string(),
+  "region": zod.string(),
+  "dieSize": zod.number(),
+  "entries": zod.array(zod.object({
+  "roll": zod.string(),
+  "result": zod.string()
+})),
+  "createdAt": zod.string()
+})
+export const ListLibraryTablesResponse = zod.array(ListLibraryTablesResponseItem)
+
+
+/**
+ * @summary Save a random table to the personal library
+ */
+
+
+
+export const SaveLibraryTableBody = zod.object({
+  "name": zod.string().min(1),
+  "tableType": zod.string(),
+  "region": zod.string(),
+  "dieSize": zod.number(),
+  "entries": zod.array(zod.object({
+  "roll": zod.string(),
+  "result": zod.string()
+}))
+})
+
+
+/**
+ * @summary Generate a rollable random table
+ */
+
+
+
+export const GenerateLibraryTableBody = zod.object({
+  "region": zod.string().min(1),
+  "tableType": zod.enum(['random-encounter', 'travel-event', 'weather']),
+  "dieSize": zod.union([zod.literal(8),zod.literal(12),zod.literal(20)]).optional()
+})
+
+export const GenerateLibraryTableResponse = zod.object({
+  "name": zod.string(),
+  "tableType": zod.string(),
+  "region": zod.string(),
+  "dieSize": zod.number(),
+  "entries": zod.array(zod.object({
+  "roll": zod.string(),
+  "result": zod.string()
+}))
+})
+
+
+/**
+ * @summary Remove a random table from the personal library
+ */
+export const DeleteLibraryTableParams = zod.object({
+  "tableId": zod.coerce.string()
+})
+
+
+/**
+ * @summary List saved quests in the personal library
+ */
+export const ListLibraryQuestsResponseItem = zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "hook": zod.string(),
+  "antagonist": zod.string(),
+  "stages": zod.array(zod.object({
+  "title": zod.string(),
+  "objective": zod.string(),
+  "beats": zod.array(zod.string())
+})),
+  "rewards": zod.array(zod.string()),
+  "createdAt": zod.string()
+})
+export const ListLibraryQuestsResponse = zod.array(ListLibraryQuestsResponseItem)
+
+
+/**
+ * @summary Save a quest to the personal library
+ */
+
+
+
+export const SaveLibraryQuestBody = zod.object({
+  "title": zod.string().min(1),
+  "hook": zod.string(),
+  "antagonist": zod.string(),
+  "stages": zod.array(zod.object({
+  "title": zod.string(),
+  "objective": zod.string(),
+  "beats": zod.array(zod.string())
+})),
+  "rewards": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Generate a multi-stage quest arc
+ */
+
+
+
+
+export const GenerateLibraryQuestBody = zod.object({
+  "premise": zod.string().min(1),
+  "partyLevel": zod.number().min(1).optional(),
+  "tone": zod.string().optional()
+})
+
+export const GenerateLibraryQuestResponse = zod.object({
+  "title": zod.string(),
+  "hook": zod.string(),
+  "antagonist": zod.string(),
+  "stages": zod.array(zod.object({
+  "title": zod.string(),
+  "objective": zod.string(),
+  "beats": zod.array(zod.string())
+})),
+  "rewards": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Remove a quest from the personal library
+ */
+export const DeleteLibraryQuestParams = zod.object({
+  "questId": zod.coerce.string()
+})
+
+
+/**
  * @summary Generate a character backstory
  */
 export const GenerateBackgroundBody = zod.object({

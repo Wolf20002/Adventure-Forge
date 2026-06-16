@@ -1043,6 +1043,230 @@ export interface EncounterSaveInput {
   loot: EncounterLoot;
 }
 
+export interface TreasureCoins {
+  cp: number;
+  sp: number;
+  ep: number;
+  gp: number;
+  pp: number;
+}
+
+export interface TreasureValuable {
+  name: string;
+  value: string;
+  quantity: number;
+}
+
+export interface TreasureMagicItem {
+  name: string;
+  rarity: string;
+  description: string;
+}
+
+export interface GeneratedTreasure {
+  name: string;
+  tier: string;
+  coins: TreasureCoins;
+  gems: TreasureValuable[];
+  artObjects: TreasureValuable[];
+  magicItems: TreasureMagicItem[];
+}
+
+export interface TreasureHoard {
+  id: string;
+  name: string;
+  tier: string;
+  coins: TreasureCoins;
+  gems: TreasureValuable[];
+  artObjects: TreasureValuable[];
+  magicItems: TreasureMagicItem[];
+  createdAt: string;
+}
+
+export type TreasureGenerateInputTier = typeof TreasureGenerateInputTier[keyof typeof TreasureGenerateInputTier];
+
+
+export const TreasureGenerateInputTier = {
+  '0-4': '0-4',
+  '5-10': '5-10',
+  '11-16': '11-16',
+  '17+': '17+',
+} as const;
+
+export interface TreasureGenerateInput {
+  tier: TreasureGenerateInputTier;
+  /** @minimum 1 */
+  partyLevel?: number;
+  theme?: string;
+}
+
+export interface TreasureSaveInput {
+  /** @minLength 1 */
+  name: string;
+  tier: string;
+  coins: TreasureCoins;
+  gems: TreasureValuable[];
+  artObjects: TreasureValuable[];
+  magicItems: TreasureMagicItem[];
+}
+
+export interface GeneratedTrap {
+  name: string;
+  category: string;
+  severity: string;
+  trigger: string;
+  effect: string;
+  saveDcOrAttack: string;
+  damage: string;
+  detection: string;
+  countermeasures: string;
+  scaling: string;
+}
+
+export interface Trap {
+  id: string;
+  name: string;
+  category: string;
+  severity: string;
+  trigger: string;
+  effect: string;
+  saveDcOrAttack: string;
+  damage: string;
+  detection: string;
+  countermeasures: string;
+  scaling: string;
+  createdAt: string;
+}
+
+export type TrapGenerateInputSeverity = typeof TrapGenerateInputSeverity[keyof typeof TrapGenerateInputSeverity];
+
+
+export const TrapGenerateInputSeverity = {
+  setback: 'setback',
+  dangerous: 'dangerous',
+  deadly: 'deadly',
+} as const;
+
+export interface TrapGenerateInput {
+  /** @minLength 1 */
+  prompt: string;
+  severity?: TrapGenerateInputSeverity;
+  /** @minimum 1 */
+  partyLevel?: number;
+}
+
+export interface TrapSaveInput {
+  /** @minLength 1 */
+  name: string;
+  category: string;
+  severity: string;
+  trigger: string;
+  effect: string;
+  saveDcOrAttack: string;
+  damage: string;
+  detection: string;
+  countermeasures: string;
+  scaling: string;
+}
+
+export interface RandomTableEntry {
+  roll: string;
+  result: string;
+}
+
+export interface GeneratedTable {
+  name: string;
+  tableType: string;
+  region: string;
+  dieSize: number;
+  entries: RandomTableEntry[];
+}
+
+export interface RandomTable {
+  id: string;
+  name: string;
+  tableType: string;
+  region: string;
+  dieSize: number;
+  entries: RandomTableEntry[];
+  createdAt: string;
+}
+
+export type TableGenerateInputTableType = typeof TableGenerateInputTableType[keyof typeof TableGenerateInputTableType];
+
+
+export const TableGenerateInputTableType = {
+  'random-encounter': 'random-encounter',
+  'travel-event': 'travel-event',
+  weather: 'weather',
+} as const;
+
+export type TableGenerateInputDieSize = typeof TableGenerateInputDieSize[keyof typeof TableGenerateInputDieSize];
+
+
+export const TableGenerateInputDieSize = {
+  NUMBER_8: 8,
+  NUMBER_12: 12,
+  NUMBER_20: 20,
+} as const;
+
+export interface TableGenerateInput {
+  /** @minLength 1 */
+  region: string;
+  tableType: TableGenerateInputTableType;
+  dieSize?: TableGenerateInputDieSize;
+}
+
+export interface TableSaveInput {
+  /** @minLength 1 */
+  name: string;
+  tableType: string;
+  region: string;
+  dieSize: number;
+  entries: RandomTableEntry[];
+}
+
+export interface QuestStage {
+  title: string;
+  objective: string;
+  beats: string[];
+}
+
+export interface GeneratedQuest {
+  title: string;
+  hook: string;
+  antagonist: string;
+  stages: QuestStage[];
+  rewards: string[];
+}
+
+export interface Quest {
+  id: string;
+  title: string;
+  hook: string;
+  antagonist: string;
+  stages: QuestStage[];
+  rewards: string[];
+  createdAt: string;
+}
+
+export interface QuestGenerateInput {
+  /** @minLength 1 */
+  premise: string;
+  /** @minimum 1 */
+  partyLevel?: number;
+  tone?: string;
+}
+
+export interface QuestSaveInput {
+  /** @minLength 1 */
+  title: string;
+  hook: string;
+  antagonist: string;
+  stages: QuestStage[];
+  rewards: string[];
+}
+
 export interface BackgroundGenerateInput {
   race: string;
   className: string;

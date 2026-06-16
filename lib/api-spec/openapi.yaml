@@ -1589,6 +1589,302 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
 
+  /library/treasures:
+    get:
+      operationId: listLibraryTreasures
+      tags: [library]
+      summary: List saved treasure hoards in the personal library
+      responses:
+        "200":
+          description: Treasure hoards
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TreasureHoard"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: saveLibraryTreasure
+      tags: [library]
+      summary: Save a treasure hoard to the personal library
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TreasureSaveInput"
+      responses:
+        "201":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TreasureHoard"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /library/treasures/generate:
+    post:
+      operationId: generateLibraryTreasure
+      tags: [library]
+      summary: Generate a treasure hoard scaled to a CR tier
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TreasureGenerateInput"
+      responses:
+        "200":
+          description: Generated treasure hoard (not yet saved)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedTreasure"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /library/treasures/{treasureId}:
+    delete:
+      operationId: deleteLibraryTreasure
+      tags: [library]
+      summary: Remove a treasure hoard from the personal library
+      parameters:
+        - $ref: "#/components/parameters/TreasureId"
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /library/traps:
+    get:
+      operationId: listLibraryTraps
+      tags: [library]
+      summary: List saved traps and hazards in the personal library
+      responses:
+        "200":
+          description: Traps
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Trap"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: saveLibraryTrap
+      tags: [library]
+      summary: Save a trap or hazard to the personal library
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TrapSaveInput"
+      responses:
+        "201":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Trap"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /library/traps/generate:
+    post:
+      operationId: generateLibraryTrap
+      tags: [library]
+      summary: Generate a trap or hazard
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TrapGenerateInput"
+      responses:
+        "200":
+          description: Generated trap (not yet saved)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedTrap"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /library/traps/{trapId}:
+    delete:
+      operationId: deleteLibraryTrap
+      tags: [library]
+      summary: Remove a trap from the personal library
+      parameters:
+        - $ref: "#/components/parameters/TrapId"
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /library/tables:
+    get:
+      operationId: listLibraryTables
+      tags: [library]
+      summary: List saved random tables in the personal library
+      responses:
+        "200":
+          description: Random tables
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RandomTable"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: saveLibraryTable
+      tags: [library]
+      summary: Save a random table to the personal library
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TableSaveInput"
+      responses:
+        "201":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RandomTable"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /library/tables/generate:
+    post:
+      operationId: generateLibraryTable
+      tags: [library]
+      summary: Generate a rollable random table
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TableGenerateInput"
+      responses:
+        "200":
+          description: Generated table (not yet saved)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedTable"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /library/tables/{tableId}:
+    delete:
+      operationId: deleteLibraryTable
+      tags: [library]
+      summary: Remove a random table from the personal library
+      parameters:
+        - $ref: "#/components/parameters/TableId"
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /library/quests:
+    get:
+      operationId: listLibraryQuests
+      tags: [library]
+      summary: List saved quests in the personal library
+      responses:
+        "200":
+          description: Quests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Quest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: saveLibraryQuest
+      tags: [library]
+      summary: Save a quest to the personal library
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuestSaveInput"
+      responses:
+        "201":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /library/quests/generate:
+    post:
+      operationId: generateLibraryQuest
+      tags: [library]
+      summary: Generate a multi-stage quest arc
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuestGenerateInput"
+      responses:
+        "200":
+          description: Generated quest (not yet saved)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedQuest"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /library/quests/{questId}:
+    delete:
+      operationId: deleteLibraryQuest
+      tags: [library]
+      summary: Remove a quest from the personal library
+      parameters:
+        - $ref: "#/components/parameters/QuestId"
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
   /characters/background:
     post:
       operationId: generateBackground
@@ -2101,6 +2397,30 @@ components:
         type: string
     EncounterId:
       name: encounterId
+      in: path
+      required: true
+      schema:
+        type: string
+    TreasureId:
+      name: treasureId
+      in: path
+      required: true
+      schema:
+        type: string
+    TrapId:
+      name: trapId
+      in: path
+      required: true
+      schema:
+        type: string
+    TableId:
+      name: tableId
+      in: path
+      required: true
+      schema:
+        type: string
+    QuestId:
+      name: questId
       in: path
       required: true
       schema:
@@ -3813,6 +4133,370 @@ components:
           type: integer
         loot:
           $ref: "#/components/schemas/EncounterLoot"
+    TreasureCoins:
+      type: object
+      required: [cp, sp, ep, gp, pp]
+      properties:
+        cp:
+          type: integer
+        sp:
+          type: integer
+        ep:
+          type: integer
+        gp:
+          type: integer
+        pp:
+          type: integer
+    TreasureValuable:
+      type: object
+      required: [name, value, quantity]
+      properties:
+        name:
+          type: string
+        value:
+          type: string
+        quantity:
+          type: integer
+    TreasureMagicItem:
+      type: object
+      required: [name, rarity, description]
+      properties:
+        name:
+          type: string
+        rarity:
+          type: string
+        description:
+          type: string
+    GeneratedTreasure:
+      type: object
+      required: [name, tier, coins, gems, artObjects, magicItems]
+      properties:
+        name:
+          type: string
+        tier:
+          type: string
+        coins:
+          $ref: "#/components/schemas/TreasureCoins"
+        gems:
+          type: array
+          items:
+            $ref: "#/components/schemas/TreasureValuable"
+        artObjects:
+          type: array
+          items:
+            $ref: "#/components/schemas/TreasureValuable"
+        magicItems:
+          type: array
+          items:
+            $ref: "#/components/schemas/TreasureMagicItem"
+    TreasureHoard:
+      type: object
+      required: [id, name, tier, coins, gems, artObjects, magicItems, createdAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        tier:
+          type: string
+        coins:
+          $ref: "#/components/schemas/TreasureCoins"
+        gems:
+          type: array
+          items:
+            $ref: "#/components/schemas/TreasureValuable"
+        artObjects:
+          type: array
+          items:
+            $ref: "#/components/schemas/TreasureValuable"
+        magicItems:
+          type: array
+          items:
+            $ref: "#/components/schemas/TreasureMagicItem"
+        createdAt:
+          type: string
+    TreasureGenerateInput:
+      type: object
+      required: [tier]
+      properties:
+        tier:
+          type: string
+          enum: ["0-4", "5-10", "11-16", "17+"]
+        partyLevel:
+          type: integer
+          minimum: 1
+        theme:
+          type: string
+    TreasureSaveInput:
+      type: object
+      required: [name, tier, coins, gems, artObjects, magicItems]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        tier:
+          type: string
+        coins:
+          $ref: "#/components/schemas/TreasureCoins"
+        gems:
+          type: array
+          items:
+            $ref: "#/components/schemas/TreasureValuable"
+        artObjects:
+          type: array
+          items:
+            $ref: "#/components/schemas/TreasureValuable"
+        magicItems:
+          type: array
+          items:
+            $ref: "#/components/schemas/TreasureMagicItem"
+    GeneratedTrap:
+      type: object
+      required: [name, category, severity, trigger, effect, saveDcOrAttack, damage, detection, countermeasures, scaling]
+      properties:
+        name:
+          type: string
+        category:
+          type: string
+        severity:
+          type: string
+        trigger:
+          type: string
+        effect:
+          type: string
+        saveDcOrAttack:
+          type: string
+        damage:
+          type: string
+        detection:
+          type: string
+        countermeasures:
+          type: string
+        scaling:
+          type: string
+    Trap:
+      type: object
+      required: [id, name, category, severity, trigger, effect, saveDcOrAttack, damage, detection, countermeasures, scaling, createdAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        category:
+          type: string
+        severity:
+          type: string
+        trigger:
+          type: string
+        effect:
+          type: string
+        saveDcOrAttack:
+          type: string
+        damage:
+          type: string
+        detection:
+          type: string
+        countermeasures:
+          type: string
+        scaling:
+          type: string
+        createdAt:
+          type: string
+    TrapGenerateInput:
+      type: object
+      required: [prompt]
+      properties:
+        prompt:
+          type: string
+          minLength: 1
+        severity:
+          type: string
+          enum: [setback, dangerous, deadly]
+        partyLevel:
+          type: integer
+          minimum: 1
+    TrapSaveInput:
+      type: object
+      required: [name, category, severity, trigger, effect, saveDcOrAttack, damage, detection, countermeasures, scaling]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        category:
+          type: string
+        severity:
+          type: string
+        trigger:
+          type: string
+        effect:
+          type: string
+        saveDcOrAttack:
+          type: string
+        damage:
+          type: string
+        detection:
+          type: string
+        countermeasures:
+          type: string
+        scaling:
+          type: string
+    RandomTableEntry:
+      type: object
+      required: [roll, result]
+      properties:
+        roll:
+          type: string
+        result:
+          type: string
+    GeneratedTable:
+      type: object
+      required: [name, tableType, region, dieSize, entries]
+      properties:
+        name:
+          type: string
+        tableType:
+          type: string
+        region:
+          type: string
+        dieSize:
+          type: integer
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/RandomTableEntry"
+    RandomTable:
+      type: object
+      required: [id, name, tableType, region, dieSize, entries, createdAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        tableType:
+          type: string
+        region:
+          type: string
+        dieSize:
+          type: integer
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/RandomTableEntry"
+        createdAt:
+          type: string
+    TableGenerateInput:
+      type: object
+      required: [region, tableType]
+      properties:
+        region:
+          type: string
+          minLength: 1
+        tableType:
+          type: string
+          enum: [random-encounter, travel-event, weather]
+        dieSize:
+          type: integer
+          enum: [8, 12, 20]
+    TableSaveInput:
+      type: object
+      required: [name, tableType, region, dieSize, entries]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        tableType:
+          type: string
+        region:
+          type: string
+        dieSize:
+          type: integer
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/RandomTableEntry"
+    QuestStage:
+      type: object
+      required: [title, objective, beats]
+      properties:
+        title:
+          type: string
+        objective:
+          type: string
+        beats:
+          type: array
+          items:
+            type: string
+    GeneratedQuest:
+      type: object
+      required: [title, hook, antagonist, stages, rewards]
+      properties:
+        title:
+          type: string
+        hook:
+          type: string
+        antagonist:
+          type: string
+        stages:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuestStage"
+        rewards:
+          type: array
+          items:
+            type: string
+    Quest:
+      type: object
+      required: [id, title, hook, antagonist, stages, rewards, createdAt]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        hook:
+          type: string
+        antagonist:
+          type: string
+        stages:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuestStage"
+        rewards:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+    QuestGenerateInput:
+      type: object
+      required: [premise]
+      properties:
+        premise:
+          type: string
+          minLength: 1
+        partyLevel:
+          type: integer
+          minimum: 1
+        tone:
+          type: string
+    QuestSaveInput:
+      type: object
+      required: [title, hook, antagonist, stages, rewards]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        hook:
+          type: string
+        antagonist:
+          type: string
+        stages:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuestStage"
+        rewards:
+          type: array
+          items:
+            type: string
     BackgroundGenerateInput:
       type: object
       required: [race, className, personality, tone]

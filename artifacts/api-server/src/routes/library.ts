@@ -6,6 +6,10 @@ import {
   adventureHooksTable,
   settlementsTable,
   libraryEncountersTable,
+  treasureHoardsTable,
+  trapsTable,
+  randomTablesTable,
+  questsTable,
   gameMapsTable,
   mapTokensTable,
 } from "@workspace/db";
@@ -38,6 +42,30 @@ import {
   ListLibraryMapsResponse,
   GenerateLibraryMapBody,
   DeleteLibraryMapParams,
+  ListLibraryTreasuresResponse,
+  ListLibraryTreasuresResponseItem,
+  SaveLibraryTreasureBody,
+  GenerateLibraryTreasureBody,
+  GenerateLibraryTreasureResponse,
+  DeleteLibraryTreasureParams,
+  ListLibraryTrapsResponse,
+  ListLibraryTrapsResponseItem,
+  SaveLibraryTrapBody,
+  GenerateLibraryTrapBody,
+  GenerateLibraryTrapResponse,
+  DeleteLibraryTrapParams,
+  ListLibraryTablesResponse,
+  ListLibraryTablesResponseItem,
+  SaveLibraryTableBody,
+  GenerateLibraryTableBody,
+  GenerateLibraryTableResponse,
+  DeleteLibraryTableParams,
+  ListLibraryQuestsResponse,
+  ListLibraryQuestsResponseItem,
+  SaveLibraryQuestBody,
+  GenerateLibraryQuestBody,
+  GenerateLibraryQuestResponse,
+  DeleteLibraryQuestParams,
 } from "@workspace/api-zod";
 import { generateImageBuffer } from "@workspace/integrations-openai-ai-server";
 import { currentUserId, provisionUser } from "../lib/auth";
@@ -47,6 +75,10 @@ import {
   toApiSettlement,
   toApiEncounter,
   toApiMap,
+  toApiTreasure,
+  toApiTrap,
+  toApiTable,
+  toApiQuest,
 } from "../lib/dnd/mappers";
 import { ObjectStorageService } from "../lib/objectStorage";
 import { AiError } from "../lib/ai";
@@ -56,6 +88,10 @@ import {
   generateHooks,
   generateSettlement,
   generateMapPlan,
+  generateTreasure,
+  generateTrap,
+  generateRandomTable,
+  generateQuest,
   buildMapBackgroundPrompt,
   buildMonsterTokenPrompt,
 } from "../lib/ai/gm";
@@ -651,6 +687,315 @@ router.delete("/library/maps/:mapId", async (req, res): Promise<void> => {
   }
   await db.delete(mapTokensTable).where(eq(mapTokensTable.mapId, map.id));
   await db.delete(gameMapsTable).where(eq(gameMapsTable.id, map.id));
+  res.sendStatus(204);
+});
+
+// --- Personal treasure hoard library -------------------------------------
+
+router.get("/library/treasures", async (req, res): Promise<void> => {
+  const userId = currentUserId(req);
+  const rows = await db
+    .select()
+    .from(treasureHoardsTable)
+    .where(eq(treasureHoardsTable.ownerUserId, userId))
+    .orderBy(desc(treasureHoardsTable.createdAt));
+  res.json(ListLibraryTreasuresResponse.parse(rows.map(toApiTreasure)));
+});
+
+router.post("/library/treasures/generate", async (req, res): Promise<void> => {
+  currentUserId(req);
+  const parsed = GenerateLibraryTreasureBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  try {
+    const treasure = await generateTreasure({
+      tier: parsed.data.tier,
+      partyLevel: parsed.data.partyLevel ?? undefined,
+      theme: parsed.data.theme || undefined,
+    });
+    res.json(GenerateLibraryTreasureResponse.parse(treasure));
+  } catch (err) {
+    const { status, message } = aiErrorResponse(err);
+    res.status(status).json({ error: message });
+  }
+});
+
+router.post("/library/treasures", async (req, res): Promise<void> => {
+  const userId = currentUserId(req);
+  const parsed = SaveLibraryTreasureBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  await provisionUser(userId);
+  const d = parsed.data;
+  const [row] = await db
+    .insert(treasureHoardsTable)
+    .values({
+      ownerUserId: userId,
+      name: d.name,
+      tier: d.tier,
+      coins: d.coins,
+      gems: d.gems,
+      artObjects: d.artObjects,
+      magicItems: d.magicItems,
+    })
+    .returning();
+  res
+    .status(201)
+    .json(ListLibraryTreasuresResponseItem.parse(toApiTreasure(row)));
+});
+
+router.delete(
+  "/library/treasures/:treasureId",
+  async (req, res): Promise<void> => {
+    const userId = currentUserId(req);
+    const params = DeleteLibraryTreasureParams.safeParse(req.params);
+    if (!params.success) {
+      res.status(400).json({ error: params.error.message });
+      return;
+    }
+    const [row] = await db
+      .select()
+      .from(treasureHoardsTable)
+      .where(eq(treasureHoardsTable.id, params.data.treasureId));
+    if (!row || row.ownerUserId !== userId) {
+      res.status(404).json({ error: "Treasure hoard not found" });
+      return;
+    }
+    await db
+      .delete(treasureHoardsTable)
+      .where(eq(treasureHoardsTable.id, row.id));
+    res.sendStatus(204);
+  },
+);
+
+// --- Personal trap & hazard library --------------------------------------
+
+router.get("/library/traps", async (req, res): Promise<void> => {
+  const userId = currentUserId(req);
+  const rows = await db
+    .select()
+    .from(trapsTable)
+    .where(eq(trapsTable.ownerUserId, userId))
+    .orderBy(desc(trapsTable.createdAt));
+  res.json(ListLibraryTrapsResponse.parse(rows.map(toApiTrap)));
+});
+
+router.post("/library/traps/generate", async (req, res): Promise<void> => {
+  currentUserId(req);
+  const parsed = GenerateLibraryTrapBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  try {
+    const trap = await generateTrap({
+      prompt: parsed.data.prompt,
+      severity: parsed.data.severity || undefined,
+      partyLevel: parsed.data.partyLevel ?? undefined,
+    });
+    res.json(GenerateLibraryTrapResponse.parse(trap));
+  } catch (err) {
+    const { status, message } = aiErrorResponse(err);
+    res.status(status).json({ error: message });
+  }
+});
+
+router.post("/library/traps", async (req, res): Promise<void> => {
+  const userId = currentUserId(req);
+  const parsed = SaveLibraryTrapBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  await provisionUser(userId);
+  const d = parsed.data;
+  const [row] = await db
+    .insert(trapsTable)
+    .values({
+      ownerUserId: userId,
+      name: d.name,
+      category: d.category,
+      severity: d.severity,
+      trigger: d.trigger,
+      effect: d.effect,
+      saveDcOrAttack: d.saveDcOrAttack,
+      damage: d.damage,
+      detection: d.detection,
+      countermeasures: d.countermeasures,
+      scaling: d.scaling,
+    })
+    .returning();
+  res.status(201).json(ListLibraryTrapsResponseItem.parse(toApiTrap(row)));
+});
+
+router.delete("/library/traps/:trapId", async (req, res): Promise<void> => {
+  const userId = currentUserId(req);
+  const params = DeleteLibraryTrapParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const [row] = await db
+    .select()
+    .from(trapsTable)
+    .where(eq(trapsTable.id, params.data.trapId));
+  if (!row || row.ownerUserId !== userId) {
+    res.status(404).json({ error: "Trap not found" });
+    return;
+  }
+  await db.delete(trapsTable).where(eq(trapsTable.id, row.id));
+  res.sendStatus(204);
+});
+
+// --- Personal random table library ---------------------------------------
+
+router.get("/library/tables", async (req, res): Promise<void> => {
+  const userId = currentUserId(req);
+  const rows = await db
+    .select()
+    .from(randomTablesTable)
+    .where(eq(randomTablesTable.ownerUserId, userId))
+    .orderBy(desc(randomTablesTable.createdAt));
+  res.json(ListLibraryTablesResponse.parse(rows.map(toApiTable)));
+});
+
+router.post("/library/tables/generate", async (req, res): Promise<void> => {
+  currentUserId(req);
+  const parsed = GenerateLibraryTableBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  try {
+    const table = await generateRandomTable({
+      region: parsed.data.region,
+      tableType: parsed.data.tableType,
+      dieSize: parsed.data.dieSize ?? 20,
+    });
+    res.json(GenerateLibraryTableResponse.parse(table));
+  } catch (err) {
+    const { status, message } = aiErrorResponse(err);
+    res.status(status).json({ error: message });
+  }
+});
+
+router.post("/library/tables", async (req, res): Promise<void> => {
+  const userId = currentUserId(req);
+  const parsed = SaveLibraryTableBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  await provisionUser(userId);
+  const d = parsed.data;
+  const [row] = await db
+    .insert(randomTablesTable)
+    .values({
+      ownerUserId: userId,
+      name: d.name,
+      tableType: d.tableType,
+      region: d.region,
+      dieSize: d.dieSize,
+      entries: d.entries,
+    })
+    .returning();
+  res.status(201).json(ListLibraryTablesResponseItem.parse(toApiTable(row)));
+});
+
+router.delete("/library/tables/:tableId", async (req, res): Promise<void> => {
+  const userId = currentUserId(req);
+  const params = DeleteLibraryTableParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const [row] = await db
+    .select()
+    .from(randomTablesTable)
+    .where(eq(randomTablesTable.id, params.data.tableId));
+  if (!row || row.ownerUserId !== userId) {
+    res.status(404).json({ error: "Table not found" });
+    return;
+  }
+  await db.delete(randomTablesTable).where(eq(randomTablesTable.id, row.id));
+  res.sendStatus(204);
+});
+
+// --- Personal quest / adventure-arc library ------------------------------
+
+router.get("/library/quests", async (req, res): Promise<void> => {
+  const userId = currentUserId(req);
+  const rows = await db
+    .select()
+    .from(questsTable)
+    .where(eq(questsTable.ownerUserId, userId))
+    .orderBy(desc(questsTable.createdAt));
+  res.json(ListLibraryQuestsResponse.parse(rows.map(toApiQuest)));
+});
+
+router.post("/library/quests/generate", async (req, res): Promise<void> => {
+  currentUserId(req);
+  const parsed = GenerateLibraryQuestBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  try {
+    const quest = await generateQuest({
+      premise: parsed.data.premise,
+      partyLevel: parsed.data.partyLevel ?? undefined,
+      tone: parsed.data.tone || undefined,
+    });
+    res.json(GenerateLibraryQuestResponse.parse(quest));
+  } catch (err) {
+    const { status, message } = aiErrorResponse(err);
+    res.status(status).json({ error: message });
+  }
+});
+
+router.post("/library/quests", async (req, res): Promise<void> => {
+  const userId = currentUserId(req);
+  const parsed = SaveLibraryQuestBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  await provisionUser(userId);
+  const d = parsed.data;
+  const [row] = await db
+    .insert(questsTable)
+    .values({
+      ownerUserId: userId,
+      title: d.title,
+      hook: d.hook,
+      antagonist: d.antagonist,
+      stages: d.stages,
+      rewards: d.rewards,
+    })
+    .returning();
+  res.status(201).json(ListLibraryQuestsResponseItem.parse(toApiQuest(row)));
+});
+
+router.delete("/library/quests/:questId", async (req, res): Promise<void> => {
+  const userId = currentUserId(req);
+  const params = DeleteLibraryQuestParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const [row] = await db
+    .select()
+    .from(questsTable)
+    .where(eq(questsTable.id, params.data.questId));
+  if (!row || row.ownerUserId !== userId) {
+    res.status(404).json({ error: "Quest not found" });
+    return;
+  }
+  await db.delete(questsTable).where(eq(questsTable.id, row.id));
   res.sendStatus(204);
 });
 
