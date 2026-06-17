@@ -1743,6 +1743,31 @@ export const GenerateNpcResponse = zod.object({
 
 
 /**
+ * @summary Generate a richer write-up for a settlement location (DM only)
+ */
+export const GenerateLocationDetailParams = zod.object({
+  "sessionId": zod.coerce.string()
+})
+
+
+
+
+export const GenerateLocationDetailBody = zod.object({
+  "name": zod.string().min(1),
+  "type": zod.string(),
+  "description": zod.string(),
+  "context": zod.string().optional()
+})
+
+export const GenerateLocationDetailResponse = zod.object({
+  "atmosphere": zod.string(),
+  "whoIsHere": zod.string(),
+  "pointsOfInterest": zod.array(zod.string()),
+  "secrets": zod.array(zod.string())
+})
+
+
+/**
  * @summary Remove an NPC from the library (DM only)
  */
 export const DeleteNpcParams = zod.object({
@@ -2521,6 +2546,27 @@ export const GenerateLibrarySettlementResponse = zod.object({
   "description": zod.string()
 })),
   "hooks": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Generate a richer write-up for a settlement location
+ */
+
+
+
+export const GenerateLibraryLocationDetailBody = zod.object({
+  "name": zod.string().min(1),
+  "type": zod.string(),
+  "description": zod.string(),
+  "context": zod.string().optional()
+})
+
+export const GenerateLibraryLocationDetailResponse = zod.object({
+  "atmosphere": zod.string(),
+  "whoIsHere": zod.string(),
+  "pointsOfInterest": zod.array(zod.string()),
+  "secrets": zod.array(zod.string())
 })
 
 

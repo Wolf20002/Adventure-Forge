@@ -156,6 +156,37 @@ export function generateSettlement(input: {
   );
 }
 
+// --- Settlement location detail generator --------------------------------
+
+export type GeneratedLocationDetail = {
+  atmosphere: string;
+  whoIsHere: string;
+  pointsOfInterest: string[];
+  secrets: string[];
+};
+
+const LOCATION_DETAIL_SYSTEM = `You are a Dungeons & Dragons 5th Edition worldbuilding assistant. Expand a single settlement location into a richer, ready-to-run write-up. Respond ONLY with a JSON object of the exact shape:
+{"atmosphere":string,"whoIsHere":string,"pointsOfInterest":string[],"secrets":string[]}
+atmosphere is 2-3 sentences of sensory detail (sights, sounds, smells, mood) that bring the place to life when read aloud. whoIsHere is 1-2 sentences describing the people typically found here (patrons, staff, guards, regulars) and the general vibe of the crowd. pointsOfInterest is 2-4 short entries, each naming a notable spot, object, or fixture inside the location and one detail about it. secrets is 1-3 short entries, each a hidden truth, rumor, or plot hook tied to this place that a DM could spring on the party. Keep everything consistent with the location's type and the settlement it belongs to. Do not use emoji.`;
+
+export function generateLocationDetail(input: {
+  name: string;
+  type: string;
+  description: string;
+  context?: string;
+}) {
+  const lines = [
+    `Location: ${input.name}`,
+    `Type: ${input.type}`,
+    `Description: ${input.description}`,
+  ];
+  if (input.context) lines.push(`Context: ${input.context}`);
+  return generateJson<GeneratedLocationDetail>(
+    LOCATION_DETAIL_SYSTEM,
+    lines.join("\n"),
+  );
+}
+
 // --- Treasure hoard generator --------------------------------------------
 
 export type GeneratedTreasure = {

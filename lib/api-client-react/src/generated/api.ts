@@ -47,6 +47,7 @@ import type {
   GameMap,
   GeneratedEncounter,
   GeneratedHook,
+  GeneratedLocationDetail,
   GeneratedNpc,
   GeneratedPuzzle,
   GeneratedQuest,
@@ -69,6 +70,7 @@ import type {
   ListCompendiumParams,
   ListImportCandidatesParams,
   LoadLibraryMapBody,
+  LocationDetailGenerateInput,
   MapGenerateInput,
   MapInput,
   MapToken,
@@ -3978,6 +3980,78 @@ export const useGenerateNpc = <TError = ErrorType<BadRequestResponse | Unauthori
       return useMutation(getGenerateNpcMutationOptions(options));
     }
 
+export const getGenerateLocationDetailUrl = (sessionId: string,) => {
+
+
+
+
+  return `/api/sessions/${sessionId}/locations/generate`
+}
+
+/**
+ * @summary Generate a richer write-up for a settlement location (DM only)
+ */
+export const generateLocationDetail = async (sessionId: string,
+    locationDetailGenerateInput: LocationDetailGenerateInput, options?: RequestInit): Promise<GeneratedLocationDetail> => {
+
+  return customFetch<GeneratedLocationDetail>(getGenerateLocationDetailUrl(sessionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      locationDetailGenerateInput,)
+  }
+);}
+
+
+
+
+export const getGenerateLocationDetailMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateLocationDetail>>, TError,{sessionId: string;data: BodyType<LocationDetailGenerateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateLocationDetail>>, TError,{sessionId: string;data: BodyType<LocationDetailGenerateInput>}, TContext> => {
+
+const mutationKey = ['generateLocationDetail'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateLocationDetail>>, {sessionId: string;data: BodyType<LocationDetailGenerateInput>}> = (props) => {
+          const {sessionId,data} = props ?? {};
+
+          return  generateLocationDetail(sessionId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateLocationDetailMutationResult = NonNullable<Awaited<ReturnType<typeof generateLocationDetail>>>
+    export type GenerateLocationDetailMutationBody = BodyType<LocationDetailGenerateInput>
+    export type GenerateLocationDetailMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse>
+
+    /**
+ * @summary Generate a richer write-up for a settlement location (DM only)
+ */
+export const useGenerateLocationDetail = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateLocationDetail>>, TError,{sessionId: string;data: BodyType<LocationDetailGenerateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateLocationDetail>>,
+        TError,
+        {sessionId: string;data: BodyType<LocationDetailGenerateInput>},
+        TContext
+      > => {
+      return useMutation(getGenerateLocationDetailMutationOptions(options));
+    }
+
 export const getDeleteNpcUrl = (npcId: string,) => {
 
 
@@ -5930,6 +6004,77 @@ export const useGenerateLibrarySettlement = <TError = ErrorType<BadRequestRespon
         TContext
       > => {
       return useMutation(getGenerateLibrarySettlementMutationOptions(options));
+    }
+
+export const getGenerateLibraryLocationDetailUrl = () => {
+
+
+
+
+  return `/api/library/locations/generate`
+}
+
+/**
+ * @summary Generate a richer write-up for a settlement location
+ */
+export const generateLibraryLocationDetail = async (locationDetailGenerateInput: LocationDetailGenerateInput, options?: RequestInit): Promise<GeneratedLocationDetail> => {
+
+  return customFetch<GeneratedLocationDetail>(getGenerateLibraryLocationDetailUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      locationDetailGenerateInput,)
+  }
+);}
+
+
+
+
+export const getGenerateLibraryLocationDetailMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateLibraryLocationDetail>>, TError,{data: BodyType<LocationDetailGenerateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateLibraryLocationDetail>>, TError,{data: BodyType<LocationDetailGenerateInput>}, TContext> => {
+
+const mutationKey = ['generateLibraryLocationDetail'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateLibraryLocationDetail>>, {data: BodyType<LocationDetailGenerateInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  generateLibraryLocationDetail(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateLibraryLocationDetailMutationResult = NonNullable<Awaited<ReturnType<typeof generateLibraryLocationDetail>>>
+    export type GenerateLibraryLocationDetailMutationBody = BodyType<LocationDetailGenerateInput>
+    export type GenerateLibraryLocationDetailMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse>
+
+    /**
+ * @summary Generate a richer write-up for a settlement location
+ */
+export const useGenerateLibraryLocationDetail = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateLibraryLocationDetail>>, TError,{data: BodyType<LocationDetailGenerateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateLibraryLocationDetail>>,
+        TError,
+        {data: BodyType<LocationDetailGenerateInput>},
+        TContext
+      > => {
+      return useMutation(getGenerateLibraryLocationDetailMutationOptions(options));
     }
 
 export const getDeleteLibrarySettlementUrl = (settlementId: string,) => {

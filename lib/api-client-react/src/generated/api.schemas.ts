@@ -971,6 +971,21 @@ export interface SettlementLocation {
   description: string;
 }
 
+export interface LocationDetailGenerateInput {
+  /** @minLength 1 */
+  name: string;
+  type: string;
+  description: string;
+  context?: string;
+}
+
+export interface GeneratedLocationDetail {
+  atmosphere: string;
+  whoIsHere: string;
+  pointsOfInterest: string[];
+  secrets: string[];
+}
+
 export interface GeneratedSettlement {
   name: string;
   size: string;

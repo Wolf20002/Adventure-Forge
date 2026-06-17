@@ -17,6 +17,7 @@ import {
   useGenerateSettlement,
   useSaveSettlement,
   useDeleteSettlement,
+  useGenerateLocationDetail,
   useAddInitiativeEntry,
   useGenerateMap,
   useListLibrarySettlements,
@@ -71,6 +72,7 @@ import type {
   MonsterStatBlock,
   EncounterLoot,
   EncounterMonster,
+  GeneratedLocationDetail,
 } from "@workspace/api-client-react";
 
 type Section =
@@ -569,6 +571,275 @@ export function NpcDetails({
         {npc.personality}
       </p>
       <p className="text-sm text-muted-foreground">{npc.background}</p>
+    </div>
+  );
+}
+
+export function LocationDetails({
+  detail,
+}: {
+  detail: GeneratedLocationDetail;
+}) {
+  return (
+    <div className="space-y-2 min-w-0">
+      <p className="text-sm">
+        <span className="font-semibold">Atmosphere: </span>
+        {detail.atmosphere}
+      </p>
+      <p className="text-sm">
+        <span className="font-semibold">Who's here: </span>
+        {detail.whoIsHere}
+      </p>
+      {detail.pointsOfInterest.length > 0 && (
+        <div className="text-sm">
+          <span className="font-semibold">Points of interest:</span>
+          <ul className="list-disc list-inside mt-0.5 space-y-0.5">
+            {detail.pointsOfInterest.map((p, i) => (
+              <li key={i}>{p}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {detail.secrets.length > 0 && (
+        <div className="text-sm">
+          <span className="font-semibold">Secrets &amp; hooks:</span>
+          <ul className="list-disc list-inside mt-0.5 space-y-0.5 text-muted-foreground">
+            {detail.secrets.map((s, i) => (
+              <li key={i}>{s}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function SettlementNpcList({
+  npcs,
+  generateDetails,
+  saveNpc,
+  promote,
+  promotingIndex,
+}: {
+  npcs: GeneratedSettlement["npcs"];
+  generateDetails: (
+    npc: GeneratedSettlement["npcs"][number],
+  ) => Promise<GeneratedNpc>;
+  saveNpc: (
+    npc: GeneratedSettlement["npcs"][number],
+    generated: GeneratedNpc,
+    onDone: () => void,
+  ) => void;
+  promote: (npc: GeneratedSettlement["npcs"][number], index: number) => void;
+  promotingIndex: number | null;
+}) {
+  const { toast } = useToast();
+  const [expanded, setExpanded] = useState<Record<number, boolean>>({});
+  const [cache, setCache] = useState<Record<number, GeneratedNpc>>({});
+  const [loadingIndex, setLoadingIndex] = useState<number | null>(null);
+  const [savingIndex, setSavingIndex] = useState<number | null>(null);
+
+  const toggle = async (
+    npc: GeneratedSettlement["npcs"][number],
+    i: number,
+  ) => {
+    if (expanded[i]) {
+      setExpanded((p) => ({ ...p, [i]: false }));
+      return;
+    }
+    setExpanded((p) => ({ ...p, [i]: true }));
+    if (cache[i]) return;
+    setLoadingIndex(i);
+    try {
+      const generated = await generateDetails(npc);
+      setCache((p) => ({ ...p, [i]: generated }));
+    } catch (err) {
+      toast({
+        title: "Could not load NPC details",
+        description: aiErrorMessage(err),
+        variant: "destructive",
+      });
+      setExpanded((p) => ({ ...p, [i]: false }));
+    } finally {
+      setLoadingIndex(null);
+    }
+  };
+
+  return (
+    <div className="space-y-1">
+      <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        Key NPCs
+      </h4>
+      <ul className="space-y-2">
+        {npcs.map((npc, i) => {
+          const isOpen = !!expanded[i];
+          const details = cache[i];
+          return (
+            <li key={`${npc.name}-${i}`} className="text-sm">
+              <div className="flex items-start justify-between gap-2">
+                <button
+                  type="button"
+                  className="flex items-start gap-1.5 text-left min-w-0 flex-1 hover:text-foreground"
+                  onClick={() => toggle(npc, i)}
+                  aria-expanded={isOpen}
+                >
+                  {isOpen ? (
+                    <ChevronDown className="w-3.5 h-3.5 mt-0.5 shrink-0 text-muted-foreground" />
+                  ) : (
+                    <ChevronRight className="w-3.5 h-3.5 mt-0.5 shrink-0 text-muted-foreground" />
+                  )}
+                  <span>
+                    <span className="font-semibold">{npc.name}</span>{" "}
+                    <span className="text-muted-foreground">
+                      ({npc.race} {npc.role})
+                    </span>{" "}
+                    — {npc.description}
+                  </span>
+                </button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="gap-1 shrink-0 h-7 px-2"
+                  disabled={promotingIndex !== null}
+                  onClick={() => promote(npc, i)}
+                >
+                  {promotingIndex === i ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <UserPlus className="w-3.5 h-3.5" />
+                  )}
+                  Promote
+                </Button>
+              </div>
+              {isOpen && (
+                <div className="mt-2 ml-5 rounded-md border bg-muted/30 p-3">
+                  {loadingIndex === i && !details ? (
+                    <div className="flex items-center justify-center gap-2 py-6 text-muted-foreground">
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Generating full details…
+                    </div>
+                  ) : details ? (
+                    <div className="space-y-3">
+                      <NpcDetails npc={details} />
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <span className="text-xs text-muted-foreground">
+                          Viewing does not save this NPC.
+                        </span>
+                        <Button
+                          size="sm"
+                          className="gap-1"
+                          disabled={savingIndex !== null}
+                          onClick={() => {
+                            setSavingIndex(i);
+                            saveNpc(npc, details, () => setSavingIndex(null));
+                          }}
+                        >
+                          {savingIndex === i ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <UserPlus className="w-3.5 h-3.5" />
+                          )}
+                          Save to library
+                        </Button>
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+export function SettlementLocationList({
+  locations,
+  generateDetails,
+}: {
+  locations: GeneratedSettlement["locations"];
+  generateDetails: (
+    loc: GeneratedSettlement["locations"][number],
+  ) => Promise<GeneratedLocationDetail>;
+}) {
+  const { toast } = useToast();
+  const [expanded, setExpanded] = useState<Record<number, boolean>>({});
+  const [cache, setCache] = useState<Record<number, GeneratedLocationDetail>>(
+    {},
+  );
+  const [loadingIndex, setLoadingIndex] = useState<number | null>(null);
+
+  const toggle = async (
+    loc: GeneratedSettlement["locations"][number],
+    i: number,
+  ) => {
+    if (expanded[i]) {
+      setExpanded((p) => ({ ...p, [i]: false }));
+      return;
+    }
+    setExpanded((p) => ({ ...p, [i]: true }));
+    if (cache[i]) return;
+    setLoadingIndex(i);
+    try {
+      const detail = await generateDetails(loc);
+      setCache((p) => ({ ...p, [i]: detail }));
+    } catch (err) {
+      toast({
+        title: "Could not load location details",
+        description: aiErrorMessage(err),
+        variant: "destructive",
+      });
+      setExpanded((p) => ({ ...p, [i]: false }));
+    } finally {
+      setLoadingIndex(null);
+    }
+  };
+
+  return (
+    <div className="space-y-1">
+      <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        Notable Locations
+      </h4>
+      <ul className="space-y-1">
+        {locations.map((loc, i) => {
+          const isOpen = !!expanded[i];
+          const detail = cache[i];
+          return (
+            <li key={`${loc.name}-${i}`} className="text-sm">
+              <button
+                type="button"
+                className="flex items-start gap-1.5 text-left w-full hover:text-foreground"
+                onClick={() => toggle(loc, i)}
+                aria-expanded={isOpen}
+              >
+                {isOpen ? (
+                  <ChevronDown className="w-3.5 h-3.5 mt-0.5 shrink-0 text-muted-foreground" />
+                ) : (
+                  <ChevronRight className="w-3.5 h-3.5 mt-0.5 shrink-0 text-muted-foreground" />
+                )}
+                <span>
+                  <span className="font-semibold">{loc.name}</span>{" "}
+                  <span className="text-muted-foreground">({loc.type})</span> —{" "}
+                  {loc.description}
+                </span>
+              </button>
+              {isOpen && (
+                <div className="mt-2 ml-5 rounded-md border bg-muted/30 p-3">
+                  {loadingIndex === i && !detail ? (
+                    <div className="flex items-center justify-center gap-2 py-6 text-muted-foreground">
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Generating location details…
+                    </div>
+                  ) : detail ? (
+                    <LocationDetails detail={detail} />
+                  ) : null}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
@@ -1535,8 +1806,78 @@ function SettlementDetails({
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const generate = useGenerateNpc();
+  const generateForView = useGenerateNpc();
+  const generateLocation = useGenerateLocationDetail();
   const save = useSaveNpc();
   const [promotingIndex, setPromotingIndex] = useState<number | null>(null);
+
+  const settlementContext = `${settlement.name} (${settlement.size})`;
+  const npcPrompt = (npc: GeneratedSettlement["npcs"][number]) =>
+    `${npc.name}, a ${npc.race} ${npc.role}. ${npc.description}`;
+
+  const generateNpcDetails = async (
+    npc: GeneratedSettlement["npcs"][number],
+  ): Promise<GeneratedNpc> => {
+    const generated = await generateForView.mutateAsync({
+      sessionId,
+      data: { prompt: npcPrompt(npc), locationType: settlementContext },
+    });
+    return {
+      ...(generated as GeneratedNpc),
+      name: npc.name,
+      race: npc.race,
+      role: npc.role,
+    };
+  };
+
+  const generateLocationDetails = (
+    loc: GeneratedSettlement["locations"][number],
+  ): Promise<GeneratedLocationDetail> =>
+    generateLocation.mutateAsync({
+      sessionId,
+      data: {
+        name: loc.name,
+        type: loc.type,
+        description: loc.description,
+        context: settlementContext,
+      },
+    });
+
+  const saveNpc = (
+    npc: GeneratedSettlement["npcs"][number],
+    generated: GeneratedNpc,
+    onDone: () => void,
+  ) => {
+    save.mutate(
+      {
+        sessionId,
+        data: {
+          ...generated,
+          name: npc.name,
+          race: npc.race,
+          role: npc.role,
+          source: "manual",
+        },
+      },
+      {
+        onSuccess: () => {
+          toast({ title: `${npc.name} added to NPC library` });
+          queryClient.invalidateQueries({
+            queryKey: getListNpcsQueryKey(sessionId),
+          });
+          onDone();
+        },
+        onError: (err) => {
+          toast({
+            title: "Could not save NPC",
+            description: aiErrorMessage(err),
+            variant: "destructive",
+          });
+          onDone();
+        },
+      },
+    );
+  };
 
   const promote = (
     npc: GeneratedSettlement["npcs"][number],
@@ -1615,58 +1956,20 @@ function SettlementDetails({
       </div>
 
       {settlement.npcs.length > 0 && (
-        <div className="space-y-1">
-          <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Key NPCs
-          </h4>
-          <ul className="space-y-2">
-            {settlement.npcs.map((npc, i) => (
-              <li
-                key={`${npc.name}-${i}`}
-                className="text-sm flex items-start justify-between gap-2"
-              >
-                <span>
-                  <span className="font-semibold">{npc.name}</span>{" "}
-                  <span className="text-muted-foreground">
-                    ({npc.race} {npc.role})
-                  </span>{" "}
-                  — {npc.description}
-                </span>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="gap-1 shrink-0 h-7 px-2"
-                  disabled={promotingIndex !== null}
-                  onClick={() => promote(npc, i)}
-                >
-                  {promotingIndex === i ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <UserPlus className="w-3.5 h-3.5" />
-                  )}
-                  Promote
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <SettlementNpcList
+          npcs={settlement.npcs}
+          generateDetails={generateNpcDetails}
+          saveNpc={saveNpc}
+          promote={promote}
+          promotingIndex={promotingIndex}
+        />
       )}
 
       {settlement.locations.length > 0 && (
-        <div className="space-y-1">
-          <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Notable Locations
-          </h4>
-          <ul className="space-y-1">
-            {settlement.locations.map((loc, i) => (
-              <li key={`${loc.name}-${i}`} className="text-sm">
-                <span className="font-semibold">{loc.name}</span>{" "}
-                <span className="text-muted-foreground">({loc.type})</span> —{" "}
-                {loc.description}
-              </li>
-            ))}
-          </ul>
-        </div>
+        <SettlementLocationList
+          locations={settlement.locations}
+          generateDetails={generateLocationDetails}
+        />
       )}
 
       {settlement.hooks.length > 0 && (

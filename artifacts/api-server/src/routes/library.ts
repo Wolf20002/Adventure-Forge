@@ -42,6 +42,8 @@ import {
   DeleteLibrarySettlementParams,
   GenerateSettlementMapParams,
   GenerateSettlementTownImageParams,
+  GenerateLibraryLocationDetailBody,
+  GenerateLibraryLocationDetailResponse,
   ListLibraryMapsResponse,
   GenerateLibraryMapBody,
   DeleteLibraryMapParams,
@@ -97,6 +99,7 @@ import {
   generateEncounter,
   generateHooks,
   generateSettlement,
+  generateLocationDetail,
   generateMapPlan,
   generateTreasure,
   generateTrap,
@@ -404,6 +407,27 @@ router.post(
     }
   },
 );
+
+router.post("/library/locations/generate", async (req, res): Promise<void> => {
+  currentUserId(req);
+  const parsed = GenerateLibraryLocationDetailBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  try {
+    const detail = await generateLocationDetail({
+      name: parsed.data.name,
+      type: parsed.data.type,
+      description: parsed.data.description,
+      context: parsed.data.context,
+    });
+    res.json(GenerateLibraryLocationDetailResponse.parse(detail));
+  } catch (err) {
+    const { status, message } = aiErrorResponse(err);
+    res.status(status).json({ error: message });
+  }
+});
 
 router.post("/library/settlements", async (req, res): Promise<void> => {
   const userId = currentUserId(req);

@@ -1034,6 +1034,31 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
 
+  /sessions/{sessionId}/locations/generate:
+    post:
+      operationId: generateLocationDetail
+      tags: [ai]
+      summary: Generate a richer write-up for a settlement location (DM only)
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LocationDetailGenerateInput"
+      responses:
+        "200":
+          description: Generated location write-up (not saved)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedLocationDetail"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
   /npcs/{npcId}:
     delete:
       operationId: deleteNpc
@@ -1564,6 +1589,29 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/GeneratedSettlement"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /library/locations/generate:
+    post:
+      operationId: generateLibraryLocationDetail
+      tags: [library]
+      summary: Generate a richer write-up for a settlement location
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LocationDetailGenerateInput"
+      responses:
+        "200":
+          description: Generated location write-up (not saved)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedLocationDetail"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -4190,6 +4238,35 @@ components:
           type: string
         description:
           type: string
+    LocationDetailGenerateInput:
+      type: object
+      required: [name, type, description]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        type:
+          type: string
+        description:
+          type: string
+        context:
+          type: string
+    GeneratedLocationDetail:
+      type: object
+      required: [atmosphere, whoIsHere, pointsOfInterest, secrets]
+      properties:
+        atmosphere:
+          type: string
+        whoIsHere:
+          type: string
+        pointsOfInterest:
+          type: array
+          items:
+            type: string
+        secrets:
+          type: array
+          items:
+            type: string
     GeneratedSettlement:
       type: object
       required: [name, size, statistics, npcs, locations, hooks]

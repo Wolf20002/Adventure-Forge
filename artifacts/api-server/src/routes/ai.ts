@@ -52,6 +52,9 @@ import {
   GenerateSettlementBody,
   GenerateSettlementResponse,
   DeleteSettlementParams,
+  GenerateLocationDetailParams,
+  GenerateLocationDetailBody,
+  GenerateLocationDetailResponse,
   GenerateBackgroundBody,
   GenerateBackgroundResponse,
   GeneratePortraitParams,
@@ -78,6 +81,7 @@ import {
   generateEncounter,
   generateHooks,
   generateSettlement,
+  generateLocationDetail,
   generateBackground,
   buildPortraitPrompt,
   generateMapPlan,
@@ -603,6 +607,49 @@ router.post(
         size: parsed.data.size,
       });
       res.json(GenerateSettlementResponse.parse(settlement));
+    } catch (err) {
+      const { status, message } = aiErrorResponse(err);
+      res.status(status).json({ error: message });
+    }
+  },
+);
+
+router.post(
+  "/sessions/:sessionId/locations/generate",
+  async (req, res): Promise<void> => {
+    const userId = currentUserId(req);
+    const params = GenerateLocationDetailParams.safeParse(req.params);
+    if (!params.success) {
+      res.status(400).json({ error: params.error.message });
+      return;
+    }
+    const parsed = GenerateLocationDetailBody.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+    const { session, isDm } = await loadDmSession(
+      params.data.sessionId,
+      userId,
+    );
+    if (!session) {
+      res.status(404).json({ error: "Session not found" });
+      return;
+    }
+    if (!isDm) {
+      res
+        .status(403)
+        .json({ error: "Only the DM can generate location details" });
+      return;
+    }
+    try {
+      const detail = await generateLocationDetail({
+        name: parsed.data.name,
+        type: parsed.data.type,
+        description: parsed.data.description,
+        context: parsed.data.context,
+      });
+      res.json(GenerateLocationDetailResponse.parse(detail));
     } catch (err) {
       const { status, message } = aiErrorResponse(err);
       res.status(status).json({ error: message });
