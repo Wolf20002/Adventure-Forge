@@ -359,6 +359,23 @@ export function buildPortraitPrompt(description: string): string {
   return `A high quality fantasy character portrait for a Dungeons & Dragons character. ${description}. Painterly digital art, head and shoulders framing, dramatic lighting, neutral background. No text, no watermark, no border.`;
 }
 
+export function buildTownImagePrompt(input: {
+  name: string;
+  size: string;
+  notableFeature?: string;
+  economy?: string;
+  defenses?: string;
+}): string {
+  const details = [
+    input.notableFeature ? `Notable feature: ${input.notableFeature}.` : "",
+    input.economy ? `Economy: ${input.economy}.` : "",
+    input.defenses ? `Defenses: ${input.defenses}.` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  return `A scenic fantasy illustration of a Dungeons & Dragons settlement, the ${input.size} of "${input.name}", shown as an establishing landscape view from ground level or a gentle aerial perspective as travelers would see it on approach. ${details} Depict its buildings, streets, rooftops, and surrounding landscape with atmosphere and a sense of place. Painterly digital concept art, rich detail, natural cinematic lighting. This is a scenic location illustration, NOT a top-down battle map and NOT an overhead tactical grid view. No grid lines, no map markers, no tokens, no text, no labels, no watermark, no border.`;
+}
+
 // --- AI battle-map generator ---------------------------------------------
 
 export type MapPlanRoom = {

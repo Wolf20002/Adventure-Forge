@@ -40,6 +40,8 @@ import {
   GenerateLibrarySettlementBody,
   GenerateLibrarySettlementResponse,
   DeleteLibrarySettlementParams,
+  GenerateSettlementMapParams,
+  GenerateSettlementTownImageParams,
   ListLibraryMapsResponse,
   GenerateLibraryMapBody,
   DeleteLibraryMapParams,
@@ -103,6 +105,7 @@ import {
   generatePuzzle,
   buildMapBackgroundPrompt,
   buildMonsterTokenPrompt,
+  buildTownImagePrompt,
 } from "../lib/ai/gm";
 import { enrichEncounter, normalizeLoot } from "../lib/dnd/statblocks";
 
@@ -452,6 +455,128 @@ router.delete(
   },
 );
 
+function settlementMapSize(size: string): "small" | "medium" | "large" {
+  const s = size.toLowerCase();
+  if (s === "hamlet" || s === "village") return "small";
+  if (s === "city" || s === "metropolis") return "large";
+  return "medium";
+}
+
+function buildSettlementMapDescription(
+  settlement: typeof settlementsTable.$inferSelect,
+): string {
+  const locationNames = (settlement.locations ?? [])
+    .map((l) => l.name)
+    .filter(Boolean);
+  return [
+    `A battle map of ${settlement.name}, a ${settlement.size}, laid out for a tabletop encounter among its streets and key buildings.`,
+    settlement.statistics?.notableFeature
+      ? `Notable feature: ${settlement.statistics.notableFeature}.`
+      : "",
+    settlement.statistics?.defenses
+      ? `Defenses: ${settlement.statistics.defenses}.`
+      : "",
+    locationNames.length > 0
+      ? `Key locations: ${locationNames.slice(0, 6).join(", ")}.`
+      : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+router.post(
+  "/library/settlements/:settlementId/map",
+  async (req, res): Promise<void> => {
+    const userId = currentUserId(req);
+    const params = GenerateSettlementMapParams.safeParse(req.params);
+    if (!params.success) {
+      res.status(400).json({ error: params.error.message });
+      return;
+    }
+    const [settlement] = await db
+      .select()
+      .from(settlementsTable)
+      .where(eq(settlementsTable.id, params.data.settlementId));
+    if (!settlement || settlement.ownerUserId !== userId) {
+      res.status(404).json({ error: "Settlement not found" });
+      return;
+    }
+    await provisionUser(userId);
+    try {
+      const { map } = await buildLibraryMap(
+        userId,
+        {
+          description: buildSettlementMapDescription(settlement),
+          level: 3,
+          size: settlementMapSize(settlement.size),
+        },
+        req.log,
+      );
+      const [updated] = await db
+        .update(settlementsTable)
+        .set({ mapId: map.id, mapPreviewUrl: map.backgroundUrl })
+        .where(eq(settlementsTable.id, settlement.id))
+        .returning();
+      res.json(
+        ListLibrarySettlementsResponseItem.parse(toApiSettlement(updated)),
+      );
+    } catch (err) {
+      if (err instanceof AiError) {
+        const { status, message } = aiErrorResponse(err);
+        res.status(status).json({ error: message });
+        return;
+      }
+      throw err;
+    }
+  },
+);
+
+router.post(
+  "/library/settlements/:settlementId/town-image",
+  async (req, res): Promise<void> => {
+    const userId = currentUserId(req);
+    const params = GenerateSettlementTownImageParams.safeParse(req.params);
+    if (!params.success) {
+      res.status(400).json({ error: params.error.message });
+      return;
+    }
+    const [settlement] = await db
+      .select()
+      .from(settlementsTable)
+      .where(eq(settlementsTable.id, params.data.settlementId));
+    if (!settlement || settlement.ownerUserId !== userId) {
+      res.status(404).json({ error: "Settlement not found" });
+      return;
+    }
+    let townImageUrl: string;
+    try {
+      const buffer = await generateImageBuffer(
+        buildTownImagePrompt({
+          name: settlement.name,
+          size: settlement.size,
+          notableFeature: settlement.statistics?.notableFeature,
+          economy: settlement.statistics?.economy,
+          defenses: settlement.statistics?.defenses,
+        }),
+        "1024x1024",
+      );
+      townImageUrl = await uploadImageBuffer(buffer);
+    } catch (err) {
+      req.log.error({ err }, "Town image generation failed");
+      res.status(502).json({
+        error: "Could not generate the town image. Please try again.",
+      });
+      return;
+    }
+    const [updated] = await db
+      .update(settlementsTable)
+      .set({ townImageUrl })
+      .where(eq(settlementsTable.id, settlement.id))
+      .returning();
+    res.json(ListLibrarySettlementsResponseItem.parse(toApiSettlement(updated)));
+  },
+);
+
 // --- Personal battle map library -----------------------------------------
 
 const MAP_SIZE_GRID: Record<string, { cols: number; rows: number }> = {
@@ -493,40 +618,37 @@ router.get("/library/maps", async (req, res): Promise<void> => {
   res.json(ListLibraryMapsResponse.parse(result));
 });
 
-router.post("/library/maps/generate", async (req, res): Promise<void> => {
-  const userId = currentUserId(req);
-  const parsed = GenerateLibraryMapBody.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.message });
-    return;
-  }
-  await provisionUser(userId);
-
-  const { description, level, size } = parsed.data;
+async function buildLibraryMap(
+  userId: string,
+  input: {
+    description: string;
+    level: number;
+    size: string;
+    environment?: string;
+  },
+  log: { error: (obj: unknown, msg?: string) => void },
+): Promise<{
+  map: typeof gameMapsTable.$inferSelect;
+  tokens: (typeof mapTokensTable.$inferSelect)[];
+}> {
+  const { description, level, size } = input;
   const { cols, rows } = MAP_SIZE_GRID[size] ?? MAP_SIZE_GRID.medium;
   const gridSize = 64;
   const width = cols * gridSize;
   const height = rows * gridSize;
   const environment =
-    parsed.data.environment && parsed.data.environment.trim().length > 0
-      ? parsed.data.environment.trim()
+    input.environment && input.environment.trim().length > 0
+      ? input.environment.trim()
       : "(infer an appropriate environment from the description)";
 
-  // 1. Plan the map with the AI. A failure here is fatal.
-  let plan;
-  try {
-    plan = await generateMapPlan({
-      description,
-      level,
-      cols,
-      rows,
-      environment,
-    });
-  } catch (err) {
-    const { status, message } = aiErrorResponse(err);
-    res.status(status).json({ error: message });
-    return;
-  }
+  // 1. Plan the map with the AI. A failure here is fatal (it throws).
+  const plan = await generateMapPlan({
+    description,
+    level,
+    cols,
+    rows,
+    environment,
+  });
 
   const clampRoom = (i: number) =>
     plan.rooms.length > 0
@@ -540,7 +662,7 @@ router.post("/library/maps/generate", async (req, res): Promise<void> => {
   )
     .then(uploadImageBuffer)
     .catch((err) => {
-      req.log.error({ err }, "Map background generation failed");
+      log.error({ err }, "Map background generation failed");
       return null as string | null;
     });
 
@@ -551,7 +673,7 @@ router.post("/library/maps/generate", async (req, res): Promise<void> => {
     )
       .then(uploadImageBuffer)
       .catch((err) => {
-        req.log.error({ err, monster: g.name }, "Monster art failed");
+        log.error({ err, monster: g.name }, "Monster art failed");
         return null as string | null;
       }),
   );
@@ -676,7 +798,28 @@ router.post("/library/maps/generate", async (req, res): Promise<void> => {
       .returning();
   }
 
-  res.status(201).json(toApiMap(map, createdTokens, true));
+  return { map, tokens: createdTokens };
+}
+
+router.post("/library/maps/generate", async (req, res): Promise<void> => {
+  const userId = currentUserId(req);
+  const parsed = GenerateLibraryMapBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  await provisionUser(userId);
+  try {
+    const { map, tokens } = await buildLibraryMap(userId, parsed.data, req.log);
+    res.status(201).json(toApiMap(map, tokens, true));
+  } catch (err) {
+    if (err instanceof AiError) {
+      const { status, message } = aiErrorResponse(err);
+      res.status(status).json({ error: message });
+      return;
+    }
+    throw err;
+  }
 });
 
 router.delete("/library/maps/:mapId", async (req, res): Promise<void> => {
@@ -695,6 +838,15 @@ router.delete("/library/maps/:mapId", async (req, res): Promise<void> => {
     return;
   }
   await db.delete(mapTokensTable).where(eq(mapTokensTable.mapId, map.id));
+  await db
+    .update(settlementsTable)
+    .set({ mapId: null, mapPreviewUrl: null })
+    .where(
+      and(
+        eq(settlementsTable.mapId, map.id),
+        eq(settlementsTable.ownerUserId, userId),
+      ),
+    );
   await db.delete(gameMapsTable).where(eq(gameMapsTable.id, map.id));
   res.sendStatus(204);
 });

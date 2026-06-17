@@ -237,6 +237,9 @@ export function toApiSettlement(row: SettlementRow) {
     npcs: row.npcs ?? [],
     locations: row.locations ?? [],
     hooks: row.hooks ?? [],
+    mapId: row.mapId ?? null,
+    mapPreviewUrl: row.mapPreviewUrl ?? null,
+    townImageUrl: row.townImageUrl ?? null,
     createdAt: row.createdAt.toISOString(),
   };
 }

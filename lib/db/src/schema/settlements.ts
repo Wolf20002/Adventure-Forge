@@ -1,6 +1,7 @@
 import { pgTable, text, jsonb, timestamp } from "drizzle-orm/pg-core";
 import { sessionsTable } from "./sessions";
 import { usersTable } from "./users";
+import { gameMapsTable } from "./gameMaps";
 
 export type SettlementStatistics = {
   population: string;
@@ -44,6 +45,11 @@ export const settlementsTable = pgTable("settlements", {
     .notNull()
     .default([]),
   hooks: jsonb("hooks").$type<string[]>().notNull().default([]),
+  mapId: text("map_id").references(() => gameMapsTable.id, {
+    onDelete: "set null",
+  }),
+  mapPreviewUrl: text("map_preview_url"),
+  townImageUrl: text("town_image_url"),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),

@@ -5856,6 +5856,146 @@ export const useDeleteLibrarySettlement = <TError = ErrorType<UnauthorizedRespon
       return useMutation(getDeleteLibrarySettlementMutationOptions(options));
     }
 
+export const getGenerateSettlementMapUrl = (settlementId: string,) => {
+
+
+
+
+  return `/api/library/settlements/${settlementId}/map`
+}
+
+/**
+ * @summary Generate a battle map for a saved settlement and link it
+ */
+export const generateSettlementMap = async (settlementId: string, options?: RequestInit): Promise<Settlement> => {
+
+  return customFetch<Settlement>(getGenerateSettlementMapUrl(settlementId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getGenerateSettlementMapMutationOptions = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateSettlementMap>>, TError,{settlementId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateSettlementMap>>, TError,{settlementId: string}, TContext> => {
+
+const mutationKey = ['generateSettlementMap'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateSettlementMap>>, {settlementId: string}> = (props) => {
+          const {settlementId} = props ?? {};
+
+          return  generateSettlementMap(settlementId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateSettlementMapMutationResult = NonNullable<Awaited<ReturnType<typeof generateSettlementMap>>>
+
+    export type GenerateSettlementMapMutationError = ErrorType<UnauthorizedResponse | NotFoundResponse>
+
+    /**
+ * @summary Generate a battle map for a saved settlement and link it
+ */
+export const useGenerateSettlementMap = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateSettlementMap>>, TError,{settlementId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateSettlementMap>>,
+        TError,
+        {settlementId: string},
+        TContext
+      > => {
+      return useMutation(getGenerateSettlementMapMutationOptions(options));
+    }
+
+export const getGenerateSettlementTownImageUrl = (settlementId: string,) => {
+
+
+
+
+  return `/api/library/settlements/${settlementId}/town-image`
+}
+
+/**
+ * @summary Generate a scenic town illustration for a saved settlement
+ */
+export const generateSettlementTownImage = async (settlementId: string, options?: RequestInit): Promise<Settlement> => {
+
+  return customFetch<Settlement>(getGenerateSettlementTownImageUrl(settlementId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getGenerateSettlementTownImageMutationOptions = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateSettlementTownImage>>, TError,{settlementId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateSettlementTownImage>>, TError,{settlementId: string}, TContext> => {
+
+const mutationKey = ['generateSettlementTownImage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateSettlementTownImage>>, {settlementId: string}> = (props) => {
+          const {settlementId} = props ?? {};
+
+          return  generateSettlementTownImage(settlementId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateSettlementTownImageMutationResult = NonNullable<Awaited<ReturnType<typeof generateSettlementTownImage>>>
+
+    export type GenerateSettlementTownImageMutationError = ErrorType<UnauthorizedResponse | NotFoundResponse>
+
+    /**
+ * @summary Generate a scenic town illustration for a saved settlement
+ */
+export const useGenerateSettlementTownImage = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateSettlementTownImage>>, TError,{settlementId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateSettlementTownImage>>,
+        TError,
+        {settlementId: string},
+        TContext
+      > => {
+      return useMutation(getGenerateSettlementTownImageMutationOptions(options));
+    }
+
 export const getListLibraryMapsUrl = () => {
 
 

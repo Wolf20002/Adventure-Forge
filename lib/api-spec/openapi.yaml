@@ -1534,6 +1534,44 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
 
+  /library/settlements/{settlementId}/map:
+    post:
+      operationId: generateSettlementMap
+      tags: [library]
+      summary: Generate a battle map for a saved settlement and link it
+      parameters:
+        - $ref: "#/components/parameters/SettlementId"
+      responses:
+        "200":
+          description: Settlement with linked map
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settlement"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /library/settlements/{settlementId}/town-image:
+    post:
+      operationId: generateSettlementTownImage
+      tags: [library]
+      summary: Generate a scenic town illustration for a saved settlement
+      parameters:
+        - $ref: "#/components/parameters/SettlementId"
+      responses:
+        "200":
+          description: Settlement with town image
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settlement"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
   /library/maps:
     get:
       operationId: listLibraryMaps
@@ -4112,7 +4150,7 @@ components:
             type: string
     Settlement:
       type: object
-      required: [id, sessionId, name, size, statistics, npcs, locations, hooks, createdAt]
+      required: [id, sessionId, name, size, statistics, npcs, locations, hooks, mapId, mapPreviewUrl, townImageUrl, createdAt]
       properties:
         id:
           type: string
@@ -4136,6 +4174,12 @@ components:
           type: array
           items:
             type: string
+        mapId:
+          type: ["string", "null"]
+        mapPreviewUrl:
+          type: ["string", "null"]
+        townImageUrl:
+          type: ["string", "null"]
         createdAt:
           type: string
     SettlementGenerateInput:

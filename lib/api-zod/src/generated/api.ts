@@ -1924,6 +1924,9 @@ export const ListSettlementsResponseItem = zod.object({
   "description": zod.string()
 })),
   "hooks": zod.array(zod.string()),
+  "mapId": zod.string().nullable(),
+  "mapPreviewUrl": zod.string().nullable(),
+  "townImageUrl": zod.string().nullable(),
   "createdAt": zod.string()
 })
 export const ListSettlementsResponse = zod.array(ListSettlementsResponseItem)
@@ -2417,6 +2420,9 @@ export const ListLibrarySettlementsResponseItem = zod.object({
   "description": zod.string()
 })),
   "hooks": zod.array(zod.string()),
+  "mapId": zod.string().nullable(),
+  "mapPreviewUrl": zod.string().nullable(),
+  "townImageUrl": zod.string().nullable(),
   "createdAt": zod.string()
 })
 export const ListLibrarySettlementsResponse = zod.array(ListLibrarySettlementsResponseItem)
@@ -2498,6 +2504,86 @@ export const GenerateLibrarySettlementResponse = zod.object({
  */
 export const DeleteLibrarySettlementParams = zod.object({
   "settlementId": zod.coerce.string()
+})
+
+
+/**
+ * @summary Generate a battle map for a saved settlement and link it
+ */
+export const GenerateSettlementMapParams = zod.object({
+  "settlementId": zod.coerce.string()
+})
+
+export const GenerateSettlementMapResponse = zod.object({
+  "id": zod.string(),
+  "sessionId": zod.string().nullable(),
+  "name": zod.string(),
+  "size": zod.string(),
+  "statistics": zod.object({
+  "population": zod.string(),
+  "government": zod.string(),
+  "economy": zod.string(),
+  "defenses": zod.string(),
+  "demographics": zod.string(),
+  "notableFeature": zod.string(),
+  "dangers": zod.string()
+}),
+  "npcs": zod.array(zod.object({
+  "name": zod.string(),
+  "race": zod.string(),
+  "role": zod.string(),
+  "description": zod.string()
+})),
+  "locations": zod.array(zod.object({
+  "name": zod.string(),
+  "type": zod.string(),
+  "description": zod.string()
+})),
+  "hooks": zod.array(zod.string()),
+  "mapId": zod.string().nullable(),
+  "mapPreviewUrl": zod.string().nullable(),
+  "townImageUrl": zod.string().nullable(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Generate a scenic town illustration for a saved settlement
+ */
+export const GenerateSettlementTownImageParams = zod.object({
+  "settlementId": zod.coerce.string()
+})
+
+export const GenerateSettlementTownImageResponse = zod.object({
+  "id": zod.string(),
+  "sessionId": zod.string().nullable(),
+  "name": zod.string(),
+  "size": zod.string(),
+  "statistics": zod.object({
+  "population": zod.string(),
+  "government": zod.string(),
+  "economy": zod.string(),
+  "defenses": zod.string(),
+  "demographics": zod.string(),
+  "notableFeature": zod.string(),
+  "dangers": zod.string()
+}),
+  "npcs": zod.array(zod.object({
+  "name": zod.string(),
+  "race": zod.string(),
+  "role": zod.string(),
+  "description": zod.string()
+})),
+  "locations": zod.array(zod.object({
+  "name": zod.string(),
+  "type": zod.string(),
+  "description": zod.string()
+})),
+  "hooks": zod.array(zod.string()),
+  "mapId": zod.string().nullable(),
+  "mapPreviewUrl": zod.string().nullable(),
+  "townImageUrl": zod.string().nullable(),
+  "createdAt": zod.string()
 })
 
 

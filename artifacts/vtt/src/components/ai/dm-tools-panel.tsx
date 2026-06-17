@@ -16,6 +16,8 @@ import {
   useGenerateLibrarySettlement,
   useSaveLibrarySettlement,
   useDeleteLibrarySettlement,
+  useGenerateSettlementMap,
+  useGenerateSettlementTownImage,
   useListLibraryMaps,
   useGenerateLibraryMap,
   useDeleteLibraryMap,
@@ -54,6 +56,7 @@ import {
   type GeneratedTable,
   type GeneratedQuest,
   type GeneratedPuzzle,
+  type Settlement,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -77,6 +80,7 @@ import {
   Sparkles,
   Loader2,
   Map as MapIcon,
+  Image as ImageIcon,
   Castle,
   Coins,
   AlertTriangle,
@@ -99,7 +103,6 @@ import {
   HookCard,
   EncounterDetails,
   SETTLEMENT_SIZES,
-  SETTLEMENT_TO_MAP_SIZE,
   type GeneratedNpc,
   type GeneratedEncounter,
   type GeneratedHook,
@@ -132,6 +135,8 @@ import {
   type QuestPreset,
   type PuzzlePreset,
 } from "./generator-presets";
+import { PortraitLightbox } from "@/components/portrait-lightbox";
+import { resolveAssetUrl } from "@/components/map/use-html-image";
 
 type Section =
   | "npc"
@@ -872,7 +877,6 @@ function SettlementGenerator() {
               >
                 <Save className="w-3.5 h-3.5" /> Save
               </Button>
-              <GenerateMapButton settlement={draft} />
               <Button size="sm" variant="ghost" onClick={() => setDraft(null)}>
                 Discard
               </Button>
@@ -904,9 +908,6 @@ function SettlementGenerator() {
                 </span>
               </h3>
               <div className="flex items-center gap-2 shrink-0">
-                <GenerateMapButton
-                  settlement={settlement as GeneratedSettlement}
-                />
                 <Button
                   variant="ghost"
                   size="icon"
@@ -925,6 +926,7 @@ function SettlementGenerator() {
             <LibrarySettlementDetails
               settlement={settlement as GeneratedSettlement}
             />
+            <SettlementArt settlement={settlement} />
           </div>
         ))}
       </div>
@@ -1209,39 +1211,30 @@ function LibrarySettlementDetails({
   );
 }
 
-function GenerateMapButton({
-  settlement,
-}: {
-  settlement: GeneratedSettlement;
-}) {
+function SettlementArt({ settlement }: { settlement: Settlement }) {
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  const generate = useGenerateLibraryMap();
+  const generateMap = useGenerateSettlementMap();
+  const generateTown = useGenerateSettlementTownImage();
+  const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(
+    null,
+  );
 
-  const handleGenerate = () => {
-    const locationList = settlement.locations
-      .map((l) => `${l.name} (${l.type})`)
-      .join(", ");
-    const description =
-      `A top-down battle map of ${settlement.name}, a ${settlement.size}. ` +
-      `${settlement.statistics.notableFeature}. ` +
-      `Feature these notable locations across the map: ` +
-      `${locationList || "assorted buildings, streets, and gathering places"}.`;
+  const invalidate = () =>
+    queryClient.invalidateQueries({
+      queryKey: getListLibrarySettlementsQueryKey(),
+    });
 
-    generate.mutate(
+  const handleMap = () => {
+    generateMap.mutate(
+      { settlementId: settlement.id },
       {
-        data: {
-          description,
-          level: 3,
-          size: SETTLEMENT_TO_MAP_SIZE[settlement.size] ?? "medium",
-        },
-      },
-      {
-        onSuccess: (map) => {
+        onSuccess: () => {
           toast({
             title: "Battle map generated",
-            description: `"${map.name}" saved to your map library.`,
+            description: `Saved to your map library and added to ${settlement.name}.`,
           });
+          invalidate();
           queryClient.invalidateQueries({
             queryKey: getListLibraryMapsQueryKey(),
           });
@@ -1256,21 +1249,125 @@ function GenerateMapButton({
     );
   };
 
+  const handleTown = () => {
+    generateTown.mutate(
+      { settlementId: settlement.id },
+      {
+        onSuccess: () => {
+          toast({ title: "Town image generated" });
+          invalidate();
+        },
+        onError: (err) =>
+          toast({
+            title: "Could not generate town image",
+            description: aiErrorMessage(err),
+            variant: "destructive",
+          }),
+      },
+    );
+  };
+
+  const townSrc = resolveAssetUrl(settlement.townImageUrl);
+  const mapSrc = resolveAssetUrl(settlement.mapPreviewUrl);
+  const hasArt = Boolean(townSrc || mapSrc);
+
   return (
-    <Button
-      size="sm"
-      variant="outline"
-      onClick={handleGenerate}
-      disabled={generate.isPending}
-      className="gap-1"
-    >
-      {generate.isPending ? (
-        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-      ) : (
-        <MapIcon className="w-3.5 h-3.5" />
+    <div className="border-t border-border pt-4 space-y-3">
+      <div className="flex flex-wrap items-center gap-2">
+        {!settlement.townImageUrl && (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={handleTown}
+            disabled={generateTown.isPending}
+            className="gap-1"
+          >
+            {generateTown.isPending ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <ImageIcon className="w-3.5 h-3.5" />
+            )}
+            {generateTown.isPending ? "Painting…" : "Generate town image"}
+          </Button>
+        )}
+        {!settlement.mapId && (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={handleMap}
+            disabled={generateMap.isPending}
+            className="gap-1"
+          >
+            {generateMap.isPending ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <MapIcon className="w-3.5 h-3.5" />
+            )}
+            {generateMap.isPending ? "Painting…" : "Generate map"}
+          </Button>
+        )}
+      </div>
+
+      {hasArt && (
+        <div className="grid grid-cols-2 gap-3">
+          {townSrc && (
+            <figure className="space-y-1">
+              <button
+                type="button"
+                onClick={() =>
+                  setLightbox({
+                    src: settlement.townImageUrl as string,
+                    alt: `${settlement.name} town illustration`,
+                  })
+                }
+                className="block w-full overflow-hidden rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-ring"
+              >
+                <img
+                  src={townSrc}
+                  alt={`${settlement.name} town illustration`}
+                  className="aspect-video w-full object-cover transition-transform hover:scale-105"
+                />
+              </button>
+              <figcaption className="text-xs text-muted-foreground">
+                Town illustration
+              </figcaption>
+            </figure>
+          )}
+          {mapSrc && (
+            <figure className="space-y-1">
+              <button
+                type="button"
+                onClick={() =>
+                  setLightbox({
+                    src: settlement.mapPreviewUrl as string,
+                    alt: `${settlement.name} battle map`,
+                  })
+                }
+                className="block w-full overflow-hidden rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-ring"
+              >
+                <img
+                  src={mapSrc}
+                  alt={`${settlement.name} battle map`}
+                  className="aspect-video w-full object-cover transition-transform hover:scale-105"
+                />
+              </button>
+              <figcaption className="text-xs text-muted-foreground">
+                Battle map
+              </figcaption>
+            </figure>
+          )}
+        </div>
       )}
-      {generate.isPending ? "Painting…" : "Generate map"}
-    </Button>
+
+      <PortraitLightbox
+        open={lightbox !== null}
+        onOpenChange={(o) => {
+          if (!o) setLightbox(null);
+        }}
+        src={lightbox?.src}
+        alt={lightbox?.alt ?? ""}
+      />
+    </div>
   );
 }
 

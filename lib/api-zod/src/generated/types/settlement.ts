@@ -19,5 +19,11 @@ export interface Settlement {
   npcs: SettlementNpc[];
   locations: SettlementLocation[];
   hooks: string[];
+  /** @nullable */
+  mapId: string | null;
+  /** @nullable */
+  mapPreviewUrl: string | null;
+  /** @nullable */
+  townImageUrl: string | null;
   createdAt: string;
 }

@@ -1,1 +1,2 @@
-- [Compendium import normalization](compendium-import-normalization.md) — imported/homebrew compendium `data` must be normalized to canonical per-category shapes at every write AND both read paths, or entries are invisible/inert.
+- [Spurious opengraph.jpg diff](vtt-opengraph-spurious-diff.md) — vite dev tooling re-encodes artifacts/vtt/public/opengraph.jpg on startup; don't commit it.
+- [api-server auth gate](api-server-auth-gate.md) — global 401 before route matching, so unauthenticated curl can't tell a missing route from auth failure.
