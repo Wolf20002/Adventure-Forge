@@ -440,6 +440,11 @@ router.post(
         gridVisible: libraryMap.gridVisible,
         width: libraryMap.width,
         height: libraryMap.height,
+        drawings: libraryMap.drawings,
+        annotations: libraryMap.annotations,
+        fog: libraryMap.fog,
+        fogEnabled: libraryMap.fogEnabled,
+        lootCaches: libraryMap.lootCaches,
         isActive: true,
       })
       .returning();
