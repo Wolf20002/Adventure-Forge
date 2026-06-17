@@ -1,14 +1,16 @@
 import { Link } from "wouter";
-import { Plus, Search } from "lucide-react";
+import { Plus, Search, Maximize2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { PortraitLightbox } from "@/components/portrait-lightbox";
 import { useListCharacters } from "@workspace/api-client-react";
 import { useState } from "react";
 
 export function CharactersPage() {
   const { data: characters, isLoading } = useListCharacters();
   const [search, setSearch] = useState("");
+  const [viewerPortrait, setViewerPortrait] = useState<{ url: string; name: string } | null>(null);
 
   if (isLoading) {
     return (
@@ -60,15 +62,29 @@ export function CharactersPage() {
             <Link key={char.id} href={`/characters/${char.id}`}>
               <Card className="hover-elevate cursor-pointer transition-colors hover:border-primary/50 group h-full flex flex-col">
                 <CardHeader className="flex flex-row items-center gap-4 space-y-0 pb-4">
-                  <div className="w-16 h-16 rounded-lg bg-muted overflow-hidden flex-shrink-0 border border-border">
-                    {char.portraitUrl ? (
+                  {char.portraitUrl ? (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setViewerPortrait({ url: char.portraitUrl!, name: char.name });
+                      }}
+                      title="View portrait"
+                      className="group/portrait w-16 h-16 rounded-lg bg-muted overflow-hidden flex-shrink-0 border border-border relative"
+                    >
                       <img src={char.portraitUrl} alt={char.name} className="w-full h-full object-cover" />
-                    ) : (
+                      <div className="absolute inset-0 bg-black/50 opacity-0 group-hover/portrait:opacity-100 transition-opacity flex items-center justify-center">
+                        <Maximize2 className="w-4 h-4 text-white" />
+                      </div>
+                    </button>
+                  ) : (
+                    <div className="w-16 h-16 rounded-lg bg-muted overflow-hidden flex-shrink-0 border border-border">
                       <div className="w-full h-full flex items-center justify-center bg-primary/10 text-primary font-bold text-xl">
                         {char.name.charAt(0)}
                       </div>
-                    )}
-                  </div>
+                    </div>
+                  )}
                   <div className="flex-1 min-w-0">
                     <CardTitle className="truncate group-hover:text-primary transition-colors text-xl font-serif">{char.name}</CardTitle>
                     <CardDescription className="truncate mt-1">Level {char.level} {char.race} {char.className}</CardDescription>
@@ -95,6 +111,15 @@ export function CharactersPage() {
           ))}
         </div>
       )}
+
+      <PortraitLightbox
+        open={!!viewerPortrait}
+        onOpenChange={(open) => {
+          if (!open) setViewerPortrait(null);
+        }}
+        src={viewerPortrait?.url}
+        alt={viewerPortrait?.name ?? "Character portrait"}
+      />
     </div>
   );
 }

@@ -1,7 +1,8 @@
 import { useState, useRef } from "react";
 import { useGetCharacter, useUpdateCharacter, getGetCharacterQueryKey, useListInventory, useAddInventoryItem, useUpdateInventoryItem, useDeleteInventoryItem, getListInventoryQueryKey, useGeneratePortrait } from "@workspace/api-client-react";
-import { Shield, Heart, Swords, Move, Zap, Trash, Plus, Sparkles, Loader2, ArrowUp, BookOpen, Award } from "lucide-react";
+import { Shield, Heart, Swords, Move, Zap, Trash, Plus, Sparkles, Loader2, ArrowUp, BookOpen, Award, Maximize2 } from "lucide-react";
 import { LevelUpDialog, type LevelUpPatch } from "@/components/character-builder/level-up-dialog";
+import { PortraitLightbox } from "@/components/portrait-lightbox";
 import { resolveAssetUrl } from "@/components/map/use-html-image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -40,6 +41,7 @@ export function CharacterSheetPage({ id }: { id: string }) {
   const [newItemType, setNewItemType] = useState<"weapon"|"armor"|"shield"|"gear"|"consumable"|"treasure">("gear");
   const [isAddItemOpen, setIsAddItemOpen] = useState(false);
   const [isPortraitOpen, setIsPortraitOpen] = useState(false);
+  const [isPortraitViewerOpen, setIsPortraitViewerOpen] = useState(false);
   const [portraitPrompt, setPortraitPrompt] = useState("");
   const [isLevelUpOpen, setIsLevelUpOpen] = useState(false);
 
@@ -147,9 +149,9 @@ export function CharacterSheetPage({ id }: { id: string }) {
         <div className="flex gap-4 items-center">
           <button
             type="button"
-            onClick={() => setIsPortraitOpen(true)}
+            onClick={() => (char.portraitUrl ? setIsPortraitViewerOpen(true) : setIsPortraitOpen(true))}
             className="group w-20 h-20 rounded-xl bg-muted border-2 border-primary/20 overflow-hidden flex-shrink-0 relative"
-            title="Generate portrait"
+            title={char.portraitUrl ? "View portrait" : "Generate portrait"}
           >
             {char.portraitUrl ? (
               <img src={resolveAssetUrl(char.portraitUrl)} alt={char.name} className="w-full h-full object-cover" />
@@ -159,7 +161,11 @@ export function CharacterSheetPage({ id }: { id: string }) {
               </div>
             )}
             <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-              <Sparkles className="w-5 h-5 text-white" />
+              {char.portraitUrl ? (
+                <Maximize2 className="w-5 h-5 text-white" />
+              ) : (
+                <Sparkles className="w-5 h-5 text-white" />
+              )}
             </div>
           </button>
           <div className="flex-1 min-w-0">
@@ -239,6 +245,17 @@ export function CharacterSheetPage({ id }: { id: string }) {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+
+        <PortraitLightbox
+          open={isPortraitViewerOpen}
+          onOpenChange={setIsPortraitViewerOpen}
+          src={char.portraitUrl}
+          alt={char.name}
+          onRegenerate={() => {
+            setIsPortraitViewerOpen(false);
+            setIsPortraitOpen(true);
+          }}
+        />
 
         <div className="grid grid-cols-3 gap-3">
           <div className="bg-background border border-border rounded-xl p-3 flex flex-col items-center justify-center relative">
