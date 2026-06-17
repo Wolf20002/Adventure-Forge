@@ -117,6 +117,8 @@ Rules:
   - magic-items: { rarity, requiresAttunement (bool), desc (array) }
   - equipment: { cost, weight, desc (array) }
   - feats / conditions / damage-types / races / subraces / classes / subclasses / backgrounds: include the descriptive prose under "desc" (array of paragraphs) plus any obvious structured fields (e.g. races: { speed (number), size, abilityScoreIncreases: [{ability,bonus}], traits: [strings] }).
+  - subraces: also include "race" (the exact name of the parent race this subrace belongs to, e.g. "Elf"), "abilityBonuses": [{ability,bonus}], and "racialTraits": [strings].
+  - subclasses: also include "class" (the exact name of the parent class this subclass belongs to, e.g. "Wizard").
   - npc: { race, role, challengeRating, abilityScores { strength, dexterity, constitution, intelligence, wisdom, charisma }, personality, background, inventory (array of strings) }
   - hook: { premise, keyNpcs (array of strings), consequence }
 - Put level, school, classes, challengeRating, monsterType, and rarity INSIDE "data" when relevant (not at the top level).

@@ -28,6 +28,7 @@ import {
   type CompendiumEntry,
   type CompendiumFilters,
 } from "../lib/dnd/srd";
+import { normalizeCompendiumData } from "../lib/import/normalize";
 
 const router: IRouter = Router();
 
@@ -40,7 +41,11 @@ function slugify(name: string): string {
 }
 
 function toApiEntry(row: CompendiumEntryRow): CompendiumEntry {
-  const data = row.data ?? {};
+  const data = normalizeCompendiumData(
+    row.category as CompendiumCategory,
+    row.name,
+    row.data ?? {},
+  );
   const num = (v: unknown): number | undefined =>
     typeof v === "number" ? v : undefined;
   const str = (v: unknown): string | undefined =>
@@ -115,7 +120,7 @@ router.post("/compendium/import", async (req, res): Promise<void> => {
       category: e.category,
       name: e.name,
       slug: slugify(e.name),
-      data,
+      data: normalizeCompendiumData(e.category, e.name, data),
     });
   }
   if (values.length) {
@@ -193,7 +198,7 @@ router.post("/compendium/:category", async (req, res): Promise<void> => {
       category,
       name: d.name,
       slug: slugify(d.name),
-      data,
+      data: normalizeCompendiumData(category, d.name, data),
     })
     .returning();
   res.status(201).json(GetCompendiumEntryResponse.parse(toApiEntry(row)));
@@ -300,12 +305,17 @@ router.patch(
       data.monsterType = d.monsterType ?? undefined;
     if (d.rarity !== undefined) data.rarity = d.rarity ?? undefined;
 
+    const nextName = d.name ?? row.name;
     const [updated] = await db
       .update(compendiumEntriesTable)
       .set({
-        name: d.name ?? row.name,
+        name: nextName,
         slug: d.name ? slugify(d.name) : row.slug,
-        data,
+        data: normalizeCompendiumData(
+          category as CompendiumCategory,
+          nextName,
+          data,
+        ),
       })
       .where(eq(compendiumEntriesTable.id, row.id))
       .returning();

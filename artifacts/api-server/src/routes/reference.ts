@@ -25,6 +25,7 @@ import {
 } from "../lib/dnd/rules";
 import { currentUserId } from "../lib/auth";
 import type { CompendiumCategory } from "../lib/dnd/srd";
+import { normalizeCompendiumData } from "../lib/import/normalize";
 
 const router: IRouter = Router();
 
@@ -78,7 +79,11 @@ async function loadHomebrew(
       ),
     )
     .orderBy(asc(compendiumEntriesTable.name));
-  return rows.map((r) => ({ id: r.id, name: r.name, data: r.data ?? {} }));
+  return rows.map((r) => ({
+    id: r.id,
+    name: r.name,
+    data: normalizeCompendiumData(category, r.name, r.data ?? {}),
+  }));
 }
 
 function toRaceRef(name: string, data: Record<string, unknown>): RaceRef {
@@ -119,6 +124,15 @@ function toClassRef(name: string, data: Record<string, unknown>): ClassReference
   };
 }
 
+function featureToString(v: unknown): string {
+  if (typeof v === "string") return v;
+  if (v && typeof v === "object") {
+    const o = v as Record<string, unknown>;
+    if (typeof o.name === "string") return o.name;
+  }
+  return "";
+}
+
 function toBackgroundRef(
   name: string,
   data: Record<string, unknown>,
@@ -128,7 +142,7 @@ function toBackgroundRef(
     name,
     description: descToString(data),
     skillProficiencies: strArray(data.skillProficiencies),
-    feature: str(data.feature),
+    feature: featureToString(data.feature),
   };
 }
 

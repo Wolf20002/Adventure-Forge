@@ -27,6 +27,7 @@ import {
 import { currentUserId, provisionUser } from "../lib/auth";
 import { isCompendiumCategory } from "../lib/dnd/srd";
 import { isImportType } from "../lib/import/ai";
+import { normalizeCompendiumData } from "../lib/import/normalize";
 import { runImportJob } from "../lib/import/processor";
 
 const router: IRouter = Router();
@@ -335,6 +336,7 @@ router.post("/import/jobs/:jobId/commit", async (req, res): Promise<void> => {
       if (isCompendiumCategory(c.type)) {
         const data: Record<string, unknown> = { ...(c.data ?? {}) };
         if (c.summary) data.summary = c.summary;
+        const normalized = normalizeCompendiumData(c.type, c.name, data);
         const [entry] = await db
           .insert(compendiumEntriesTable)
           .values({
@@ -343,7 +345,7 @@ router.post("/import/jobs/:jobId/commit", async (req, res): Promise<void> => {
             category: c.type,
             name: c.name,
             slug: slugify(c.name),
-            data,
+            data: normalized,
           })
           .returning({ id: compendiumEntriesTable.id });
         committedId = entry.id;
