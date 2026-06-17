@@ -1236,6 +1236,56 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
 
+  /sessions/{sessionId}/load-library-map:
+    post:
+      operationId: loadLibraryMapToSession
+      tags: [maps]
+      summary: Clone a library map into the session and set it active (DM only)
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoadLibraryMapBody"
+      responses:
+        "201":
+          description: Session map created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameMap"
+        "403":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /sessions/{sessionId}/reveal-image:
+    post:
+      operationId: revealSettlementImage
+      tags: [maps]
+      summary: Broadcast a settlement image to all players in the session (DM only)
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RevealImageBody"
+      responses:
+        "204":
+          description: Image revealed
+        "403":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
   /library/npcs:
     get:
       operationId: listLibraryNpcs
@@ -3243,6 +3293,20 @@ components:
           items:
             $ref: "#/components/schemas/MapToken"
         createdAt:
+          type: string
+    LoadLibraryMapBody:
+      type: object
+      required: [libraryMapId]
+      properties:
+        libraryMapId:
+          type: string
+    RevealImageBody:
+      type: object
+      required: [imageUrl, name]
+      properties:
+        imageUrl:
+          type: string
+        name:
           type: string
     MapGenerateInput:
       type: object

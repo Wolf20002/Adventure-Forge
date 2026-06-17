@@ -68,6 +68,7 @@ import type {
   LibraryEncounter,
   ListCompendiumParams,
   ListImportCandidatesParams,
+  LoadLibraryMapBody,
   MapGenerateInput,
   MapInput,
   MapToken,
@@ -90,6 +91,7 @@ import type {
   Race,
   RandomTable,
   RecapUpdate,
+  RevealImageBody,
   RollInput,
   Session,
   SessionInput,
@@ -4698,6 +4700,150 @@ export const useDeleteSettlement = <TError = ErrorType<UnauthorizedResponse | No
         TContext
       > => {
       return useMutation(getDeleteSettlementMutationOptions(options));
+    }
+
+export const getLoadLibraryMapToSessionUrl = (sessionId: string,) => {
+
+
+
+
+  return `/api/sessions/${sessionId}/load-library-map`
+}
+
+/**
+ * @summary Clone a library map into the session and set it active (DM only)
+ */
+export const loadLibraryMapToSession = async (sessionId: string,
+    loadLibraryMapBody: LoadLibraryMapBody, options?: RequestInit): Promise<GameMap> => {
+
+  return customFetch<GameMap>(getLoadLibraryMapToSessionUrl(sessionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      loadLibraryMapBody,)
+  }
+);}
+
+
+
+
+export const getLoadLibraryMapToSessionMutationOptions = <TError = ErrorType<UnauthorizedResponse | BadRequestResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof loadLibraryMapToSession>>, TError,{sessionId: string;data: BodyType<LoadLibraryMapBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof loadLibraryMapToSession>>, TError,{sessionId: string;data: BodyType<LoadLibraryMapBody>}, TContext> => {
+
+const mutationKey = ['loadLibraryMapToSession'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof loadLibraryMapToSession>>, {sessionId: string;data: BodyType<LoadLibraryMapBody>}> = (props) => {
+          const {sessionId,data} = props ?? {};
+
+          return  loadLibraryMapToSession(sessionId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LoadLibraryMapToSessionMutationResult = NonNullable<Awaited<ReturnType<typeof loadLibraryMapToSession>>>
+    export type LoadLibraryMapToSessionMutationBody = BodyType<LoadLibraryMapBody>
+    export type LoadLibraryMapToSessionMutationError = ErrorType<UnauthorizedResponse | BadRequestResponse | NotFoundResponse>
+
+    /**
+ * @summary Clone a library map into the session and set it active (DM only)
+ */
+export const useLoadLibraryMapToSession = <TError = ErrorType<UnauthorizedResponse | BadRequestResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof loadLibraryMapToSession>>, TError,{sessionId: string;data: BodyType<LoadLibraryMapBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof loadLibraryMapToSession>>,
+        TError,
+        {sessionId: string;data: BodyType<LoadLibraryMapBody>},
+        TContext
+      > => {
+      return useMutation(getLoadLibraryMapToSessionMutationOptions(options));
+    }
+
+export const getRevealSettlementImageUrl = (sessionId: string,) => {
+
+
+
+
+  return `/api/sessions/${sessionId}/reveal-image`
+}
+
+/**
+ * @summary Broadcast a settlement image to all players in the session (DM only)
+ */
+export const revealSettlementImage = async (sessionId: string,
+    revealImageBody: RevealImageBody, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getRevealSettlementImageUrl(sessionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      revealImageBody,)
+  }
+);}
+
+
+
+
+export const getRevealSettlementImageMutationOptions = <TError = ErrorType<UnauthorizedResponse | BadRequestResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revealSettlementImage>>, TError,{sessionId: string;data: BodyType<RevealImageBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof revealSettlementImage>>, TError,{sessionId: string;data: BodyType<RevealImageBody>}, TContext> => {
+
+const mutationKey = ['revealSettlementImage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof revealSettlementImage>>, {sessionId: string;data: BodyType<RevealImageBody>}> = (props) => {
+          const {sessionId,data} = props ?? {};
+
+          return  revealSettlementImage(sessionId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RevealSettlementImageMutationResult = NonNullable<Awaited<ReturnType<typeof revealSettlementImage>>>
+    export type RevealSettlementImageMutationBody = BodyType<RevealImageBody>
+    export type RevealSettlementImageMutationError = ErrorType<UnauthorizedResponse | BadRequestResponse | NotFoundResponse>
+
+    /**
+ * @summary Broadcast a settlement image to all players in the session (DM only)
+ */
+export const useRevealSettlementImage = <TError = ErrorType<UnauthorizedResponse | BadRequestResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revealSettlementImage>>, TError,{sessionId: string;data: BodyType<RevealImageBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof revealSettlementImage>>,
+        TError,
+        {sessionId: string;data: BodyType<RevealImageBody>},
+        TContext
+      > => {
+      return useMutation(getRevealSettlementImageMutationOptions(options));
     }
 
 export const getListLibraryNpcsUrl = () => {

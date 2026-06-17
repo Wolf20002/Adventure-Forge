@@ -19,13 +19,18 @@ import {
   useDeleteSettlement,
   useAddInitiativeEntry,
   useGenerateMap,
+  useListLibrarySettlements,
+  useLoadLibraryMapToSession,
+  useRevealSettlementImage,
   getListRecapsQueryKey,
   getListNpcsQueryKey,
   getListHooksQueryKey,
   getListSettlementsQueryKey,
   getListInitiativeQueryKey,
   getListMapsQueryKey,
+  type Settlement,
 } from "@workspace/api-client-react";
+import { resolveAssetUrl } from "@/components/map/use-html-image";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -60,6 +65,7 @@ import {
   Gem,
   Shield,
   RotateCcw,
+  Eye,
 } from "lucide-react";
 import type {
   MonsterStatBlock,
@@ -1213,6 +1219,126 @@ export type GeneratedSettlement = {
   hooks: string[];
 };
 
+function LibrarySettlementArtSection({ sessionId }: { sessionId: string }) {
+  const { toast } = useToast();
+  const { data: librarySettlements } = useListLibrarySettlements();
+  const loadMap = useLoadLibraryMapToSession();
+  const revealImage = useRevealSettlementImage();
+
+  const withArt = (librarySettlements ?? []).filter(
+    (s: Settlement) => s.mapId || s.townImageUrl,
+  );
+
+  if (withArt.length === 0) return null;
+
+  return (
+    <div className="space-y-3">
+      <div>
+        <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+          Library Art
+        </h3>
+        <p className="text-xs text-muted-foreground mt-0.5">
+          Push art from your personal library into this session.
+        </p>
+      </div>
+      {withArt.map((settlement: Settlement) => (
+        <div
+          key={settlement.id}
+          className="bg-card border border-border rounded-xl p-4 space-y-3"
+        >
+          <p className="font-serif font-semibold text-sm">{settlement.name}</p>
+          <div className="flex flex-wrap gap-2">
+            {settlement.mapId && (
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={loadMap.isPending}
+                onClick={() =>
+                  loadMap.mutate(
+                    { sessionId, data: { libraryMapId: settlement.mapId! } },
+                    {
+                      onSuccess: () =>
+                        toast({
+                          title: `${settlement.name} map loaded to session`,
+                        }),
+                      onError: () =>
+                        toast({
+                          title: "Could not load map",
+                          variant: "destructive",
+                        }),
+                    },
+                  )
+                }
+              >
+                {loadMap.isPending ? (
+                  <Loader2 className="w-3 h-3 animate-spin mr-1" />
+                ) : (
+                  <MapIcon className="w-3 h-3 mr-1" />
+                )}
+                Load map
+              </Button>
+            )}
+            {settlement.townImageUrl && (
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={revealImage.isPending}
+                onClick={() =>
+                  revealImage.mutate(
+                    {
+                      sessionId,
+                      data: {
+                        imageUrl: settlement.townImageUrl!,
+                        name: settlement.name,
+                      },
+                    },
+                    {
+                      onSuccess: () =>
+                        toast({
+                          title: `${settlement.name} town image revealed`,
+                        }),
+                      onError: () =>
+                        toast({
+                          title: "Could not reveal image",
+                          variant: "destructive",
+                        }),
+                    },
+                  )
+                }
+              >
+                {revealImage.isPending ? (
+                  <Loader2 className="w-3 h-3 animate-spin mr-1" />
+                ) : (
+                  <Eye className="w-3 h-3 mr-1" />
+                )}
+                Reveal town image
+              </Button>
+            )}
+          </div>
+          {(settlement.mapPreviewUrl || settlement.townImageUrl) && (
+            <div className="flex gap-2 flex-wrap">
+              {settlement.mapPreviewUrl && (
+                <img
+                  src={resolveAssetUrl(settlement.mapPreviewUrl)}
+                  alt="Map preview"
+                  className="w-24 h-16 object-cover rounded-md border border-border"
+                />
+              )}
+              {settlement.townImageUrl && (
+                <img
+                  src={resolveAssetUrl(settlement.townImageUrl)}
+                  alt="Town illustration"
+                  className="w-24 h-16 object-cover rounded-md border border-border"
+                />
+              )}
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function SettlementGenerator({ sessionId }: { sessionId: string }) {
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -1394,6 +1520,7 @@ function SettlementGenerator({ sessionId }: { sessionId: string }) {
           </div>
         ))}
       </div>
+      <LibrarySettlementArtSection sessionId={sessionId} />
     </div>
   );
 }

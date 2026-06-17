@@ -20,6 +20,10 @@ import {
   UpdateMapTokenParams,
   UpdateMapTokenBody,
   DeleteMapTokenParams,
+  LoadLibraryMapToSessionParams,
+  LoadLibraryMapToSessionBody,
+  RevealSettlementImageParams,
+  RevealSettlementImageBody,
 } from "@workspace/api-zod";
 import { currentUserId } from "../lib/auth";
 import { isSessionMember } from "../lib/dnd/sessionService";
@@ -393,5 +397,111 @@ router.delete("/tokens/:tokenId", async (req, res): Promise<void> => {
   emitMapUpdate(session.id, token.mapId);
   res.sendStatus(204);
 });
+
+router.post(
+  "/sessions/:sessionId/load-library-map",
+  async (req, res): Promise<void> => {
+    const userId = currentUserId(req);
+    const params = LoadLibraryMapToSessionParams.safeParse(req.params);
+    if (!params.success) {
+      res.status(400).json({ error: params.error.message });
+      return;
+    }
+    const parsed = LoadLibraryMapToSessionBody.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+    const session = await loadSession(params.data.sessionId);
+    if (!session || session.dmUserId !== userId) {
+      res.status(404).json({ error: "Session not found" });
+      return;
+    }
+    const [libraryMap] = await db
+      .select()
+      .from(gameMapsTable)
+      .where(eq(gameMapsTable.id, parsed.data.libraryMapId));
+    if (!libraryMap || libraryMap.ownerUserId !== userId) {
+      res.status(404).json({ error: "Map not found" });
+      return;
+    }
+    await db
+      .update(gameMapsTable)
+      .set({ isActive: false })
+      .where(eq(gameMapsTable.sessionId, session.id));
+    const [sessionMap] = await db
+      .insert(gameMapsTable)
+      .values({
+        sessionId: session.id,
+        name: libraryMap.name,
+        backgroundUrl: libraryMap.backgroundUrl,
+        gridType: libraryMap.gridType,
+        gridSize: libraryMap.gridSize,
+        gridVisible: libraryMap.gridVisible,
+        width: libraryMap.width,
+        height: libraryMap.height,
+        isActive: true,
+      })
+      .returning();
+    const libraryTokens = await db
+      .select()
+      .from(mapTokensTable)
+      .where(eq(mapTokensTable.mapId, libraryMap.id))
+      .orderBy(asc(mapTokensTable.createdAt));
+    let sessionTokens: typeof mapTokensTable.$inferSelect[] = [];
+    if (libraryTokens.length > 0) {
+      sessionTokens = await db
+        .insert(mapTokensTable)
+        .values(
+          libraryTokens.map((t) => ({
+            mapId: sessionMap.id,
+            sessionId: session.id,
+            characterId: null,
+            name: t.name,
+            imageUrl: t.imageUrl,
+            color: t.color,
+            x: t.x,
+            y: t.y,
+            size: t.size,
+            currentHp: t.currentHp,
+            maxHp: t.maxHp,
+            conditions: t.conditions,
+            hiddenFromPlayers: t.hiddenFromPlayers,
+          })),
+        )
+        .returning();
+    }
+    emitMapUpdate(session.id, sessionMap.id);
+    res.status(201).json(toApiMap(sessionMap, sessionTokens, true));
+  },
+);
+
+router.post(
+  "/sessions/:sessionId/reveal-image",
+  async (req, res): Promise<void> => {
+    const userId = currentUserId(req);
+    const params = RevealSettlementImageParams.safeParse(req.params);
+    if (!params.success) {
+      res.status(400).json({ error: params.error.message });
+      return;
+    }
+    const parsed = RevealSettlementImageBody.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+    const session = await loadSession(params.data.sessionId);
+    if (!session || session.dmUserId !== userId) {
+      res.status(404).json({ error: "Session not found" });
+      return;
+    }
+    emitToSession(session.id, "settlement:image_reveal", {
+      sessionId: session.id,
+      imageUrl: parsed.data.imageUrl,
+      name: parsed.data.name,
+    });
+    res.sendStatus(204);
+  },
+);
 
 export default router;

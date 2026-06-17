@@ -34,15 +34,26 @@ export type NpcSuggestion = {
   };
 };
 
+export type SettlementImageReveal = {
+  sessionId: string;
+  imageUrl: string;
+  name: string;
+};
+
 export function useSessionSocket(
   sessionId: string,
-  options?: { onNpcSuggestion?: (suggestion: NpcSuggestion) => void },
+  options?: {
+    onNpcSuggestion?: (suggestion: NpcSuggestion) => void;
+    onSettlementImageReveal?: (reveal: SettlementImageReveal) => void;
+  },
 ) {
   const [isConnected, setIsConnected] = useState(false);
   const socketRef = useRef<Socket | null>(null);
   const queryClient = useQueryClient();
   const onNpcSuggestionRef = useRef(options?.onNpcSuggestion);
   onNpcSuggestionRef.current = options?.onNpcSuggestion;
+  const onSettlementImageRevealRef = useRef(options?.onSettlementImageReveal);
+  onSettlementImageRevealRef.current = options?.onSettlementImageReveal;
 
   useEffect(() => {
     if (!sessionId) return;
@@ -85,6 +96,10 @@ export function useSessionSocket(
 
     socket.on("npc_suggestion", (payload: NpcSuggestion) => {
       onNpcSuggestionRef.current?.(payload);
+    });
+
+    socket.on("settlement:image_reveal", (payload: SettlementImageReveal) => {
+      onSettlementImageRevealRef.current?.(payload);
     });
 
     return () => {

@@ -396,6 +396,15 @@ export interface GameMap {
   createdAt: string;
 }
 
+export interface LoadLibraryMapBody {
+  libraryMapId: string;
+}
+
+export interface RevealImageBody {
+  imageUrl: string;
+  name: string;
+}
+
 export type MapGenerateInputSize = typeof MapGenerateInputSize[keyof typeof MapGenerateInputSize];
 
 

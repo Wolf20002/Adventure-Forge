@@ -2020,6 +2020,31 @@ export const DeleteSettlementParams = zod.object({
 
 
 /**
+ * @summary Clone a library map into the session and set it active (DM only)
+ */
+export const LoadLibraryMapToSessionParams = zod.object({
+  "sessionId": zod.coerce.string()
+})
+
+export const LoadLibraryMapToSessionBody = zod.object({
+  "libraryMapId": zod.string()
+})
+
+
+/**
+ * @summary Broadcast a settlement image to all players in the session (DM only)
+ */
+export const RevealSettlementImageParams = zod.object({
+  "sessionId": zod.coerce.string()
+})
+
+export const RevealSettlementImageBody = zod.object({
+  "imageUrl": zod.string(),
+  "name": zod.string()
+})
+
+
+/**
  * @summary List the personal NPC library
  */
 export const ListLibraryNpcsResponseItem = zod.object({

@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { Link } from "wouter";
 import { useGetSession, useListMessages, useListSessionMembers, useListInitiative, useListSessionCharacters, useCreateMessage, useRollDice, useAddInitiativeEntry, useAdvanceInitiative, useUpdateInitiativeEntry, useDeleteInitiativeEntry, useSaveNpc, getGetSessionQueryKey, getListMessagesQueryKey, getListSessionMembersQueryKey, getListInitiativeQueryKey, getListSessionCharactersQueryKey, getListNpcsQueryKey } from "@workspace/api-client-react";
-import { useSessionSocket, type NpcSuggestion } from "@/hooks/use-socket";
+import { useSessionSocket, type NpcSuggestion, type SettlementImageReveal } from "@/hooks/use-socket";
+import { resolveAssetUrl } from "@/components/map/use-html-image";
 import { MapBoard } from "@/components/map/map-board";
 import { AiToolsPanel } from "@/components/ai/ai-tools-panel";
 import { DiceTray3D } from "@/components/dice/dice-tray-3d";
@@ -25,8 +26,10 @@ export function SessionRoomPage({ id }: { id: string }) {
   const { data: initiativeList } = useListInitiative(id, { query: { enabled: !!id, queryKey: getListInitiativeQueryKey(id) } });
 
   const [npcSuggestions, setNpcSuggestions] = useState<NpcSuggestion[]>([]);
+  const [revealedImage, setRevealedImage] = useState<SettlementImageReveal | null>(null);
   const { isConnected } = useSessionSocket(id, {
     onNpcSuggestion: (s) => setNpcSuggestions((prev) => [s, ...prev].slice(0, 5)),
+    onSettlementImageReveal: (r) => setRevealedImage(r),
   });
   const isDM = session?.role === "dm";
   const { data: partyCharacters } = useListSessionCharacters(id, { query: { enabled: !!id && isDM, queryKey: getListSessionCharactersQueryKey(id) } });
@@ -452,6 +455,23 @@ export function SessionRoomPage({ id }: { id: string }) {
             </div>
           ))}
         </div>
+      )}
+
+      {revealedImage && (
+        <Dialog open onOpenChange={(open) => { if (!open) setRevealedImage(null); }}>
+          <DialogContent className="sm:max-w-2xl p-0 overflow-hidden">
+            <DialogHeader className="p-4 pb-2">
+              <DialogTitle className="font-serif">{revealedImage.name}</DialogTitle>
+            </DialogHeader>
+            <div className="px-4 pb-4">
+              <img
+                src={resolveAssetUrl(revealedImage.imageUrl)}
+                alt={revealedImage.name}
+                className="w-full rounded-lg object-cover max-h-[70vh]"
+              />
+            </div>
+          </DialogContent>
+        </Dialog>
       )}
     </div>
   );
