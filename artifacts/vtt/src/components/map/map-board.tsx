@@ -151,15 +151,25 @@ export function MapBoard({
   });
 
   const [activeMapId, setActiveMapId] = useState<string | null>(null);
+  const prevServerActiveIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!maps || maps.length === 0) {
       setActiveMapId(null);
+      prevServerActiveIdRef.current = null;
       return;
     }
+    const serverActive = maps.find((m) => m.isActive) ?? maps[0];
+    const serverActiveId = serverActive.id;
+    // When the server designates a new active map, all clients snap to it.
+    if (serverActiveId !== prevServerActiveIdRef.current) {
+      prevServerActiveIdRef.current = serverActiveId;
+      setActiveMapId(serverActiveId);
+      return;
+    }
+    // Server active unchanged — keep local selection if it still exists.
     if (activeMapId && maps.some((m) => m.id === activeMapId)) return;
-    const active = maps.find((m) => m.isActive) ?? maps[0];
-    setActiveMapId(active.id);
+    setActiveMapId(serverActiveId);
   }, [maps, activeMapId]);
 
   const { data: map } = useGetMap(activeMapId ?? "", {
