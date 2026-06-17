@@ -1,16 +1,38 @@
 import { Link } from "wouter";
-import { Plus, Search, Maximize2 } from "lucide-react";
+import { Plus, Search, Maximize2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { PortraitLightbox } from "@/components/portrait-lightbox";
-import { useListCharacters } from "@workspace/api-client-react";
+import { resolveAssetUrl } from "@/components/map/use-html-image";
+import { useListCharacters, useDeleteCharacter, getListCharactersQueryKey } from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
 
 export function CharactersPage() {
   const { data: characters, isLoading } = useListCharacters();
   const [search, setSearch] = useState("");
   const [viewerPortrait, setViewerPortrait] = useState<{ url: string; name: string } | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const deleteCharacter = useDeleteCharacter();
+
+  const handleDelete = () => {
+    if (!deleteTarget) return;
+    deleteCharacter.mutate({ characterId: deleteTarget.id }, {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: getListCharactersQueryKey() });
+        toast({ title: "Character Deleted", description: `"${deleteTarget.name}" has been permanently removed.` });
+        setDeleteTarget(null);
+      },
+      onError: (err) => {
+        toast({ variant: "destructive", title: "Failed to delete", description: err.message });
+      },
+    });
+  };
 
   if (isLoading) {
     return (
@@ -73,7 +95,7 @@ export function CharactersPage() {
                       title="View portrait"
                       className="group/portrait w-16 h-16 rounded-lg bg-muted overflow-hidden flex-shrink-0 border border-border relative"
                     >
-                      <img src={char.portraitUrl} alt={char.name} className="w-full h-full object-cover" />
+                      <img src={resolveAssetUrl(char.portraitUrl)} alt={char.name} className="w-full h-full object-cover" />
                       <div className="absolute inset-0 bg-black/50 opacity-0 group-hover/portrait:opacity-100 transition-opacity flex items-center justify-center">
                         <Maximize2 className="w-4 h-4 text-white" />
                       </div>
@@ -89,6 +111,20 @@ export function CharactersPage() {
                     <CardTitle className="truncate group-hover:text-primary transition-colors text-xl font-serif">{char.name}</CardTitle>
                     <CardDescription className="truncate mt-1">Level {char.level} {char.race} {char.className}</CardDescription>
                   </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Delete ${char.name}`}
+                    title="Delete character"
+                    className="w-7 h-7 shrink-0 text-muted-foreground hover:text-destructive"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setDeleteTarget({ id: char.id, name: char.name });
+                    }}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
                 </CardHeader>
                 <CardContent className="flex-1 bg-muted/10 pt-4 rounded-b-xl border-t border-border mt-auto">
                   <div className="grid grid-cols-3 gap-2 text-center text-sm">
@@ -120,6 +156,36 @@ export function CharactersPage() {
         src={viewerPortrait?.url}
         alt={viewerPortrait?.name ?? "Character portrait"}
       />
+
+      <AlertDialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => {
+          if (!open && !deleteCharacter.isPending) setDeleteTarget(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this character?</AlertDialogTitle>
+            <AlertDialogDescription>
+              "{deleteTarget?.name}" and all of their inventory will be permanently
+              deleted. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleteCharacter.isPending}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                handleDelete();
+              }}
+              disabled={deleteCharacter.isPending}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deleteCharacter.isPending ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

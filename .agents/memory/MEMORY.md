@@ -1,2 +1,1 @@
-- [Spurious opengraph.jpg diff](vtt-opengraph-spurious-diff.md) — vite dev tooling re-encodes artifacts/vtt/public/opengraph.jpg on startup; don't commit it.
-- [api-server auth gate](api-server-auth-gate.md) — global 401 before route matching, so unauthenticated curl can't tell a missing route from auth failure.
+- [Stored-asset image URLs](asset-url-resolution.md) — render stored paths (portraitUrl, map/town art) via resolveAssetUrl exactly once; components that resolve internally take the raw path.
