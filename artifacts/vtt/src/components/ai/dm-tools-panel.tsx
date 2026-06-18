@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   useListLibraryNpcs,
   useGenerateLibraryNpc,
@@ -88,6 +88,8 @@ import {
   Dices,
   ScrollText,
   Puzzle as PuzzleIcon,
+  ChevronDown,
+  ChevronRight,
 } from "lucide-react";
 import {
   aiErrorMessage,
@@ -890,39 +892,102 @@ function SettlementGenerator() {
           </p>
         )}
         {settlements?.map((settlement) => (
-          <div
+          <LibrarySettlementCard
             key={settlement.id}
-            className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-4"
-          >
-            <div className="flex items-start justify-between gap-2">
-              <h3 className="font-serif font-bold text-lg">
-                {settlement.name}{" "}
-                <span className="text-sm font-normal text-muted-foreground capitalize">
-                  ({settlement.size})
-                </span>
-              </h3>
-              <div className="flex items-center gap-2 shrink-0">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="w-8 h-8 text-muted-foreground hover:text-destructive"
-                  onClick={() =>
-                    remove.mutate(
-                      { settlementId: settlement.id },
-                      { onSuccess: invalidate },
-                    )
-                  }
-                >
-                  <Trash className="w-4 h-4" />
-                </Button>
-              </div>
-            </div>
-            <LibrarySettlementDetails
-              settlement={settlement as GeneratedSettlement}
-            />
-            <SettlementArt settlement={settlement} />
-          </div>
+            settlement={settlement}
+            onDelete={() =>
+              remove.mutate(
+                { settlementId: settlement.id },
+                { onSuccess: invalidate },
+              )
+            }
+          />
         ))}
+      </div>
+    </div>
+  );
+}
+
+const SETTLEMENT_COLLAPSE_STORAGE_KEY = "realms:settlement-library:collapsed";
+
+function readSettlementCollapsed(id: string): boolean {
+  try {
+    const raw = localStorage.getItem(SETTLEMENT_COLLAPSE_STORAGE_KEY);
+    if (!raw) return false;
+    const map = JSON.parse(raw) as Record<string, boolean>;
+    return !!map[id];
+  } catch {
+    return false;
+  }
+}
+
+function writeSettlementCollapsed(id: string, collapsed: boolean) {
+  try {
+    const raw = localStorage.getItem(SETTLEMENT_COLLAPSE_STORAGE_KEY);
+    const map = raw ? (JSON.parse(raw) as Record<string, boolean>) : {};
+    if (collapsed) {
+      map[id] = true;
+    } else {
+      delete map[id];
+    }
+    localStorage.setItem(SETTLEMENT_COLLAPSE_STORAGE_KEY, JSON.stringify(map));
+  } catch {
+    // Ignore storage errors (e.g. disabled localStorage); collapse stays in-memory.
+  }
+}
+
+function LibrarySettlementCard({
+  settlement,
+  onDelete,
+}: {
+  settlement: Settlement;
+  onDelete: () => void;
+}) {
+  const [collapsed, setCollapsed] = useState(() =>
+    readSettlementCollapsed(settlement.id),
+  );
+
+  useEffect(() => {
+    writeSettlementCollapsed(settlement.id, collapsed);
+  }, [settlement.id, collapsed]);
+
+  return (
+    <div className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-4">
+      <div className="flex items-start justify-between gap-2">
+        <button
+          type="button"
+          className="flex items-start gap-2 text-left min-w-0 flex-1 hover:text-foreground"
+          onClick={() => setCollapsed((c) => !c)}
+          aria-expanded={!collapsed}
+        >
+          {collapsed ? (
+            <ChevronRight className="w-5 h-5 mt-0.5 shrink-0 text-muted-foreground" />
+          ) : (
+            <ChevronDown className="w-5 h-5 mt-0.5 shrink-0 text-muted-foreground" />
+          )}
+          <h3 className="font-serif font-bold text-lg">
+            {settlement.name}{" "}
+            <span className="text-sm font-normal text-muted-foreground capitalize">
+              ({settlement.size})
+            </span>
+          </h3>
+        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="w-8 h-8 text-muted-foreground hover:text-destructive"
+            onClick={onDelete}
+          >
+            <Trash className="w-4 h-4" />
+          </Button>
+        </div>
+      </div>
+      <div className={collapsed ? "hidden" : "space-y-4"}>
+        <LibrarySettlementDetails
+          settlement={settlement as GeneratedSettlement}
+        />
+        <SettlementArt settlement={settlement} />
       </div>
     </div>
   );
