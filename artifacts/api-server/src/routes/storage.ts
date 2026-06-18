@@ -31,25 +31,41 @@ function authUserId(req: Request): string | null {
  *
  * Private objects are scoped to the session they belong to: if the object is
  * attached to a map background, token, or character portrait, only members of
- * the owning session (or the character's owner) may read it. Objects that are
- * not yet attached to any resource (freshly uploaded, awaiting a save) are
- * readable by any authenticated user, since their paths are unguessable UUIDs.
+ * the owning session (or the resource's owner) may read it. Maps owned by the
+ * requester are always readable even when not attached to a session (e.g.
+ * personal library/settlement maps), as is token art on maps they own. Objects
+ * that are not yet attached to any resource (freshly uploaded, awaiting a save)
+ * are readable by any authenticated user, since their paths are unguessable
+ * UUIDs.
  */
 async function canReadObject(
   userId: string,
   objectPath: string,
 ): Promise<boolean> {
   const [map] = await db
-    .select({ sessionId: gameMapsTable.sessionId })
+    .select({
+      sessionId: gameMapsTable.sessionId,
+      ownerUserId: gameMapsTable.ownerUserId,
+    })
     .from(gameMapsTable)
     .where(eq(gameMapsTable.backgroundUrl, objectPath));
-  if (map) return isSessionMember(map.sessionId, userId);
+  if (map) {
+    if (map.ownerUserId === userId) return true;
+    return isSessionMember(map.sessionId, userId);
+  }
 
   const [token] = await db
-    .select({ sessionId: mapTokensTable.sessionId })
+    .select({
+      sessionId: mapTokensTable.sessionId,
+      mapOwnerUserId: gameMapsTable.ownerUserId,
+    })
     .from(mapTokensTable)
+    .leftJoin(gameMapsTable, eq(mapTokensTable.mapId, gameMapsTable.id))
     .where(eq(mapTokensTable.imageUrl, objectPath));
-  if (token) return isSessionMember(token.sessionId, userId);
+  if (token) {
+    if (token.mapOwnerUserId === userId) return true;
+    return isSessionMember(token.sessionId, userId);
+  }
 
   const [character] = await db
     .select({
