@@ -31,7 +31,7 @@ import {
   getListMapsQueryKey,
   type Settlement,
 } from "@workspace/api-client-react";
-import { resolveAssetUrl } from "@/components/map/use-html-image";
+import { AssetImage } from "@/components/asset-image";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -1589,15 +1589,15 @@ function LibrarySettlementArtSection({ sessionId }: { sessionId: string }) {
           {(settlement.mapPreviewUrl || settlement.townImageUrl) && (
             <div className="flex gap-2 flex-wrap">
               {settlement.mapPreviewUrl && (
-                <img
-                  src={resolveAssetUrl(settlement.mapPreviewUrl)}
+                <AssetImage
+                  src={settlement.mapPreviewUrl}
                   alt="Map preview"
                   className="w-24 h-16 object-cover rounded-md border border-border"
                 />
               )}
               {settlement.townImageUrl && (
-                <img
-                  src={resolveAssetUrl(settlement.townImageUrl)}
+                <AssetImage
+                  src={settlement.townImageUrl}
                   alt="Town illustration"
                   className="w-24 h-16 object-cover rounded-md border border-border"
                 />

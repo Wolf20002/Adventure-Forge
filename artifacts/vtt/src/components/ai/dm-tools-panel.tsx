@@ -132,7 +132,7 @@ import {
   type PuzzlePreset,
 } from "./generator-presets";
 import { PortraitLightbox } from "@/components/portrait-lightbox";
-import { resolveAssetUrl } from "@/components/map/use-html-image";
+import { AssetImage } from "@/components/asset-image";
 
 type Section =
   | "npc"
@@ -1214,9 +1214,7 @@ function SettlementArt({ settlement }: { settlement: Settlement }) {
     );
   };
 
-  const townSrc = resolveAssetUrl(settlement.townImageUrl);
-  const mapSrc = resolveAssetUrl(settlement.mapPreviewUrl);
-  const hasArt = Boolean(townSrc || mapSrc);
+  const hasArt = Boolean(settlement.townImageUrl || settlement.mapPreviewUrl);
 
   return (
     <div className="border-t border-border pt-4 space-y-3">
@@ -1257,7 +1255,7 @@ function SettlementArt({ settlement }: { settlement: Settlement }) {
 
       {hasArt && (
         <div className="grid grid-cols-2 gap-3">
-          {townSrc && (
+          {settlement.townImageUrl && (
             <figure className="space-y-1">
               <button
                 type="button"
@@ -1269,8 +1267,8 @@ function SettlementArt({ settlement }: { settlement: Settlement }) {
                 }
                 className="block w-full overflow-hidden rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-ring"
               >
-                <img
-                  src={townSrc}
+                <AssetImage
+                  src={settlement.townImageUrl}
                   alt={`${settlement.name} town illustration`}
                   className="aspect-video w-full object-cover transition-transform hover:scale-105"
                 />
@@ -1280,7 +1278,7 @@ function SettlementArt({ settlement }: { settlement: Settlement }) {
               </figcaption>
             </figure>
           )}
-          {mapSrc && (
+          {settlement.mapPreviewUrl && (
             <figure className="space-y-1">
               <button
                 type="button"
@@ -1292,8 +1290,8 @@ function SettlementArt({ settlement }: { settlement: Settlement }) {
                 }
                 className="block w-full overflow-hidden rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-ring"
               >
-                <img
-                  src={mapSrc}
+                <AssetImage
+                  src={settlement.mapPreviewUrl}
                   alt={`${settlement.name} battle map`}
                   className="aspect-video w-full object-cover transition-transform hover:scale-105"
                 />
@@ -1478,7 +1476,7 @@ function MapGenerator() {
               className="bg-card border border-border rounded-xl overflow-hidden shadow-sm"
             >
               {map.backgroundUrl ? (
-                <img
+                <AssetImage
                   src={map.backgroundUrl}
                   alt={map.name}
                   className="w-full aspect-video object-cover bg-muted"

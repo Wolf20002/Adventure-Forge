@@ -44,6 +44,18 @@ export function setAuthTokenGetter(getter: AuthTokenGetter | null): void {
   _authTokenGetter = getter;
 }
 
+/**
+ * Invoke the registered auth-token getter and return the current bearer token,
+ * or `null` when no getter is configured or it yields no token.
+ *
+ * Useful for non-API-client requests that still need to carry the user's auth
+ * (e.g. loading auth-gated `<img>` / canvas assets via `fetch`).
+ */
+export async function getAuthToken(): Promise<string | null> {
+  if (!_authTokenGetter) return null;
+  return await _authTokenGetter();
+}
+
 function isRequest(input: RequestInfo | URL): input is Request {
   return typeof Request !== "undefined" && input instanceof Request;
 }

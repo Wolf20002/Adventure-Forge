@@ -3,7 +3,7 @@ import { useGetCharacter, useUpdateCharacter, getGetCharacterQueryKey, useListIn
 import { Shield, Heart, Swords, Move, Zap, Trash, Plus, Sparkles, Loader2, ArrowUp, BookOpen, Award, Maximize2 } from "lucide-react";
 import { LevelUpDialog, type LevelUpPatch } from "@/components/character-builder/level-up-dialog";
 import { PortraitLightbox } from "@/components/portrait-lightbox";
-import { resolveAssetUrl } from "@/components/map/use-html-image";
+import { AssetImage } from "@/components/asset-image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -154,7 +154,7 @@ export function CharacterSheetPage({ id }: { id: string }) {
             title={char.portraitUrl ? "View portrait" : "Generate portrait"}
           >
             {char.portraitUrl ? (
-              <img src={resolveAssetUrl(char.portraitUrl)} alt={char.name} className="w-full h-full object-cover" />
+              <AssetImage src={char.portraitUrl} alt={char.name} className="w-full h-full object-cover" />
             ) : (
               <div className="w-full h-full flex items-center justify-center bg-primary/10 text-primary font-bold text-3xl font-serif">
                 {char.name.charAt(0)}

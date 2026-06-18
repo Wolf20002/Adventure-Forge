@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { PortraitLightbox } from "@/components/portrait-lightbox";
-import { resolveAssetUrl } from "@/components/map/use-html-image";
+import { AssetImage } from "@/components/asset-image";
 import { useListCharacters, useDeleteCharacter, getListCharactersQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -95,7 +95,7 @@ export function CharactersPage() {
                       title="View portrait"
                       className="group/portrait w-16 h-16 rounded-lg bg-muted overflow-hidden flex-shrink-0 border border-border relative"
                     >
-                      <img src={resolveAssetUrl(char.portraitUrl)} alt={char.name} className="w-full h-full object-cover" />
+                      <AssetImage src={char.portraitUrl} alt={char.name} className="w-full h-full object-cover" />
                       <div className="absolute inset-0 bg-black/50 opacity-0 group-hover/portrait:opacity-100 transition-opacity flex items-center justify-center">
                         <Maximize2 className="w-4 h-4 text-white" />
                       </div>

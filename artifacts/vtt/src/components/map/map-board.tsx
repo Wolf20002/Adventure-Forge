@@ -83,7 +83,8 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { useHtmlImage, resolveAssetUrl } from "./use-html-image";
+import { useHtmlImage } from "./use-html-image";
+import { AssetImage } from "@/components/asset-image";
 import { MapTokenShape } from "./map-token";
 import { cn } from "@/lib/utils";
 
@@ -1128,7 +1129,7 @@ function MonsterPicker({ onPick, disabled }: { onPick: (entry: CompendiumEntry) 
               className="w-full flex items-center gap-3 p-2 rounded-md border border-border hover:bg-muted text-left disabled:opacity-50"
             >
               {img ? (
-                <img src={resolveAssetUrl(img)} alt={entry.name} className="w-10 h-10 rounded-full object-cover shrink-0" />
+                <AssetImage src={img} alt={entry.name} className="w-10 h-10 rounded-full object-cover shrink-0" />
               ) : (
                 <div className="w-10 h-10 rounded-full shrink-0 flex items-center justify-center font-bold text-white" style={{ backgroundColor: MONSTER_ENEMY_COLOR }}>
                   {entry.name.slice(0, 1)}
@@ -1238,7 +1239,7 @@ function AddTokenDialog({ map, partyCharacters }: { map: GameMap; partyCharacter
             {partyCharacters && partyCharacters.length > 0 ? partyCharacters.map((c) => (
               <button key={c.id} onClick={() => addCharacterToken(c)} className="w-full flex items-center gap-3 p-2 rounded-md border border-border hover:bg-muted text-left">
                 {c.portraitUrl ? (
-                  <img src={resolveAssetUrl(c.portraitUrl)} alt={c.name} className="w-10 h-10 rounded-full object-cover" />
+                  <AssetImage src={c.portraitUrl} alt={c.name} className="w-10 h-10 rounded-full object-cover" />
                 ) : (
                   <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center font-bold">{c.name.slice(0, 1)}</div>
                 )}
@@ -1268,7 +1269,7 @@ function AddTokenDialog({ map, partyCharacters }: { map: GameMap; partyCharacter
               <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadFile(f); e.target.value = ""; }} />
               <div className="flex items-center gap-2">
                 <Button type="button" variant="outline" size="sm" disabled={isUploading} onClick={() => inputRef.current?.click()}>{isUploading ? "Uploading..." : "Upload"}</Button>
-                {imageUrl && <img src={resolveAssetUrl(imageUrl)} alt="token" className="w-8 h-8 rounded-full object-cover" />}
+                {imageUrl && <AssetImage src={imageUrl} alt="token" className="w-8 h-8 rounded-full object-cover" />}
               </div>
             </div>
           </div>

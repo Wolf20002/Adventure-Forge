@@ -1,6 +1,6 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X, Sparkles } from "lucide-react";
-import { resolveAssetUrl } from "@/components/map/use-html-image";
+import { useAssetUrl } from "@/components/map/use-html-image";
 import { Button } from "@/components/ui/button";
 
 interface PortraitLightboxProps {
@@ -12,7 +12,7 @@ interface PortraitLightboxProps {
 }
 
 export function PortraitLightbox({ open, onOpenChange, src, alt, onRegenerate }: PortraitLightboxProps) {
-  const resolved = resolveAssetUrl(src);
+  const resolved = useAssetUrl(src);
 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>

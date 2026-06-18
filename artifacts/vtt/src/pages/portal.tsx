@@ -12,7 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useGetDashboard, useCreateSession, useJoinSession, useDeleteSession, getGetDashboardQueryKey } from "@workspace/api-client-react";
-import { resolveAssetUrl } from "@/components/map/use-html-image";
+import { AssetImage } from "@/components/asset-image";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 
@@ -262,7 +262,7 @@ export function AppPortal() {
                     <CardHeader className="flex flex-row items-center gap-4 space-y-0">
                       <div className="w-12 h-12 rounded-full bg-muted overflow-hidden flex-shrink-0 border border-border">
                         {char.portraitUrl ? (
-                          <img src={resolveAssetUrl(char.portraitUrl)} alt={char.name} className="w-full h-full object-cover" />
+                          <AssetImage src={char.portraitUrl} alt={char.name} className="w-full h-full object-cover" />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center bg-primary/10 text-primary font-bold">
                             {char.name.charAt(0)}

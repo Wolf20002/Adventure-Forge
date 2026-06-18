@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { Link } from "wouter";
 import { useGetSession, useListMessages, useListSessionMembers, useListInitiative, useListSessionCharacters, useCreateMessage, useRollDice, useAddInitiativeEntry, useAdvanceInitiative, useUpdateInitiativeEntry, useDeleteInitiativeEntry, useSaveNpc, getGetSessionQueryKey, getListMessagesQueryKey, getListSessionMembersQueryKey, getListInitiativeQueryKey, getListSessionCharactersQueryKey, getListNpcsQueryKey } from "@workspace/api-client-react";
 import { useSessionSocket, type NpcSuggestion, type SettlementImageReveal } from "@/hooks/use-socket";
-import { resolveAssetUrl } from "@/components/map/use-html-image";
+import { AssetImage } from "@/components/asset-image";
 import { MapBoard } from "@/components/map/map-board";
 import { AiToolsPanel } from "@/components/ai/ai-tools-panel";
 import { DiceTray3D } from "@/components/dice/dice-tray-3d";
@@ -464,8 +464,8 @@ export function SessionRoomPage({ id }: { id: string }) {
               <DialogTitle className="font-serif">{revealedImage.name}</DialogTitle>
             </DialogHeader>
             <div className="px-4 pb-4">
-              <img
-                src={resolveAssetUrl(revealedImage.imageUrl)}
+              <AssetImage
+                src={revealedImage.imageUrl}
                 alt={revealedImage.name}
                 className="w-full rounded-lg object-cover max-h-[70vh]"
               />
