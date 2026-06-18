@@ -3924,7 +3924,7 @@ components:
             $ref: "#/components/schemas/NpcService"
         source:
           type: string
-          enum: [manual, chat]
+          enum: [manual, chat, homebrew]
         locationKeyword:
           type: ["string", "null"]
         createdAt:
@@ -3975,7 +3975,7 @@ components:
             $ref: "#/components/schemas/NpcService"
         source:
           type: string
-          enum: [manual, chat]
+          enum: [manual, chat, homebrew]
         locationKeyword:
           type: string
     RecapContent:

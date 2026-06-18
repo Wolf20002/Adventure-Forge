@@ -769,6 +769,7 @@ export type NpcSource = typeof NpcSource[keyof typeof NpcSource];
 export const NpcSource = {
   manual: 'manual',
   chat: 'chat',
+  homebrew: 'homebrew',
 } as const;
 
 export interface Npc {
@@ -805,6 +806,7 @@ export type NpcSaveInputSource = typeof NpcSaveInputSource[keyof typeof NpcSaveI
 export const NpcSaveInputSource = {
   manual: 'manual',
   chat: 'chat',
+  homebrew: 'homebrew',
 } as const;
 
 export interface NpcSaveInput {

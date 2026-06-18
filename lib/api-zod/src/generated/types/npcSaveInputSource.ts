@@ -12,4 +12,5 @@ export type NpcSaveInputSource = typeof NpcSaveInputSource[keyof typeof NpcSaveI
 export const NpcSaveInputSource = {
   manual: 'manual',
   chat: 'chat',
+  homebrew: 'homebrew',
 } as const;

@@ -500,7 +500,7 @@ export function NpcDetails({
   source,
 }: {
   npc: GeneratedNpc;
-  source?: "manual" | "chat";
+  source?: "manual" | "chat" | "homebrew";
 }) {
   return (
     <div className="space-y-2 min-w-0">

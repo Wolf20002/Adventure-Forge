@@ -1652,7 +1652,7 @@ export const ListNpcsResponseItem = zod.object({
   "service": zod.string(),
   "cost": zod.string()
 })),
-  "source": zod.enum(['manual', 'chat']),
+  "source": zod.enum(['manual', 'chat', 'homebrew']),
   "locationKeyword": zod.string().nullish(),
   "createdAt": zod.string()
 })
@@ -1693,7 +1693,7 @@ export const SaveNpcBody = zod.object({
   "service": zod.string(),
   "cost": zod.string()
 })).optional(),
-  "source": zod.enum(['manual', 'chat']).optional(),
+  "source": zod.enum(['manual', 'chat', 'homebrew']).optional(),
   "locationKeyword": zod.string().optional()
 })
 
@@ -2098,7 +2098,7 @@ export const ListLibraryNpcsResponseItem = zod.object({
   "service": zod.string(),
   "cost": zod.string()
 })),
-  "source": zod.enum(['manual', 'chat']),
+  "source": zod.enum(['manual', 'chat', 'homebrew']),
   "locationKeyword": zod.string().nullish(),
   "createdAt": zod.string()
 })
@@ -2135,7 +2135,7 @@ export const SaveLibraryNpcBody = zod.object({
   "service": zod.string(),
   "cost": zod.string()
 })).optional(),
-  "source": zod.enum(['manual', 'chat']).optional(),
+  "source": zod.enum(['manual', 'chat', 'homebrew']).optional(),
   "locationKeyword": zod.string().optional()
 })
 

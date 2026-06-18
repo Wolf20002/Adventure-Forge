@@ -12,4 +12,5 @@ export type NpcSource = typeof NpcSource[keyof typeof NpcSource];
 export const NpcSource = {
   manual: 'manual',
   chat: 'chat',
+  homebrew: 'homebrew',
 } as const;
