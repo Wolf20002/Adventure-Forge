@@ -10,7 +10,6 @@ import {
   type ImportJobRow,
   type ImportCandidateRow,
   type ImportFile,
-  type NpcAbilityScores,
 } from "@workspace/db";
 import {
   CreateImportJobBody,
@@ -27,7 +26,11 @@ import {
 import { currentUserId, provisionUser } from "../lib/auth";
 import { isCompendiumCategory } from "../lib/dnd/srd";
 import { isImportType } from "../lib/import/ai";
-import { normalizeCompendiumData } from "../lib/import/normalize";
+import {
+  normalizeCompendiumData,
+  buildNpcContent,
+  buildHookContent,
+} from "../lib/import/normalize";
 import { runImportJob } from "../lib/import/processor";
 
 const router: IRouter = Router();
@@ -249,44 +252,6 @@ router.patch(
   },
 );
 
-const DEFAULT_ABILITY_SCORES: NpcAbilityScores = {
-  strength: 10,
-  dexterity: 10,
-  constitution: 10,
-  intelligence: 10,
-  wisdom: 10,
-  charisma: 10,
-};
-
-function coerceAbilityScores(value: unknown): NpcAbilityScores {
-  if (!value || typeof value !== "object") return { ...DEFAULT_ABILITY_SCORES };
-  const v = value as Record<string, unknown>;
-  const pick = (...keys: string[]): number => {
-    for (const k of keys) {
-      if (typeof v[k] === "number") return v[k] as number;
-    }
-    return 10;
-  };
-  return {
-    strength: pick("strength", "str"),
-    dexterity: pick("dexterity", "dex"),
-    constitution: pick("constitution", "con"),
-    intelligence: pick("intelligence", "int"),
-    wisdom: pick("wisdom", "wis"),
-    charisma: pick("charisma", "cha"),
-  };
-}
-
-function asString(value: unknown, fallback = ""): string {
-  return typeof value === "string" ? value : fallback;
-}
-
-function asStringArray(value: unknown): string[] {
-  return Array.isArray(value)
-    ? value.filter((x): x is string => typeof x === "string")
-    : [];
-}
-
 router.post("/import/jobs/:jobId/commit", async (req, res): Promise<void> => {
   const userId = currentUserId(req);
   await provisionUser(userId);
@@ -350,35 +315,25 @@ router.post("/import/jobs/:jobId/commit", async (req, res): Promise<void> => {
           .returning({ id: compendiumEntriesTable.id });
         committedId = entry.id;
       } else if (c.type === "npc") {
-        const data = c.data ?? {};
         const [npc] = await db
           .insert(npcsTable)
           .values({
             ownerUserId: userId,
             sessionId: null,
             name: c.name,
-            race: asString(data.race, "Unknown"),
-            role: asString(data.role, "NPC"),
-            challengeRating: asString(data.challengeRating, "0"),
-            abilityScores: coerceAbilityScores(data.abilityScores),
-            inventory: asStringArray(data.inventory),
-            personality: asString(data.personality, c.summary),
-            background: asString(data.background),
+            ...buildNpcContent(c.data ?? {}, c.summary),
             source: "homebrew",
           })
           .returning({ id: npcsTable.id });
         committedId = npc.id;
       } else if (c.type === "hook") {
-        const data = c.data ?? {};
         const [hook] = await db
           .insert(adventureHooksTable)
           .values({
             ownerUserId: userId,
             sessionId: null,
             title: c.name,
-            premise: asString(data.premise, c.summary),
-            keyNpcs: asStringArray(data.keyNpcs),
-            consequence: asString(data.consequence),
+            ...buildHookContent(c.data ?? {}, c.summary),
           })
           .returning({ id: adventureHooksTable.id });
         committedId = hook.id;

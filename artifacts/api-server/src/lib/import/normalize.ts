@@ -1,3 +1,4 @@
+import type { NpcAbilityScores } from "@workspace/db";
 import { RACES, CLASSES } from "../dnd/referenceData";
 import {
   getOfficialEntries,
@@ -182,4 +183,206 @@ function getClassNames(): string[] {
   for (const e of getOfficialEntries("classes")) set.add(e.name);
   classNames = [...set];
   return classNames;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Content fingerprinting (exact-duplicate detection at import staging)        */
+/* -------------------------------------------------------------------------- */
+
+const DEFAULT_ABILITY_SCORES: NpcAbilityScores = {
+  strength: 10,
+  dexterity: 10,
+  constitution: 10,
+  intelligence: 10,
+  wisdom: 10,
+  charisma: 10,
+};
+
+/**
+ * Coerces a loosely-typed ability-score blob into the canonical six-stat shape,
+ * accepting both long ("strength") and short ("str") keys. Defaults missing
+ * stats to 10. This is the same coercion the commit step applies, kept here so
+ * the fingerprint compares candidates in the exact shape they would be stored.
+ */
+export function coerceAbilityScores(value: unknown): NpcAbilityScores {
+  if (!value || typeof value !== "object") return { ...DEFAULT_ABILITY_SCORES };
+  const v = value as Record<string, unknown>;
+  const pick = (...keys: string[]): number => {
+    for (const k of keys) {
+      if (typeof v[k] === "number") return v[k] as number;
+    }
+    return 10;
+  };
+  return {
+    strength: pick("strength", "str"),
+    dexterity: pick("dexterity", "dex"),
+    constitution: pick("constitution", "con"),
+    intelligence: pick("intelligence", "int"),
+    wisdom: pick("wisdom", "wis"),
+    charisma: pick("charisma", "cha"),
+  };
+}
+
+export function asString(value: unknown, fallback = ""): string {
+  return typeof value === "string" ? value : fallback;
+}
+
+export function asStringArray(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.filter((x): x is string => typeof x === "string")
+    : [];
+}
+
+export type NpcContent = {
+  race: string;
+  role: string;
+  challengeRating: string;
+  abilityScores: NpcAbilityScores;
+  inventory: string[];
+  personality: string;
+  background: string;
+};
+
+/**
+ * Builds the canonical NPC field set the commit step would persist from an
+ * imported candidate. Both the commit route and the duplicate fingerprinter use
+ * this so the two can never drift out of sync.
+ */
+export function buildNpcContent(
+  data: Record<string, unknown>,
+  summary: string,
+): NpcContent {
+  return {
+    race: asString(data.race, "Unknown"),
+    role: asString(data.role, "NPC"),
+    challengeRating: asString(data.challengeRating, "0"),
+    abilityScores: coerceAbilityScores(data.abilityScores),
+    inventory: asStringArray(data.inventory),
+    personality: asString(data.personality, summary),
+    background: asString(data.background),
+  };
+}
+
+export type HookContent = {
+  premise: string;
+  keyNpcs: string[];
+  consequence: string;
+};
+
+/**
+ * Builds the canonical adventure-hook field set the commit step would persist
+ * from an imported candidate. Shared with the commit route (see buildNpcContent).
+ */
+export function buildHookContent(
+  data: Record<string, unknown>,
+  summary: string,
+): HookContent {
+  return {
+    premise: asString(data.premise, summary),
+    keyNpcs: asStringArray(data.keyNpcs),
+    consequence: asString(data.consequence),
+  };
+}
+
+/**
+ * Recursively rewrites a value into a stable canonical form for fingerprinting:
+ *  - object keys are sorted,
+ *  - strings are trimmed,
+ *  - empty strings / arrays / objects, null and undefined are dropped.
+ * Two values that differ only by key order, surrounding whitespace, or the
+ * presence of empty/absent fields canonicalize to the same shape, so trivial
+ * formatting differences never cause false matches or false misses. Array order
+ * is preserved (treated as meaningful) to stay conservative.
+ */
+function canonicalize(value: unknown): unknown {
+  if (value === null || value === undefined) return undefined;
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    return trimmed.length > 0 ? trimmed : undefined;
+  }
+  if (typeof value === "number" || typeof value === "boolean") return value;
+  if (Array.isArray(value)) {
+    const items = value
+      .map(canonicalize)
+      .filter((v) => v !== undefined);
+    return items.length > 0 ? items : undefined;
+  }
+  if (typeof value === "object") {
+    const entries: [string, unknown][] = [];
+    for (const key of Object.keys(value as Record<string, unknown>).sort()) {
+      const v = canonicalize((value as Record<string, unknown>)[key]);
+      if (v !== undefined) entries.push([key, v]);
+    }
+    if (entries.length === 0) return undefined;
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of entries) out[k] = v;
+    return out;
+  }
+  return undefined;
+}
+
+/**
+ * Stable string fingerprint of any JSON-ish value. Equal canonical content
+ * yields an identical string; see canonicalize for the normalization applied.
+ */
+export function canonicalFingerprint(value: unknown): string {
+  return JSON.stringify(canonicalize(value) ?? null);
+}
+
+/**
+ * Fingerprint of a compendium entry in the shape it is stored after commit:
+ * the data blob with the summary merged in (commit stores summary inside data),
+ * run through normalizeCompendiumData, then canonicalized. Pass `summary` for an
+ * imported candidate or an SRD/official entry whose summary lives outside data;
+ * omit it for existing homebrew rows whose data already contains the summary.
+ */
+export function compendiumFingerprint(
+  category: CompendiumCategory,
+  name: string,
+  data: Record<string, unknown>,
+  summary?: string | null,
+): string {
+  const merged: Record<string, unknown> = { ...(data ?? {}) };
+  if (typeof summary === "string" && summary.length > 0) {
+    merged.summary = summary;
+  }
+  return canonicalFingerprint(normalizeCompendiumData(category, name, merged));
+}
+
+/** Fingerprint of an imported NPC candidate (committed-shape content). */
+export function npcCandidateFingerprint(
+  data: Record<string, unknown>,
+  summary: string,
+): string {
+  return canonicalFingerprint(buildNpcContent(data, summary));
+}
+
+/** Fingerprint of an existing NPC record from its stored columns. */
+export function npcRowFingerprint(row: NpcContent): string {
+  return canonicalFingerprint({
+    race: row.race,
+    role: row.role,
+    challengeRating: row.challengeRating,
+    abilityScores: row.abilityScores,
+    inventory: row.inventory,
+    personality: row.personality,
+    background: row.background,
+  });
+}
+
+/** Fingerprint of an imported adventure-hook candidate (committed-shape). */
+export function hookCandidateFingerprint(
+  data: Record<string, unknown>,
+  summary: string,
+): string {
+  return canonicalFingerprint(buildHookContent(data, summary));
+}
+
+/** Fingerprint of an existing adventure hook from its stored columns. */
+export function hookRowFingerprint(row: HookContent): string {
+  return canonicalFingerprint({
+    premise: row.premise,
+    keyNpcs: row.keyNpcs,
+    consequence: row.consequence,
+  });
 }

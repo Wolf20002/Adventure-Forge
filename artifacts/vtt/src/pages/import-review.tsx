@@ -10,6 +10,7 @@ import {
   CheckCheck,
   Pencil,
   PackageCheck,
+  CopyX,
 } from "lucide-react";
 import {
   useGetImportJob,
@@ -177,12 +178,26 @@ export function ImportReviewPage({ jobId }: { jobId: string }) {
   const committedCount = candidates.filter(
     (c) => c.status === "committed",
   ).length;
+  // Exact duplicates are auto-rejected at import with the matched entry recorded
+  // in `duplicateOf` (possible-duplicate flags leave it null).
+  const autoSkippedCount = candidates.filter((c) => c.duplicateOf).length;
 
   function setStatus(c: ImportCandidate, status: "approved" | "rejected") {
     updateCandidate.mutate({ candidateId: c.id, data: { status } });
   }
 
   function bulk(status: "approved" | "rejected", type?: string) {
+    // "Approve all" only sweeps in pending entries — auto-skipped exact
+    // duplicates (and anything the DM rejected) stay out unless restored
+    // individually.
+    if (status === "approved") {
+      const ids = candidates
+        .filter((c) => c.status === "pending" && (!type || c.type === type))
+        .map((c) => c.id);
+      if (ids.length === 0) return;
+      bulkUpdate.mutate({ jobId, data: { status, ids } });
+      return;
+    }
     bulkUpdate.mutate({ jobId, data: { status, type } });
   }
 
@@ -241,6 +256,13 @@ export function ImportReviewPage({ jobId }: { jobId: string }) {
           <Badge variant="default">{approved.length} approved</Badge>
           {committedCount > 0 && (
             <Badge variant="outline">{committedCount} committed</Badge>
+          )}
+          {autoSkippedCount > 0 && (
+            <Badge variant="outline" className="gap-1">
+              <CopyX className="w-3 h-3" />
+              {autoSkippedCount} exact{" "}
+              {autoSkippedCount === 1 ? "duplicate" : "duplicates"} auto-skipped
+            </Badge>
           )}
           <div className="flex-1" />
           <Button
@@ -373,12 +395,20 @@ function CandidateCard({
           {statusBadge}
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
-          {candidate.isDuplicate && (
+          {candidate.duplicateOf ? (
+            <Badge variant="secondary" className="text-xs gap-1">
+              <CopyX className="w-3 h-3" />
+              Exact duplicate — skipped
+              <span className="font-normal opacity-80">
+                (matches &ldquo;{candidate.duplicateOf}&rdquo;)
+              </span>
+            </Badge>
+          ) : candidate.isDuplicate ? (
             <Badge variant="destructive" className="text-xs gap-1">
               <AlertTriangle className="w-3 h-3" />
               Possible duplicate
             </Badge>
-          )}
+          ) : null}
           {candidate.sourceFile && (
             <span className="text-xs text-muted-foreground truncate">
               {candidate.sourceFile}

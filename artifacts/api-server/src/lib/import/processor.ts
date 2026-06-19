@@ -9,7 +9,18 @@ import {
   type ImportFile,
   type InsertImportCandidate,
 } from "@workspace/db";
-import { getOfficialEntries, type CompendiumCategory } from "../dnd/srd";
+import {
+  getOfficialEntries,
+  isCompendiumCategory,
+  type CompendiumCategory,
+} from "../dnd/srd";
+import {
+  compendiumFingerprint,
+  npcCandidateFingerprint,
+  npcRowFingerprint,
+  hookCandidateFingerprint,
+  hookRowFingerprint,
+} from "./normalize";
 import { ObjectStorageService } from "../objectStorage";
 import { extractText } from "./extract";
 import {
@@ -28,26 +39,54 @@ function norm(name: string): string {
 }
 
 /**
- * Pre-loads the set of existing entry names (per type) the new candidates will
- * be checked against for duplicate flagging. Compendium types include both SRD
- * and the user's existing homebrew; npc/hook check the user's own records.
+ * One existing-library name bucket: the original display name (for labelling a
+ * skipped duplicate) plus the set of content fingerprints stored under that
+ * (normalized) name. A name can have multiple fingerprints when several entries
+ * share a name but differ in content.
  */
-async function buildDuplicateIndex(
-  userId: string,
-): Promise<Map<string, Set<string>>> {
-  const index = new Map<string, Set<string>>();
+type NameBucket = { displayName: string; fingerprints: Set<string> };
+type DuplicateIndex = Map<string, Map<string, NameBucket>>;
+
+function addToIndex(
+  index: DuplicateIndex,
+  type: string,
+  name: string,
+  fingerprint: string,
+): void {
+  const byName = index.get(type) ?? new Map<string, NameBucket>();
+  const key = norm(name);
+  const bucket = byName.get(key) ?? {
+    displayName: name,
+    fingerprints: new Set<string>(),
+  };
+  bucket.fingerprints.add(fingerprint);
+  byName.set(key, bucket);
+  index.set(type, byName);
+}
+
+/**
+ * Pre-loads the existing entries (per type) new candidates are checked against,
+ * keeping both the normalized name (for "possible duplicate" flagging) and a
+ * content fingerprint (for auto-rejecting exact duplicates). Compendium types
+ * include both SRD/official and the user's existing homebrew; npc/hook check the
+ * user's own records.
+ */
+async function buildDuplicateIndex(userId: string): Promise<DuplicateIndex> {
+  const index: DuplicateIndex = new Map();
 
   const homebrew = await db
     .select({
       category: compendiumEntriesTable.category,
       name: compendiumEntriesTable.name,
+      data: compendiumEntriesTable.data,
     })
     .from(compendiumEntriesTable)
     .where(eq(compendiumEntriesTable.userId, userId));
   for (const row of homebrew) {
-    const set = index.get(row.category) ?? new Set<string>();
-    set.add(norm(row.name));
-    index.set(row.category, set);
+    if (!isCompendiumCategory(row.category)) continue;
+    // Homebrew rows already store the summary inside data (merged at commit).
+    const fp = compendiumFingerprint(row.category, row.name, row.data ?? {});
+    addToIndex(index, row.category, row.name, fp);
   }
 
   for (const category of [
@@ -64,25 +103,48 @@ async function buildDuplicateIndex(
     "subclasses",
     "backgrounds",
   ] as CompendiumCategory[]) {
-    const set = index.get(category) ?? new Set<string>();
-    for (const e of getOfficialEntries(category)) set.add(norm(e.name));
-    index.set(category, set);
+    for (const e of getOfficialEntries(category)) {
+      const fp = compendiumFingerprint(category, e.name, e.data ?? {}, e.summary);
+      addToIndex(index, category, e.name, fp);
+    }
   }
 
   const npcs = await db
-    .select({ name: npcsTable.name })
+    .select({
+      name: npcsTable.name,
+      race: npcsTable.race,
+      role: npcsTable.role,
+      challengeRating: npcsTable.challengeRating,
+      abilityScores: npcsTable.abilityScores,
+      inventory: npcsTable.inventory,
+      personality: npcsTable.personality,
+      background: npcsTable.background,
+    })
     .from(npcsTable)
     .where(eq(npcsTable.ownerUserId, userId));
-  const npcSet = new Set<string>(npcs.map((n) => norm(n.name)));
-  index.set("npc", npcSet);
+  for (const n of npcs) addToIndex(index, "npc", n.name, npcRowFingerprint(n));
 
   const hooks = await db
-    .select({ title: adventureHooksTable.title })
+    .select({
+      title: adventureHooksTable.title,
+      premise: adventureHooksTable.premise,
+      keyNpcs: adventureHooksTable.keyNpcs,
+      consequence: adventureHooksTable.consequence,
+    })
     .from(adventureHooksTable)
     .where(eq(adventureHooksTable.ownerUserId, userId));
-  index.set("hook", new Set<string>(hooks.map((h) => norm(h.title))));
+  for (const h of hooks) addToIndex(index, "hook", h.title, hookRowFingerprint(h));
 
   return index;
+}
+
+/** Content fingerprint for an extracted candidate in committed shape. */
+function candidateFingerprint(c: ExtractedCandidate): string {
+  if (isCompendiumCategory(c.type)) {
+    return compendiumFingerprint(c.type, c.name, c.data, c.summary);
+  }
+  if (c.type === "npc") return npcCandidateFingerprint(c.data, c.summary);
+  return hookCandidateFingerprint(c.data, c.summary);
 }
 
 async function downloadBuffer(objectPath: string): Promise<Buffer> {
@@ -98,6 +160,8 @@ type Progress = {
   totalUnits: number;
   counts: Record<string, number>;
   candidateCount: number;
+  /** Exact duplicates auto-rejected during staging (not persisted as a column). */
+  autoSkipped: number;
   currentFile: string | null;
   message: string;
 };
@@ -124,6 +188,7 @@ export async function runImportJob(jobId: string): Promise<void> {
     totalUnits: 0,
     counts: {},
     candidateCount: 0,
+    autoSkipped: 0,
     currentFile: null,
     message: "Starting import",
   };
@@ -135,7 +200,9 @@ export async function runImportJob(jobId: string): Promise<void> {
 
   try {
     const duplicateIndex = await buildDuplicateIndex(userId);
-    const seen = new Map<string, Set<string>>();
+    // Candidates already staged earlier in this same job, so a book that lists
+    // the same entry twice de-dupes against itself too.
+    const seen: DuplicateIndex = new Map();
 
     for (const file of files) {
       progress.currentFile = file.name;
@@ -175,13 +242,24 @@ export async function runImportJob(jobId: string): Promise<void> {
         if (candidates.length) {
           const rows: InsertImportCandidate[] = [];
           for (const c of candidates) {
-            const existing = duplicateIndex.get(c.type);
-            const seenSet = seen.get(c.type) ?? new Set<string>();
             const key = norm(c.name);
-            const isDuplicate =
-              (existing?.has(key) ?? false) || seenSet.has(key);
-            seenSet.add(key);
-            seen.set(c.type, seenSet);
+            const fp = candidateFingerprint(c);
+            const libBucket = duplicateIndex.get(c.type)?.get(key);
+            const seenBucket = seen.get(c.type)?.get(key);
+
+            // A name match (against the library or earlier in this job) is a
+            // "possible duplicate"; a name + content match is an exact duplicate
+            // that we auto-reject so it never clutters the review list.
+            const nameMatch = Boolean(libBucket) || Boolean(seenBucket);
+            const exactBucket = libBucket?.fingerprints.has(fp)
+              ? libBucket
+              : seenBucket?.fingerprints.has(fp)
+                ? seenBucket
+                : null;
+
+            // Record this candidate so later candidates de-dupe against it.
+            addToIndex(seen, c.type, c.name, fp);
+
             rows.push({
               jobId,
               ownerUserId: userId,
@@ -189,9 +267,12 @@ export async function runImportJob(jobId: string): Promise<void> {
               name: c.name,
               summary: c.summary,
               data: c.data,
-              isDuplicate,
+              isDuplicate: nameMatch,
+              duplicateOf: exactBucket ? exactBucket.displayName : null,
+              status: exactBucket ? "rejected" : "pending",
               sourceFile: file.name,
             });
+            if (exactBucket) progress.autoSkipped += 1;
             progress.counts[c.type] = (progress.counts[c.type] ?? 0) + 1;
           }
           await db.insert(importCandidatesTable).values(rows);
@@ -206,10 +287,23 @@ export async function runImportJob(jobId: string): Promise<void> {
     }
 
     progress.currentFile = null;
+    const reviewable = progress.candidateCount - progress.autoSkipped;
+    const skippedNote =
+      progress.autoSkipped > 0
+        ? ` (${progress.autoSkipped} exact ${
+            progress.autoSkipped === 1 ? "duplicate" : "duplicates"
+          } auto-skipped)`
+        : "";
     progress.message =
-      progress.candidateCount > 0
-        ? `Found ${progress.candidateCount} entries to review`
-        : "No D&D content was found in the uploaded files";
+      progress.candidateCount === 0
+        ? "No D&D content was found in the uploaded files"
+        : reviewable > 0
+          ? `Found ${reviewable} ${
+              reviewable === 1 ? "entry" : "entries"
+            } to review${skippedNote}`
+          : `All ${progress.autoSkipped} ${
+              progress.autoSkipped === 1 ? "entry was" : "entries were"
+            } exact duplicates and auto-skipped`;
     await db
       .update(importJobsTable)
       .set({
