@@ -109,7 +109,7 @@ export function CompendiumPage() {
   const params: ListCompendiumParams = useMemo(() => {
     const p: ListCompendiumParams = {};
     if (search.trim()) p.search = search.trim();
-    if (source !== ALL) p.source = source as "srd" | "homebrew";
+    if (source !== ALL) p.source = source as ListCompendiumParams["source"];
     if (category === "spells") {
       if (level !== ALL) p.level = Number(level);
       if (school !== ALL) p.school = school;
@@ -277,7 +277,9 @@ export function CompendiumPage() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value={ALL}>All sources</SelectItem>
+            <SelectItem value="official">Official</SelectItem>
             <SelectItem value="srd">SRD</SelectItem>
+            <SelectItem value="original">Original</SelectItem>
             <SelectItem value="homebrew">Homebrew</SelectItem>
           </SelectContent>
         </Select>
@@ -407,6 +409,11 @@ export function CompendiumPage() {
                         Homebrew
                       </Badge>
                     )}
+                    {entry.source === "original" && (
+                      <Badge variant="secondary" className="shrink-0">
+                        Original
+                      </Badge>
+                    )}
                   </div>
                   {entry.summary && (
                     <CardDescription className="line-clamp-2">
@@ -490,7 +497,7 @@ export function CompendiumPage() {
                   }
                 />
               </ScrollArea>
-              {selected.source === "homebrew" && (
+              {selected.isOwner && (
                 <DialogFooter>
                   <Button
                     variant="destructive"

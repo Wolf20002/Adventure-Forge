@@ -21,6 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import {
   useListRaces,
@@ -60,6 +61,11 @@ import {
 } from "@/components/character-builder/types";
 import { AbilityScoresStep } from "@/components/character-builder/ability-scores-step";
 import { SpellsStep } from "@/components/character-builder/spells-step";
+import {
+  useHomebrewPref,
+  homebrewSourceParam,
+  sourceLabel,
+} from "@/lib/use-homebrew-pref";
 
 const ALIGNMENTS = [
   "Lawful Good",
@@ -104,13 +110,16 @@ export function CharacterCreatorPage() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  const { data: races } = useListRaces();
-  const { data: classes } = useListClasses();
-  const { data: backgrounds } = useListBackgrounds();
+  const [includeHomebrew, setHomebrew] = useHomebrewPref();
+  const sourceParam = homebrewSourceParam(includeHomebrew);
+
+  const { data: races } = useListRaces(sourceParam);
+  const { data: classes } = useListClasses(sourceParam);
+  const { data: backgrounds } = useListBackgrounds(sourceParam);
   const { data: skills } = useListSkills();
   const { data: equipment } = useListEquipment();
-  const { data: subraces } = useListCompendium("subraces");
-  const { data: subclasses } = useListCompendium("subclasses");
+  const { data: subraces } = useListCompendium("subraces", sourceParam);
+  const { data: subclasses } = useListCompendium("subclasses", sourceParam);
 
   const createChar = useCreateCharacter();
   const addItem = useAddInventoryItem();
@@ -373,6 +382,14 @@ export function CharacterCreatorPage() {
         <h1 className="text-3xl font-bold font-serif text-foreground flex-1">
           Create a Character
         </h1>
+        <label className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer">
+          <Switch
+            checked={includeHomebrew}
+            onCheckedChange={setHomebrew}
+            aria-label="Include homebrew content"
+          />
+          Include homebrew
+        </label>
       </div>
 
       {/* Stepper header */}
@@ -429,7 +446,14 @@ export function CharacterCreatorPage() {
                       <SelectContent>
                         {races?.map((r) => (
                           <SelectItem key={r.id} value={r.name}>
-                            {r.name}
+                            <span className="flex items-center gap-2">
+                              {r.name}
+                              {sourceLabel(r.source) && (
+                                <span className="text-xs text-muted-foreground">
+                                  {sourceLabel(r.source)}
+                                </span>
+                              )}
+                            </span>
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -453,7 +477,14 @@ export function CharacterCreatorPage() {
                         <SelectContent>
                           {availableSubraces.map((s) => (
                             <SelectItem key={s.id} value={s.name}>
-                              {s.name}
+                              <span className="flex items-center gap-2">
+                                {s.name}
+                                {sourceLabel(s.source) && (
+                                  <span className="text-xs text-muted-foreground">
+                                    {sourceLabel(s.source)}
+                                  </span>
+                                )}
+                              </span>
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -548,7 +579,14 @@ export function CharacterCreatorPage() {
                         <SelectContent>
                           {availableSubclasses.map((s) => (
                             <SelectItem key={s.id} value={s.name}>
-                              {s.name}
+                              <span className="flex items-center gap-2">
+                                {s.name}
+                                {sourceLabel(s.source) && (
+                                  <span className="text-xs text-muted-foreground">
+                                    {sourceLabel(s.source)}
+                                  </span>
+                                )}
+                              </span>
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -594,7 +632,14 @@ export function CharacterCreatorPage() {
                     <SelectContent>
                       {backgrounds?.map((b) => (
                         <SelectItem key={b.id} value={b.name}>
-                          {b.name}
+                          <span className="flex items-center gap-2">
+                            {b.name}
+                            {sourceLabel(b.source) && (
+                              <span className="text-xs text-muted-foreground">
+                                {sourceLabel(b.source)}
+                              </span>
+                            )}
+                          </span>
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -718,6 +763,7 @@ export function CharacterCreatorPage() {
                 spells={build.spells}
                 onCantripsChange={(c) => update({ cantrips: c })}
                 onSpellsChange={(s) => update({ spells: s })}
+                source={sourceParam}
               />
             )}
 

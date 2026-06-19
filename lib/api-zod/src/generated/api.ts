@@ -964,6 +964,10 @@ export const DeleteInitiativeEntryParams = zod.object({
 /**
  * @summary List races
  */
+export const ListRacesQueryParams = zod.object({
+  "source": zod.enum(['official', 'homebrew']).optional()
+})
+
 export const ListRacesResponseItem = zod.object({
   "id": zod.string(),
   "name": zod.string(),
@@ -974,7 +978,8 @@ export const ListRacesResponseItem = zod.object({
   "ability": zod.string(),
   "bonus": zod.number()
 })).optional(),
-  "traits": zod.array(zod.string()).optional()
+  "traits": zod.array(zod.string()).optional(),
+  "source": zod.enum(['srd', 'original', 'homebrew']).optional()
 })
 export const ListRacesResponse = zod.array(ListRacesResponseItem)
 
@@ -982,6 +987,10 @@ export const ListRacesResponse = zod.array(ListRacesResponseItem)
 /**
  * @summary List classes
  */
+export const ListClassesQueryParams = zod.object({
+  "source": zod.enum(['official', 'homebrew']).optional()
+})
+
 export const ListClassesResponseItem = zod.object({
   "id": zod.string(),
   "name": zod.string(),
@@ -994,7 +1003,8 @@ export const ListClassesResponseItem = zod.object({
   "isSpellcaster": zod.boolean().optional(),
   "spellcastingAbility": zod.string().nullish(),
   "casterType": zod.string().optional(),
-  "subclassLevel": zod.number().optional()
+  "subclassLevel": zod.number().optional(),
+  "source": zod.enum(['srd', 'original', 'homebrew']).optional()
 })
 export const ListClassesResponse = zod.array(ListClassesResponseItem)
 
@@ -1002,12 +1012,17 @@ export const ListClassesResponse = zod.array(ListClassesResponseItem)
 /**
  * @summary List backgrounds
  */
+export const ListBackgroundsQueryParams = zod.object({
+  "source": zod.enum(['official', 'homebrew']).optional()
+})
+
 export const ListBackgroundsResponseItem = zod.object({
   "id": zod.string(),
   "name": zod.string(),
   "description": zod.string().nullish(),
   "skillProficiencies": zod.array(zod.string()).optional(),
-  "feature": zod.string().nullish()
+  "feature": zod.string().nullish(),
+  "source": zod.enum(['srd', 'original', 'homebrew']).optional()
 })
 export const ListBackgroundsResponse = zod.array(ListBackgroundsResponseItem)
 
@@ -3909,7 +3924,7 @@ export const ListCompendiumParams = zod.object({
 
 export const ListCompendiumQueryParams = zod.object({
   "search": zod.coerce.string().optional(),
-  "source": zod.enum(['srd', 'homebrew']).optional(),
+  "source": zod.enum(['official', 'srd', 'original', 'homebrew']).optional(),
   "level": zod.coerce.number().optional(),
   "school": zod.coerce.string().optional(),
   "className": zod.coerce.string().optional(),
@@ -3922,7 +3937,9 @@ export const ListCompendiumResponseItem = zod.object({
   "id": zod.string(),
   "category": zod.string(),
   "name": zod.string(),
-  "source": zod.enum(['srd', 'homebrew']),
+  "source": zod.enum(['srd', 'original', 'homebrew']),
+  "isOwner": zod.boolean().optional(),
+  "ownerUserId": zod.string().nullish(),
   "createdAt": zod.string().nullish(),
   "level": zod.number().nullish(),
   "school": zod.string().nullish(),
@@ -3989,7 +4006,9 @@ export const GetCompendiumEntryResponse = zod.object({
   "id": zod.string(),
   "category": zod.string(),
   "name": zod.string(),
-  "source": zod.enum(['srd', 'homebrew']),
+  "source": zod.enum(['srd', 'original', 'homebrew']),
+  "isOwner": zod.boolean().optional(),
+  "ownerUserId": zod.string().nullish(),
   "createdAt": zod.string().nullish(),
   "level": zod.number().nullish(),
   "school": zod.string().nullish(),
@@ -4029,7 +4048,9 @@ export const UpdateCompendiumEntryResponse = zod.object({
   "id": zod.string(),
   "category": zod.string(),
   "name": zod.string(),
-  "source": zod.enum(['srd', 'homebrew']),
+  "source": zod.enum(['srd', 'original', 'homebrew']),
+  "isOwner": zod.boolean().optional(),
+  "ownerUserId": zod.string().nullish(),
   "createdAt": zod.string().nullish(),
   "level": zod.number().nullish(),
   "school": zod.string().nullish(),
@@ -4067,7 +4088,9 @@ export const GenerateCompendiumEntryImageResponse = zod.object({
   "id": zod.string(),
   "category": zod.string(),
   "name": zod.string(),
-  "source": zod.enum(['srd', 'homebrew']),
+  "source": zod.enum(['srd', 'original', 'homebrew']),
+  "isOwner": zod.boolean().optional(),
+  "ownerUserId": zod.string().nullish(),
   "createdAt": zod.string().nullish(),
   "level": zod.number().nullish(),
   "school": zod.string().nullish(),

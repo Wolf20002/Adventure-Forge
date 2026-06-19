@@ -9,7 +9,7 @@ import {
   type ImportFile,
   type InsertImportCandidate,
 } from "@workspace/db";
-import { getSrdEntries, type CompendiumCategory } from "../dnd/srd";
+import { getOfficialEntries, type CompendiumCategory } from "../dnd/srd";
 import { ObjectStorageService } from "../objectStorage";
 import { extractText } from "./extract";
 import {
@@ -65,7 +65,7 @@ async function buildDuplicateIndex(
     "backgrounds",
   ] as CompendiumCategory[]) {
     const set = index.get(category) ?? new Set<string>();
-    for (const e of getSrdEntries(category)) set.add(norm(e.name));
+    for (const e of getOfficialEntries(category)) set.add(norm(e.name));
     index.set(category, set);
   }
 

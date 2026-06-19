@@ -1,0 +1,142 @@
+[
+  {
+    "id": "wood-elf",
+    "category": "subraces",
+    "name": "Wood Elf",
+    "source": "original",
+    "summary": "Elf subrace",
+    "data": {
+      "race": "Elf",
+      "desc": [
+        "Wood elves make their homes beneath ancient canopies, moving like a whisper of wind between the trees. Patient hunters and fierce guardians of the wild, they trust the rhythms of the forest over the bustle of cities. Their senses are honed to catch the snap of a distant twig or the shimmer of prey through the leaves."
+      ],
+      "abilityBonuses": [
+        { "ability": "WIS", "bonus": 1 }
+      ],
+      "racialTraits": [
+        "Elf Weapon Training",
+        "Fleet of Foot",
+        "Mask of the Wild"
+      ]
+    }
+  },
+  {
+    "id": "umbral-elf",
+    "category": "subraces",
+    "name": "Umbral Elf",
+    "source": "original",
+    "summary": "Elf subrace",
+    "data": {
+      "race": "Elf",
+      "desc": [
+        "Umbral elves dwell in lightless caverns and twilight realms far from the sun, their eyes adapted to perceive in utter darkness. Generations underground have lent them an affinity for shadow magic and a wary, watchful temperament. They prize secrecy and cunning, and the brightest daylight leaves them dazzled."
+      ],
+      "abilityBonuses": [
+        { "ability": "CHA", "bonus": 1 }
+      ],
+      "racialTraits": [
+        "Superior Darkvision",
+        "Sunlight Sensitivity",
+        "Umbral Magic"
+      ]
+    }
+  },
+  {
+    "id": "mountain-dwarf",
+    "category": "subraces",
+    "name": "Mountain Dwarf",
+    "source": "original",
+    "summary": "Dwarf subrace",
+    "data": {
+      "race": "Dwarf",
+      "desc": [
+        "Mountain dwarves are raised among the high peaks, hardened by thin air and heavy labor in deep mines and lofty strongholds. Broad-shouldered and stubbornly enduring, they wear armor as comfortably as a second skin and meet hardship with grim good humor."
+      ],
+      "abilityBonuses": [
+        { "ability": "STR", "bonus": 2 }
+      ],
+      "racialTraits": [
+        "Dwarven Armor Training"
+      ]
+    }
+  },
+  {
+    "id": "stout-halfling",
+    "category": "subraces",
+    "name": "Stout Halfling",
+    "source": "original",
+    "summary": "Halfling subrace",
+    "data": {
+      "race": "Halfling",
+      "desc": [
+        "Stout halflings are hardier than their kin, said to carry a trace of dwarven resilience in their blood. They shrug off toxins and tainted food that would fell others, and their cheerful stubbornness makes them steadfast companions on the longest roads."
+      ],
+      "abilityBonuses": [
+        { "ability": "CON", "bonus": 1 }
+      ],
+      "racialTraits": [
+        "Stout Resilience"
+      ]
+    }
+  },
+  {
+    "id": "forest-gnome",
+    "category": "subraces",
+    "name": "Forest Gnome",
+    "source": "original",
+    "summary": "Gnome subrace",
+    "data": {
+      "race": "Gnome",
+      "desc": [
+        "Forest gnomes are shy and elusive, hiding their tiny villages among root and bramble. They share a quiet kinship with small woodland creatures and weave minor illusions to mislead the curious and the dangerous alike."
+      ],
+      "abilityBonuses": [
+        { "ability": "DEX", "bonus": 1 }
+      ],
+      "racialTraits": [
+        "Natural Illusionist",
+        "Speak with Small Beasts"
+      ]
+    }
+  },
+  {
+    "id": "metallic-lineage",
+    "category": "subraces",
+    "name": "Metallic Lineage",
+    "source": "original",
+    "summary": "Dragonborn subrace",
+    "data": {
+      "race": "Dragonborn",
+      "desc": [
+        "Dragonborn of the metallic lineage trace their blood to the noble dragons of gold, silver, and bronze. Their scales gleam like polished coin, and their breath can scour foes or, with practice, shield allies from harm. They carry an instinctive sense of honor inherited from their ancestors."
+      ],
+      "abilityBonuses": [
+        { "ability": "WIS", "bonus": 1 }
+      ],
+      "racialTraits": [
+        "Protective Breath",
+        "Metallic Resistance"
+      ]
+    }
+  },
+  {
+    "id": "abyssal-bloodline",
+    "category": "subraces",
+    "name": "Abyssal Bloodline",
+    "source": "original",
+    "summary": "Tiefling subrace",
+    "data": {
+      "race": "Tiefling",
+      "desc": [
+        "Some tieflings carry the chaotic taint of the Abyss rather than the ordered cruelty of the Nine Hells. Their horns curl in wild, asymmetric spirals, and a feral spark of destructive magic smolders behind their eyes, harder to govern but fearsome when unleashed."
+      ],
+      "abilityBonuses": [
+        { "ability": "STR", "bonus": 1 }
+      ],
+      "racialTraits": [
+        "Abyssal Resistance",
+        "Chaotic Surge"
+      ]
+    }
+  }
+]

@@ -6,6 +6,8 @@ export type AbilityKey =
   | "wisdom"
   | "charisma";
 
+export type ReferenceSource = "srd" | "original" | "homebrew";
+
 export type RaceRef = {
   id: string;
   name: string;
@@ -14,6 +16,7 @@ export type RaceRef = {
   size: string;
   abilityScoreIncreases: { ability: string; bonus: number }[];
   traits: string[];
+  source?: ReferenceSource;
 };
 
 export type ClassReference = {
@@ -26,6 +29,7 @@ export type ClassReference = {
   skillChoices: string[];
   skillChoiceCount: number;
   isSpellcaster: boolean;
+  source?: ReferenceSource;
 };
 
 export type BackgroundRef = {
@@ -34,6 +38,7 @@ export type BackgroundRef = {
   description: string;
   skillProficiencies: string[];
   feature: string;
+  source?: ReferenceSource;
 };
 
 export type SkillReference = {

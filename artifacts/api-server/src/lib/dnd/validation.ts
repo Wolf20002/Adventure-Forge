@@ -12,7 +12,7 @@ import {
   abilityModifier,
   asiLevels,
 } from "./rules";
-import { getSrdEntries, type CompendiumEntry } from "./srd";
+import { getOfficialEntries, type CompendiumEntry } from "./srd";
 
 /**
  * Extra (homebrew) compendium entries to validate against, in addition to the
@@ -27,7 +27,7 @@ function mergedEntries(
   category: "subraces" | "subclasses" | "spells" | "feats",
   pools: EntryPools | undefined,
 ): CompendiumEntry[] {
-  return [...getSrdEntries(category), ...(pools?.[category] ?? [])];
+  return [...getOfficialEntries(category), ...(pools?.[category] ?? [])];
 }
 
 export type AbilityScoreMethod =

@@ -643,6 +643,15 @@ export interface InitiativeUpdate {
   conditions?: string[];
 }
 
+export type RaceSource = typeof RaceSource[keyof typeof RaceSource];
+
+
+export const RaceSource = {
+  srd: 'srd',
+  original: 'original',
+  homebrew: 'homebrew',
+} as const;
+
 export interface AbilityBonus {
   ability: string;
   bonus: number;
@@ -657,7 +666,17 @@ export interface Race {
   size: string;
   abilityScoreIncreases?: AbilityBonus[];
   traits?: string[];
+  source?: RaceSource;
 }
+
+export type ClassRefSource = typeof ClassRefSource[keyof typeof ClassRefSource];
+
+
+export const ClassRefSource = {
+  srd: 'srd',
+  original: 'original',
+  homebrew: 'homebrew',
+} as const;
 
 export interface ClassRef {
   id: string;
@@ -675,7 +694,17 @@ export interface ClassRef {
   spellcastingAbility?: string | null;
   casterType?: string;
   subclassLevel?: number;
+  source?: ClassRefSource;
 }
+
+export type BackgroundSource = typeof BackgroundSource[keyof typeof BackgroundSource];
+
+
+export const BackgroundSource = {
+  srd: 'srd',
+  original: 'original',
+  homebrew: 'homebrew',
+} as const;
 
 export interface Background {
   id: string;
@@ -685,6 +714,7 @@ export interface Background {
   skillProficiencies?: string[];
   /** @nullable */
   feature?: string | null;
+  source?: BackgroundSource;
 }
 
 export interface SkillRef {
@@ -1471,6 +1501,7 @@ export type CompendiumEntrySource = typeof CompendiumEntrySource[keyof typeof Co
 
 export const CompendiumEntrySource = {
   srd: 'srd',
+  original: 'original',
   homebrew: 'homebrew',
 } as const;
 
@@ -1481,6 +1512,9 @@ export interface CompendiumEntry {
   category: string;
   name: string;
   source: CompendiumEntrySource;
+  isOwner?: boolean;
+  /** @nullable */
+  ownerUserId?: string | null;
   /** @nullable */
   createdAt?: string | null;
   /** @nullable */
@@ -1720,6 +1754,42 @@ export type NotFoundResponse = Error;
  */
 export type BadRequestResponse = Error;
 
+export type ListRacesParams = {
+source?: ListRacesSource;
+};
+
+export type ListRacesSource = typeof ListRacesSource[keyof typeof ListRacesSource];
+
+
+export const ListRacesSource = {
+  official: 'official',
+  homebrew: 'homebrew',
+} as const;
+
+export type ListClassesParams = {
+source?: ListClassesSource;
+};
+
+export type ListClassesSource = typeof ListClassesSource[keyof typeof ListClassesSource];
+
+
+export const ListClassesSource = {
+  official: 'official',
+  homebrew: 'homebrew',
+} as const;
+
+export type ListBackgroundsParams = {
+source?: ListBackgroundsSource;
+};
+
+export type ListBackgroundsSource = typeof ListBackgroundsSource[keyof typeof ListBackgroundsSource];
+
+
+export const ListBackgroundsSource = {
+  official: 'official',
+  homebrew: 'homebrew',
+} as const;
+
 export type ListCompendiumParams = {
 search?: string;
 source?: ListCompendiumSource;
@@ -1735,7 +1805,9 @@ export type ListCompendiumSource = typeof ListCompendiumSource[keyof typeof List
 
 
 export const ListCompendiumSource = {
+  official: 'official',
   srd: 'srd',
+  original: 'original',
   homebrew: 'homebrew',
 } as const;
 

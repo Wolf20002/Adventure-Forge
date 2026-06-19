@@ -9,6 +9,9 @@ export interface CompendiumEntry {
   category: string;
   name: string;
   source: CompendiumEntrySource;
+  isOwner?: boolean;
+  /** @nullable */
+  ownerUserId?: string | null;
   /** @nullable */
   createdAt?: string | null;
   /** @nullable */

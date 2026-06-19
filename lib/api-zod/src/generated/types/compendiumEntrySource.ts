@@ -7,5 +7,6 @@ export type CompendiumEntrySource = typeof CompendiumEntrySource[keyof typeof Co
 
 export const CompendiumEntrySource = {
   srd: 'srd',
+  original: 'original',
   homebrew: 'homebrew',
 } as const;

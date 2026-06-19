@@ -30,11 +30,15 @@ export function isCompendiumCategory(value: string): value is CompendiumCategory
   return (COMPENDIUM_CATEGORIES as readonly string[]).includes(value);
 }
 
+export type CompendiumSource = "srd" | "original" | "homebrew";
+
 export type CompendiumEntry = {
   id: string;
   category: CompendiumCategory;
   name: string;
-  source: "srd" | "homebrew";
+  source: CompendiumSource;
+  isOwner?: boolean;
+  ownerUserId?: string | null;
   createdAt?: string | null;
   level?: number;
   school?: string;
@@ -59,30 +63,74 @@ export type CompendiumFilters = {
 const SRD_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "srd");
 
 const cache = new Map<CompendiumCategory, CompendiumEntry[]>();
+const generatedCache = new Map<CompendiumCategory, CompendiumEntry[]>();
+const officialCache = new Map<CompendiumCategory, CompendiumEntry[]>();
+
+function readJsonFile(file: string): CompendiumEntry[] {
+  try {
+    const raw = readFileSync(path.join(SRD_DIR, file), "utf8");
+    return JSON.parse(raw) as CompendiumEntry[];
+  } catch {
+    return [];
+  }
+}
 
 function loadCategory(category: CompendiumCategory): CompendiumEntry[] {
   const cached = cache.get(category);
   if (cached) return cached;
-  let entries: CompendiumEntry[] = [];
-  try {
-    const raw = readFileSync(path.join(SRD_DIR, `${category}.json`), "utf8");
-    entries = JSON.parse(raw) as CompendiumEntry[];
-  } catch {
-    entries = [];
-  }
+  const entries = readJsonFile(`${category}.json`).map((e) => ({
+    ...e,
+    source: "srd" as const,
+  }));
   cache.set(category, entries);
   return entries;
 }
 
+function loadGenerated(category: CompendiumCategory): CompendiumEntry[] {
+  const cached = generatedCache.get(category);
+  if (cached) return cached;
+  const entries = readJsonFile(`${category}.generated.json`).map((e) => ({
+    ...e,
+    source: "original" as const,
+  }));
+  generatedCache.set(category, entries);
+  return entries;
+}
+
+/** True SRD 5.1 entries only (CC-licensed baseline). */
 export function getSrdEntries(category: CompendiumCategory): CompendiumEntry[] {
   return loadCategory(category);
 }
 
-export function getSrdEntry(
+/** AI-authored original entries that extend the baseline. */
+export function getGeneratedEntries(
+  category: CompendiumCategory,
+): CompendiumEntry[] {
+  return loadGenerated(category);
+}
+
+/**
+ * The full "Official" pool served to players: SRD baseline plus original
+ * AI-authored additions. De-duplicated by id (SRD wins on collision).
+ */
+export function getOfficialEntries(
+  category: CompendiumCategory,
+): CompendiumEntry[] {
+  const cached = officialCache.get(category);
+  if (cached) return cached;
+  const srd = loadCategory(category);
+  const seen = new Set(srd.map((e) => e.id));
+  const generated = loadGenerated(category).filter((e) => !seen.has(e.id));
+  const combined = [...srd, ...generated];
+  officialCache.set(category, combined);
+  return combined;
+}
+
+export function getOfficialEntry(
   category: CompendiumCategory,
   id: string,
 ): CompendiumEntry | null {
-  return loadCategory(category).find((e) => e.id === id) ?? null;
+  return getOfficialEntries(category).find((e) => e.id === id) ?? null;
 }
 
 /** Filters and searches a list of entries (SRD and/or homebrew). */
@@ -129,7 +177,7 @@ export function filterEntries(
 }
 
 /** Distinct filter facet values for a category, used to drive UI filters. */
-export function getSrdFacets(category: CompendiumCategory): {
+export function getOfficialFacets(category: CompendiumCategory): {
   schools: string[];
   classes: string[];
   monsterTypes: string[];
@@ -137,7 +185,7 @@ export function getSrdFacets(category: CompendiumCategory): {
   levels: number[];
   challengeRatings: number[];
 } {
-  const entries = loadCategory(category);
+  const entries = getOfficialEntries(category);
   const schools = new Set<string>();
   const classes = new Set<string>();
   const monsterTypes = new Set<string>();

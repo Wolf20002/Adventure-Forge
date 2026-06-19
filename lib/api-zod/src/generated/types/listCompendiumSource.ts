@@ -6,6 +6,8 @@ export type ListCompendiumSource = typeof ListCompendiumSource[keyof typeof List
 
 
 export const ListCompendiumSource = {
+  official: 'official',
   srd: 'srd',
+  original: 'original',
   homebrew: 'homebrew',
 } as const;

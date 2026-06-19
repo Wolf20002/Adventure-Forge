@@ -24,9 +24,9 @@ import { currentUserId, provisionUser } from "../lib/auth";
 import {
   COMPENDIUM_CATEGORIES,
   isCompendiumCategory,
-  getSrdEntries,
-  getSrdEntry,
-  getSrdFacets,
+  getOfficialEntries,
+  getOfficialEntry,
+  getOfficialFacets,
   filterEntries,
   type CompendiumCategory,
   type CompendiumEntry,
@@ -71,7 +71,7 @@ function slugify(name: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-function toApiEntry(row: CompendiumEntryRow): CompendiumEntry {
+function toApiEntry(row: CompendiumEntryRow, viewerId: string): CompendiumEntry {
   const data = normalizeCompendiumData(
     row.category as CompendiumCategory,
     row.name,
@@ -86,6 +86,8 @@ function toApiEntry(row: CompendiumEntryRow): CompendiumEntry {
     category: row.category as CompendiumCategory,
     name: row.name,
     source: "homebrew",
+    isOwner: row.userId === viewerId,
+    ownerUserId: row.userId,
     createdAt: row.createdAt.toISOString(),
     level: num(data.level),
     school: str(data.school),
@@ -102,21 +104,30 @@ function toApiEntry(row: CompendiumEntryRow): CompendiumEntry {
   };
 }
 
+/**
+ * Homebrew is a single global pool shared by all users. We de-duplicate by
+ * slug so the same imported entry contributed by multiple users appears once
+ * (the earliest-created wins). Ownership is preserved via isOwner/ownerUserId
+ * so only the author can edit or delete.
+ */
 async function loadHomebrew(
-  userId: string,
   category: CompendiumCategory,
+  viewerId: string,
 ): Promise<CompendiumEntry[]> {
   const rows = await db
     .select()
     .from(compendiumEntriesTable)
-    .where(
-      and(
-        eq(compendiumEntriesTable.userId, userId),
-        eq(compendiumEntriesTable.category, category),
-      ),
-    )
-    .orderBy(asc(compendiumEntriesTable.name));
-  return rows.map(toApiEntry);
+    .where(eq(compendiumEntriesTable.category, category))
+    .orderBy(asc(compendiumEntriesTable.createdAt));
+  const seen = new Set<string>();
+  const deduped: CompendiumEntry[] = [];
+  for (const row of rows) {
+    const key = row.slug || slugify(row.name);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    deduped.push(toApiEntry(row, viewerId));
+  }
+  return deduped.sort((a, b) => a.name.localeCompare(b.name));
 }
 
 router.post("/compendium/import", async (req, res): Promise<void> => {
@@ -186,12 +197,17 @@ router.get("/compendium/:category", async (req, res): Promise<void> => {
     rarity: q.rarity,
   };
 
+  const s = q.source;
   let pool: CompendiumEntry[] = [];
-  if (q.source !== "homebrew") {
-    pool = pool.concat(getSrdEntries(category));
+  if (s === undefined || s === "official" || s === "srd" || s === "original") {
+    let official = getOfficialEntries(category);
+    if (s === "srd") official = official.filter((e) => e.source === "srd");
+    else if (s === "original")
+      official = official.filter((e) => e.source === "original");
+    pool = pool.concat(official);
   }
-  if (q.source !== "srd") {
-    pool = pool.concat(await loadHomebrew(userId, category));
+  if (s === undefined || s === "homebrew") {
+    pool = pool.concat(await loadHomebrew(category, userId));
   }
   const result = filterEntries(pool, filters).sort((a, b) =>
     a.name.localeCompare(b.name),
@@ -233,7 +249,7 @@ router.post("/compendium/:category", async (req, res): Promise<void> => {
       data: normalizeCompendiumData(category, d.name, data),
     })
     .returning();
-  res.status(201).json(GetCompendiumEntryResponse.parse(toApiEntry(row)));
+  res.status(201).json(GetCompendiumEntryResponse.parse(toApiEntry(row, userId)));
 });
 
 router.get("/compendium/:category/facets", async (req, res): Promise<void> => {
@@ -243,8 +259,8 @@ router.get("/compendium/:category/facets", async (req, res): Promise<void> => {
     res.status(400).json({ error: `Unknown category "${category}"` });
     return;
   }
-  const srd = getSrdFacets(category);
-  const homebrew = await loadHomebrew(userId, category);
+  const srd = getOfficialFacets(category);
+  const homebrew = await loadHomebrew(category, userId);
   const schools = new Set(srd.schools);
   const classes = new Set(srd.classes);
   const monsterTypes = new Set(srd.monsterTypes);
@@ -282,20 +298,20 @@ router.get(
       return;
     }
     const entryId = req.params.entryId;
-    const srd = getSrdEntry(category, entryId);
-    if (srd) {
-      res.json(GetCompendiumEntryResponse.parse(srd));
+    const official = getOfficialEntry(category, entryId);
+    if (official) {
+      res.json(GetCompendiumEntryResponse.parse(official));
       return;
     }
     const [row] = await db
       .select()
       .from(compendiumEntriesTable)
       .where(eq(compendiumEntriesTable.id, entryId));
-    if (!row || row.userId !== userId || row.category !== category) {
+    if (!row || row.category !== category) {
       res.status(404).json({ error: "Compendium entry not found" });
       return;
     }
-    res.json(GetCompendiumEntryResponse.parse(toApiEntry(row)));
+    res.json(GetCompendiumEntryResponse.parse(toApiEntry(row, userId)));
   },
 );
 
@@ -351,7 +367,7 @@ router.patch(
       })
       .where(eq(compendiumEntriesTable.id, row.id))
       .returning();
-    res.json(UpdateCompendiumEntryResponse.parse(toApiEntry(updated)));
+    res.json(UpdateCompendiumEntryResponse.parse(toApiEntry(updated, userId)));
   },
 );
 
@@ -381,7 +397,7 @@ router.post(
     // Resolve the source entry: either a read-only SRD entry (which we copy
     // into homebrew to carry the art) or an existing homebrew entry the
     // requesting user owns.
-    const srd = getSrdEntry(category, entryId);
+    const srd = getOfficialEntry(category, entryId);
     let homebrew: CompendiumEntryRow | undefined;
     if (!srd) {
       const [row] = await db
@@ -452,7 +468,7 @@ router.post(
         .returning();
       res
         .status(201)
-        .json(GenerateCompendiumEntryImageResponse.parse(toApiEntry(row)));
+        .json(GenerateCompendiumEntryImageResponse.parse(toApiEntry(row, userId)));
       return;
     }
 
@@ -465,7 +481,9 @@ router.post(
       .set({ data: normalizeCompendiumData(category, homebrew!.name, data) })
       .where(eq(compendiumEntriesTable.id, homebrew!.id))
       .returning();
-    res.json(GenerateCompendiumEntryImageResponse.parse(toApiEntry(updated)));
+    res.json(
+      GenerateCompendiumEntryImageResponse.parse(toApiEntry(updated, userId)),
+    );
   },
 );
 

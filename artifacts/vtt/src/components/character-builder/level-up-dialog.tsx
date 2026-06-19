@@ -33,6 +33,12 @@ import {
   SUBCLASS_LEVEL,
 } from "@/lib/dnd-rules";
 import { SpellsStep } from "./spells-step";
+import { Switch } from "@/components/ui/switch";
+import {
+  useHomebrewPref,
+  homebrewSourceParam,
+  sourceLabel,
+} from "@/lib/use-homebrew-pref";
 
 export type LevelUpChar = {
   className: string;
@@ -144,8 +150,10 @@ export function LevelUpDialog({
       )
     : null;
 
-  const { data: subclassEntries } = useListCompendium("subclasses");
-  const { data: featEntries } = useListCompendium("feats");
+  const [includeHomebrew, setHomebrew] = useHomebrewPref();
+  const sourceParam = homebrewSourceParam(includeHomebrew);
+  const { data: subclassEntries } = useListCompendium("subclasses", sourceParam);
+  const { data: featEntries } = useListCompendium("feats", sourceParam);
 
   const availableSubclasses = useMemo(
     () =>
@@ -209,6 +217,14 @@ export function LevelUpDialog({
           <DialogDescription>
             {char.className} advancing from level {char.level} to {newLevel}.
           </DialogDescription>
+          <label className="flex items-center gap-2 pt-1 text-sm text-muted-foreground cursor-pointer">
+            <Switch
+              checked={includeHomebrew}
+              onCheckedChange={setHomebrew}
+              aria-label="Include homebrew content"
+            />
+            Include homebrew
+          </label>
         </DialogHeader>
 
         <div className="space-y-6 py-2">
@@ -244,7 +260,14 @@ export function LevelUpDialog({
                 <SelectContent>
                   {availableSubclasses.map((s) => (
                     <SelectItem key={s.id} value={s.name}>
-                      {s.name}
+                      <span className="flex items-center gap-2">
+                        {s.name}
+                        {sourceLabel(s.source) && (
+                          <span className="text-xs text-muted-foreground">
+                            {sourceLabel(s.source)}
+                          </span>
+                        )}
+                      </span>
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -320,7 +343,14 @@ export function LevelUpDialog({
                   <SelectContent>
                     {(featEntries ?? []).map((f) => (
                       <SelectItem key={f.id} value={f.name}>
-                        {f.name}
+                        <span className="flex items-center gap-2">
+                          {f.name}
+                          {sourceLabel(f.source) && (
+                            <span className="text-xs text-muted-foreground">
+                              {sourceLabel(f.source)}
+                            </span>
+                          )}
+                        </span>
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -347,6 +377,7 @@ export function LevelUpDialog({
                 spells={spells}
                 onCantripsChange={setCantrips}
                 onSpellsChange={setSpells}
+                source={sourceParam}
               />
             </div>
           )}

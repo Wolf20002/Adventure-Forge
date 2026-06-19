@@ -568,6 +568,13 @@ paths:
       operationId: listRaces
       tags: [reference]
       summary: List races
+      parameters:
+        - name: source
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [official, homebrew]
       responses:
         "200":
           description: Races
@@ -583,6 +590,13 @@ paths:
       operationId: listClasses
       tags: [reference]
       summary: List classes
+      parameters:
+        - name: source
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [official, homebrew]
       responses:
         "200":
           description: Classes
@@ -598,6 +612,13 @@ paths:
       operationId: listBackgrounds
       tags: [reference]
       summary: List backgrounds
+      parameters:
+        - name: source
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [official, homebrew]
       responses:
         "200":
           description: Backgrounds
@@ -2401,7 +2422,7 @@ paths:
           required: false
           schema:
             type: string
-            enum: [srd, homebrew]
+            enum: [official, srd, original, homebrew]
         - name: level
           in: query
           required: false
@@ -3977,6 +3998,9 @@ components:
           type: array
           items:
             type: string
+        source:
+          type: string
+          enum: [srd, original, homebrew]
     AbilityBonus:
       type: object
       required: [ability, bonus]
@@ -4017,6 +4041,9 @@ components:
           type: string
         subclassLevel:
           type: integer
+        source:
+          type: string
+          enum: [srd, original, homebrew]
     Background:
       type: object
       required: [id, name]
@@ -4033,6 +4060,9 @@ components:
             type: string
         feature:
           type: ["string", "null"]
+        source:
+          type: string
+          enum: [srd, original, homebrew]
     SkillRef:
       type: object
       required: [id, name, ability]
@@ -5272,7 +5302,11 @@ components:
           type: string
         source:
           type: string
-          enum: [srd, homebrew]
+          enum: [srd, original, homebrew]
+        isOwner:
+          type: boolean
+        ownerUserId:
+          type: ["string", "null"]
         createdAt:
           type: ["string", "null"]
         level:

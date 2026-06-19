@@ -4,6 +4,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Spinner } from "@/components/ui/spinner";
 import type { SpellLimits } from "@/lib/dnd-rules";
+import { sourceLabel } from "@/lib/use-homebrew-pref";
 
 type SpellEntry = {
   id: string;
@@ -12,6 +13,7 @@ type SpellEntry = {
   school?: string | null;
   classes?: string[];
   summary?: string | null;
+  source?: string | null;
 };
 
 type Props = {
@@ -21,6 +23,7 @@ type Props = {
   spells: string[];
   onCantripsChange: (next: string[]) => void;
   onSpellsChange: (next: string[]) => void;
+  source?: { source: "official" } | undefined;
 };
 
 export function SpellsStep({
@@ -30,9 +33,11 @@ export function SpellsStep({
   spells,
   onCantripsChange,
   onSpellsChange,
+  source,
 }: Props) {
   const { data, isLoading } = useListCompendium("spells", {
     className,
+    ...(source ?? {}),
   });
 
   const classKey = className.trim().toLowerCase();
@@ -119,6 +124,11 @@ export function SpellsStep({
                   <span className="flex-1 min-w-0">
                     <span className="text-sm font-medium leading-tight block">
                       {s.name}
+                      {sourceLabel(s.source) && (
+                        <span className="ml-1.5 text-xs font-normal text-muted-foreground">
+                          · {sourceLabel(s.source)}
+                        </span>
+                      )}
                     </span>
                     <span className="text-xs text-muted-foreground">
                       {s.school}
@@ -174,6 +184,11 @@ export function SpellsStep({
                     <span className="flex-1 min-w-0">
                       <span className="text-sm font-medium leading-tight block">
                         {s.name}
+                        {sourceLabel(s.source) && (
+                          <span className="ml-1.5 text-xs font-normal text-muted-foreground">
+                            · {sourceLabel(s.source)}
+                          </span>
+                        )}
                       </span>
                       <span className="text-xs text-muted-foreground">
                         Lv {s.level} · {s.school}

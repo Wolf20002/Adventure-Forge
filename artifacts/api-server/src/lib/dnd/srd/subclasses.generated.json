@@ -1,0 +1,170 @@
+[
+  {
+    "id": "path-of-the-tempest",
+    "category": "subclasses",
+    "name": "Path of the Tempest",
+    "source": "original",
+    "summary": "Barbarian — Primal Path",
+    "data": {
+      "class": "Barbarian",
+      "subclassFlavor": "Primal Path",
+      "desc": [
+        "Barbarians of the Tempest carry the fury of the storm within them. When they rage, the air crackles and thunder answers their blows. They channel wind and lightning to close on fleeing foes and turn aside arrows, becoming a living squall on the battlefield."
+      ]
+    }
+  },
+  {
+    "id": "college-of-echoes",
+    "category": "subclasses",
+    "name": "College of Echoes",
+    "source": "original",
+    "summary": "Bard — Bard College",
+    "data": {
+      "class": "Bard",
+      "subclassFlavor": "Bard College",
+      "desc": [
+        "Bards of the College of Echoes learn that every sound leaves a trace. They capture and replay fragments of speech and song, conjuring spectral reverberations to confuse enemies, repeat their own incantations, and speak in voices not their own."
+      ]
+    }
+  },
+  {
+    "id": "dawn-domain",
+    "category": "subclasses",
+    "name": "Dawn Domain",
+    "source": "original",
+    "summary": "Cleric — Divine Domain",
+    "data": {
+      "class": "Cleric",
+      "subclassFlavor": "Divine Domain",
+      "desc": [
+        "Clerics of the Dawn serve gods of sunrise, renewal, and the first light that drives back the dark. They wield radiant fire to scour the undead and kindle hope in despairing hearts, standing as beacons that no shadow can fully smother."
+      ]
+    }
+  },
+  {
+    "id": "circle-of-embers",
+    "category": "subclasses",
+    "name": "Circle of Embers",
+    "source": "original",
+    "summary": "Druid — Druid Circle",
+    "data": {
+      "class": "Druid",
+      "subclassFlavor": "Druid Circle",
+      "desc": [
+        "Druids of the Circle of Embers understand that fire is part of nature's cycle, clearing the old to make way for new growth. They command controlled flame and cinder, wreathing themselves in protective heat and coaxing green life from scorched earth."
+      ]
+    }
+  },
+  {
+    "id": "vanguard",
+    "category": "subclasses",
+    "name": "Vanguard",
+    "source": "original",
+    "summary": "Fighter — Martial Archetype",
+    "data": {
+      "class": "Fighter",
+      "subclassFlavor": "Martial Archetype",
+      "desc": [
+        "The Vanguard is the spearhead of any assault, the first through the breach and the last to fall back. Trained to seize ground and hold it, vanguards punish enemies who try to slip past and bolster allies who fight at their side."
+      ]
+    }
+  },
+  {
+    "id": "way-of-the-iron-fist",
+    "category": "subclasses",
+    "name": "Way of the Iron Fist",
+    "source": "original",
+    "summary": "Monk — Monastic Tradition",
+    "data": {
+      "class": "Monk",
+      "subclassFlavor": "Monastic Tradition",
+      "desc": [
+        "Monks of the Iron Fist temper body and ki until flesh strikes like forged steel. Their unarmed blows shatter shields and stone, and they learn to root themselves so firmly that no force can move them against their will."
+      ]
+    }
+  },
+  {
+    "id": "oath-of-the-sentinel",
+    "category": "subclasses",
+    "name": "Oath of the Sentinel",
+    "source": "original",
+    "summary": "Paladin — Sacred Oath",
+    "data": {
+      "class": "Paladin",
+      "subclassFlavor": "Sacred Oath",
+      "desc": [
+        "Paladins who swear the Oath of the Sentinel vow to stand between the innocent and the dark. They are unmoving bulwarks, drawing danger toward themselves and away from those they protect, and their presence steadies the frightened and the wounded."
+      ]
+    }
+  },
+  {
+    "id": "stormstrider-conclave",
+    "category": "subclasses",
+    "name": "Stormstrider Conclave",
+    "source": "original",
+    "summary": "Ranger — Ranger Conclave",
+    "data": {
+      "class": "Ranger",
+      "subclassFlavor": "Ranger Conclave",
+      "desc": [
+        "Stormstrider rangers range the high passes and open plains where weather turns deadly in moments. They move with the wind at their backs, loose arrows that ride the gale, and read coming storms to ambush prey caught in the open."
+      ]
+    }
+  },
+  {
+    "id": "shadowblade",
+    "category": "subclasses",
+    "name": "Shadowblade",
+    "source": "original",
+    "summary": "Rogue — Roguish Archetype",
+    "data": {
+      "class": "Rogue",
+      "subclassFlavor": "Roguish Archetype",
+      "desc": [
+        "Shadowblades wed stealth to a thread of dark magic, slipping between patches of gloom to strike where they are least expected. They wrap themselves in living shadow, vanishing from sight a heartbeat before their blade finds its mark."
+      ]
+    }
+  },
+  {
+    "id": "stormborn-lineage",
+    "category": "subclasses",
+    "name": "Stormborn Lineage",
+    "source": "original",
+    "summary": "Sorcerer — Sorcerous Origin",
+    "data": {
+      "class": "Sorcerer",
+      "subclassFlavor": "Sorcerous Origin",
+      "desc": [
+        "Stormborn sorcerers were marked by lightning at birth, their magic humming with the voltage of the open sky. Thunder rolls when they cast, and they grow ever more resistant to the very forces of storm that flow through their veins."
+      ]
+    }
+  },
+  {
+    "id": "the-star-sovereign",
+    "category": "subclasses",
+    "name": "The Star Sovereign",
+    "source": "original",
+    "summary": "Warlock — Otherworldly Patron",
+    "data": {
+      "class": "Warlock",
+      "subclassFlavor": "Otherworldly Patron",
+      "desc": [
+        "The Star Sovereign is a distant intelligence that dwells beyond the night sky, trading glimpses of cosmic truth for service. Its warlocks read fate in the constellations, call down freezing starlight, and glimpse futures that have not yet come to pass."
+      ]
+    }
+  },
+  {
+    "id": "school-of-runes",
+    "category": "subclasses",
+    "name": "School of Runes",
+    "source": "original",
+    "summary": "Wizard — Arcane Tradition",
+    "data": {
+      "class": "Wizard",
+      "subclassFlavor": "Arcane Tradition",
+      "desc": [
+        "Rune wizards inscribe power into lasting sigils rather than fleeting gestures. They etch protective and explosive runes onto armor, weapons, and the world itself, storing spells in carved symbols that wait patiently to be triggered."
+      ]
+    }
+  }
+]

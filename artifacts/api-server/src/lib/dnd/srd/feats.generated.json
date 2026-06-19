@@ -1,0 +1,221 @@
+[
+  {
+    "id": "alert",
+    "category": "feats",
+    "name": "Alert",
+    "source": "original",
+    "summary": "Always ready, you are difficult to catch off guard.",
+    "data": {
+      "desc": [
+        "Always on the lookout for danger, you gain the following benefits:",
+        "- You gain a +5 bonus to initiative rolls.",
+        "- You can't be surprised while you are conscious.",
+        "- Hidden or unseen attackers gain no advantage on their attack rolls against you."
+      ]
+    }
+  },
+  {
+    "id": "athlete",
+    "category": "feats",
+    "name": "Athlete",
+    "source": "original",
+    "summary": "Rigorous training has honed your body.",
+    "data": {
+      "desc": [
+        "You have undergone extensive physical training, gaining the following benefits:",
+        "- Increase your Strength or Dexterity score by 1, to a maximum of 20.",
+        "- When you are prone, standing up uses only 5 feet of your movement.",
+        "- Climbing does not cost you extra movement.",
+        "- You can make a running long or high jump after moving only 5 feet on foot, rather than 10 feet."
+      ]
+    }
+  },
+  {
+    "id": "actor",
+    "category": "feats",
+    "name": "Actor",
+    "source": "original",
+    "summary": "Skilled at mimicry and dramatic performance.",
+    "data": {
+      "desc": [
+        "Skilled at impersonation and disguise of voice, you gain the following benefits:",
+        "- Increase your Charisma score by 1, to a maximum of 20.",
+        "- You have advantage on Charisma (Deception) and Charisma (Performance) checks when trying to pass yourself off as a different person.",
+        "- You can mimic the speech of another person or the sounds made by other creatures that you have heard for at least 1 minute."
+      ]
+    }
+  },
+  {
+    "id": "durable",
+    "category": "feats",
+    "name": "Durable",
+    "source": "original",
+    "summary": "Hardy and resilient, you recover quickly.",
+    "data": {
+      "desc": [
+        "Hardy and resilient, you gain the following benefits:",
+        "- Increase your Constitution score by 1, to a maximum of 20.",
+        "- When you roll a Hit Die to regain hit points, the minimum number you regain equals twice your Constitution modifier (minimum of 2)."
+      ]
+    }
+  },
+  {
+    "id": "keen-mind",
+    "category": "feats",
+    "name": "Keen Mind",
+    "source": "original",
+    "summary": "Your memory and sense of direction are flawless.",
+    "data": {
+      "desc": [
+        "You have a mind that can track time, direction, and detail with uncanny precision. You gain the following benefits:",
+        "- Increase your Intelligence score by 1, to a maximum of 20.",
+        "- You always know which way is north.",
+        "- You always know the number of hours left before the next sunrise or sunset.",
+        "- You can accurately recall anything you have seen or heard within the past month."
+      ]
+    }
+  },
+  {
+    "id": "lucky",
+    "category": "feats",
+    "name": "Lucky",
+    "source": "original",
+    "summary": "Fortune favors you at the most crucial moments.",
+    "data": {
+      "desc": [
+        "You have an uncanny knack for surviving danger. You have 3 luck points. Whenever you make an attack roll, an ability check, or a saving throw, you can spend one luck point to roll an additional d20 and choose which of the rolls to use.",
+        "You can also spend a luck point when an attack roll is made against you, rolling a d20 and choosing whether the attacker uses their roll or yours.",
+        "You regain your expended luck points after a long rest."
+      ]
+    }
+  },
+  {
+    "id": "mobile",
+    "category": "feats",
+    "name": "Mobile",
+    "source": "original",
+    "summary": "Exceptionally fast and agile in a fight.",
+    "data": {
+      "desc": [
+        "You are exceptionally speedy and agile. You gain the following benefits:",
+        "- Your speed increases by 10 feet.",
+        "- When you use the Dash action, difficult terrain doesn't cost you extra movement on that turn.",
+        "- When you make a melee attack against a creature, you don't provoke opportunity attacks from that creature for the rest of the turn, whether you hit or not."
+      ]
+    }
+  },
+  {
+    "id": "observant",
+    "category": "feats",
+    "name": "Observant",
+    "source": "original",
+    "summary": "Quick to notice details and read lips.",
+    "data": {
+      "desc": [
+        "Quick to notice details of your environment, you gain the following benefits:",
+        "- Increase your Intelligence or Wisdom score by 1, to a maximum of 20.",
+        "- If you can see a creature's mouth while it is speaking a language you understand, you can read its lips.",
+        "- You have a +5 bonus to your passive Wisdom (Perception) and passive Intelligence (Investigation) scores."
+      ]
+    }
+  },
+  {
+    "id": "resilient",
+    "category": "feats",
+    "name": "Resilient",
+    "source": "original",
+    "summary": "Bolster a weak point in your defenses.",
+    "data": {
+      "desc": [
+        "Choose one ability score. You gain the following benefits:",
+        "- Increase the chosen ability score by 1, to a maximum of 20.",
+        "- You gain proficiency in saving throws using the chosen ability."
+      ]
+    }
+  },
+  {
+    "id": "savage-attacker",
+    "category": "feats",
+    "name": "Savage Attacker",
+    "source": "original",
+    "summary": "Your melee blows land with brutal force.",
+    "data": {
+      "desc": [
+        "Once per turn when you roll damage for a melee weapon attack, you can reroll the weapon's damage dice and use either total."
+      ]
+    }
+  },
+  {
+    "id": "sentinel",
+    "category": "feats",
+    "name": "Sentinel",
+    "source": "original",
+    "summary": "You punish foes who ignore your reach.",
+    "data": {
+      "desc": [
+        "You have mastered techniques to take advantage of every drop in any enemy's guard. You gain the following benefits:",
+        "- When you hit a creature with an opportunity attack, the creature's speed becomes 0 for the rest of the turn.",
+        "- Creatures provoke opportunity attacks from you even if they take the Disengage action before leaving your reach.",
+        "- When a creature within 5 feet of you makes an attack against a target other than you, you can use your reaction to make a melee weapon attack against the attacking creature."
+      ]
+    }
+  },
+  {
+    "id": "sharpshooter",
+    "category": "feats",
+    "name": "Sharpshooter",
+    "source": "original",
+    "summary": "Master of ranged weapons at any distance.",
+    "data": {
+      "desc": [
+        "You have mastered ranged weapons and can make shots that others find impossible. You gain the following benefits:",
+        "- Attacking at long range doesn't impose disadvantage on your ranged weapon attack rolls.",
+        "- Your ranged weapon attacks ignore half cover and three-quarters cover.",
+        "- Before you make a ranged weapon attack, you can choose to take a -5 penalty to the attack roll. If the attack hits, you add +10 to the attack's damage."
+      ]
+    }
+  },
+  {
+    "id": "tough",
+    "category": "feats",
+    "name": "Tough",
+    "source": "original",
+    "summary": "Your hit point maximum is unusually high.",
+    "data": {
+      "desc": [
+        "Your hit point maximum increases by an amount equal to twice your level when you gain this feat. Whenever you gain a level thereafter, your hit point maximum increases by an additional 2 hit points."
+      ]
+    }
+  },
+  {
+    "id": "war-caster",
+    "category": "feats",
+    "name": "War Caster",
+    "source": "original",
+    "summary": "You cast spells reliably in the chaos of battle.",
+    "data": {
+      "prerequisites": ["The ability to cast at least one spell"],
+      "desc": [
+        "You have practiced casting spells in the midst of combat. You gain the following benefits:",
+        "- You have advantage on Constitution saving throws to maintain concentration on a spell when you take damage.",
+        "- You can perform the somatic components of spells even when you have weapons or a shield in one or both hands.",
+        "- When a hostile creature's movement provokes an opportunity attack from you, you can use your reaction to cast a spell at the creature, rather than making an opportunity attack. The spell must have a casting time of 1 action and must target only that creature."
+      ]
+    }
+  },
+  {
+    "id": "magic-initiate",
+    "category": "feats",
+    "name": "Magic Initiate",
+    "source": "original",
+    "summary": "Learn a handful of spells from a chosen class.",
+    "data": {
+      "desc": [
+        "Choose a class: bard, cleric, druid, sorcerer, warlock, or wizard. You gain the following benefits:",
+        "- You learn two cantrips of your choice from that class's spell list.",
+        "- You learn one 1st-level spell of your choice from that same list. You can cast it once at its lowest level, and you must finish a long rest before you can cast it this way again.",
+        "- Your spellcasting ability for these spells depends on the class you chose: Charisma for bard, sorcerer, or warlock; Wisdom for cleric or druid; or Intelligence for wizard."
+      ]
+    }
+  }
+]

@@ -3,3 +3,4 @@
 - [Post-merge workflow port collision](post-merge-workflow-port-collision.md) — api-server/vtt failing with EADDRINUSE right after a merge is a stale-process port clash, not a code bug; just `restart_workflow` each.
 - [Stale compiled libs after rebase](stale-lib-build-after-rebase.md) — vtt tsc missing api-client-react members after a rebase is usually a stale lib build, not lost source; rebuild libs (codegen / post-merge).
 - [VTT vite build/dev env vars](vtt-vite-build-env.md) — vtt's vite.config throws at load unless PORT and BASE_PATH are set; shell builds need `PORT=3000 BASE_PATH=/vtt npx vite build`.
+- [SRD loader dist path](srd-loader-dist-path.md) — api-server compendium loader resolves data via dist layout; importing it from src returns 0 entries (false negative). Verify via dist/srd or the server.

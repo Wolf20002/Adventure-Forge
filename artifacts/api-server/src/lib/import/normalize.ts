@@ -1,6 +1,6 @@
 import { RACES, CLASSES } from "../dnd/referenceData";
 import {
-  getSrdEntries,
+  getOfficialEntries,
   type CompendiumCategory,
 } from "../dnd/srd";
 
@@ -169,7 +169,7 @@ function getRaceNames(): string[] {
   if (raceNames) return raceNames;
   const set = new Set<string>();
   for (const r of RACES) set.add(r.name);
-  for (const e of getSrdEntries("races")) set.add(e.name);
+  for (const e of getOfficialEntries("races")) set.add(e.name);
   raceNames = [...set];
   return raceNames;
 }
@@ -179,7 +179,7 @@ function getClassNames(): string[] {
   if (classNames) return classNames;
   const set = new Set<string>();
   for (const c of CLASSES) set.add(c.name);
-  for (const e of getSrdEntries("classes")) set.add(e.name);
+  for (const e of getOfficialEntries("classes")) set.add(e.name);
   classNames = [...set];
   return classNames;
 }

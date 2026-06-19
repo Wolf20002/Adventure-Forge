@@ -1,0 +1,218 @@
+[
+  {
+    "id": "soldier",
+    "category": "backgrounds",
+    "name": "Soldier",
+    "source": "original",
+    "summary": "Feature: Military Rank",
+    "data": {
+      "skillProficiencies": ["Athletics", "Intimidation"],
+      "startingProficiencies": ["Skill: Athletics", "Skill: Intimidation"],
+      "feature": {
+        "name": "Military Rank",
+        "desc": [
+          "You once held a rank in a military force. Soldiers loyal to your former organization still recognize your authority, and you can invoke your rank to requisition simple equipment, gain access to friendly encampments, and find safe passage where your old colors are honored."
+        ]
+      },
+      "flavor": "You marched, drilled, and bled in an organized fighting force, learning discipline, the weight of a chain of command, and the camaraderie forged in war."
+    }
+  },
+  {
+    "id": "criminal",
+    "category": "backgrounds",
+    "name": "Criminal",
+    "source": "original",
+    "summary": "Feature: Criminal Contact",
+    "data": {
+      "skillProficiencies": ["Deception", "Stealth"],
+      "startingProficiencies": ["Skill: Deception", "Skill: Stealth"],
+      "feature": {
+        "name": "Criminal Contact",
+        "desc": [
+          "You have a reliable contact in the criminal underworld who acts as your link to a network of other lawbreakers. You know how to get messages to this contact discreetly, and through them you can reach corrupt officials, fences, and informants across great distances."
+        ]
+      },
+      "flavor": "You made your living outside the law, whether as a thief, smuggler, or hired blade, surviving on nerve, secrecy, and connections others would rather forget."
+    }
+  },
+  {
+    "id": "folk-hero",
+    "category": "backgrounds",
+    "name": "Folk Hero",
+    "source": "original",
+    "summary": "Feature: Rustic Hospitality",
+    "data": {
+      "skillProficiencies": ["Animal Handling", "Survival"],
+      "startingProficiencies": ["Skill: Animal Handling", "Skill: Survival"],
+      "feature": {
+        "name": "Rustic Hospitality",
+        "desc": [
+          "Because you come from the common folk, you fit in among them with ease. Ordinary people are willing to shelter you and hide you from those who hunt you, sharing what little they have so long as you do not bring danger to their door."
+        ]
+      },
+      "flavor": "You rose from humble roots to do something extraordinary, and the common people remember it. To them you are one of their own who proved that anyone can stand against tyranny."
+    }
+  },
+  {
+    "id": "noble",
+    "category": "backgrounds",
+    "name": "Noble",
+    "source": "original",
+    "summary": "Feature: Position of Privilege",
+    "data": {
+      "skillProficiencies": ["History", "Persuasion"],
+      "startingProficiencies": ["Skill: History", "Skill: Persuasion"],
+      "feature": {
+        "name": "Position of Privilege",
+        "desc": [
+          "Thanks to your noble birth, people are inclined to think the best of you. You are welcome in high society, and common folk make every effort to accommodate you. You can secure an audience with local nobles and officials who wish to remain on good terms with your family."
+        ]
+      },
+      "flavor": "You were raised in wealth and authority, schooled in etiquette, heraldry, and the obligations of rank, and you carry the bearing of someone accustomed to being obeyed."
+    }
+  },
+  {
+    "id": "sage",
+    "category": "backgrounds",
+    "name": "Sage",
+    "source": "original",
+    "summary": "Feature: Researcher",
+    "data": {
+      "skillProficiencies": ["Arcana", "History"],
+      "startingProficiencies": ["Skill: Arcana", "Skill: History"],
+      "feature": {
+        "name": "Researcher",
+        "desc": [
+          "When you try to learn or recall a piece of lore, if you do not know it you often know where and from whom you can obtain it, whether a library, a scholar, or some far-off archive. The knowledge may be guarded or dangerous to reach, but you know it exists."
+        ]
+      },
+      "flavor": "You spent years among books and learned mentors, chasing answers to questions most people never think to ask. Knowledge is your treasure and your obsession."
+    }
+  },
+  {
+    "id": "outlander",
+    "category": "backgrounds",
+    "name": "Outlander",
+    "source": "original",
+    "summary": "Feature: Wanderer",
+    "data": {
+      "skillProficiencies": ["Athletics", "Survival"],
+      "startingProficiencies": ["Skill: Athletics", "Skill: Survival"],
+      "feature": {
+        "name": "Wanderer",
+        "desc": [
+          "You have an excellent memory for maps and geography, and you can always recall the general layout of terrain, settlements, and features around you. You can find food and fresh water for yourself and up to five others each day, provided the land offers them."
+        ]
+      },
+      "flavor": "You grew up in the wilds, far from comfort and civilization, learning to read the land, weather, and beasts. The open road feels more like home than any city wall."
+    }
+  },
+  {
+    "id": "entertainer",
+    "category": "backgrounds",
+    "name": "Entertainer",
+    "source": "original",
+    "summary": "Feature: By Popular Demand",
+    "data": {
+      "skillProficiencies": ["Acrobatics", "Performance"],
+      "startingProficiencies": ["Skill: Acrobatics", "Skill: Performance"],
+      "feature": {
+        "name": "By Popular Demand",
+        "desc": [
+          "You can always find a place to perform, usually an inn or tavern but possibly a circus or noble court. At such a place you receive free lodging and food of a modest standard as long as you perform nightly, and the locals come to know your name and welcome you back."
+        ]
+      },
+      "flavor": "You thrive in the spotlight, whether through music, dance, oratory, or daring feats. An audience is your lifeblood and applause your reward."
+    }
+  },
+  {
+    "id": "charlatan",
+    "category": "backgrounds",
+    "name": "Charlatan",
+    "source": "original",
+    "summary": "Feature: False Identity",
+    "data": {
+      "skillProficiencies": ["Deception", "Sleight of Hand"],
+      "startingProficiencies": ["Skill: Deception", "Skill: Sleight of Hand"],
+      "feature": {
+        "name": "False Identity",
+        "desc": [
+          "You have crafted a convincing second identity, complete with documentation, established acquaintances, and disguises. You can also forge papers and mimic the speech and mannerisms of others well enough to pass casual inspection."
+        ]
+      },
+      "flavor": "You make your way by reading people and telling them exactly what they want to hear. Trust, to you, is just another resource to be spent."
+    }
+  },
+  {
+    "id": "guild-artisan",
+    "category": "backgrounds",
+    "name": "Guild Artisan",
+    "source": "original",
+    "summary": "Feature: Guild Membership",
+    "data": {
+      "skillProficiencies": ["Insight", "Persuasion"],
+      "startingProficiencies": ["Skill: Insight", "Skill: Persuasion"],
+      "feature": {
+        "name": "Guild Membership",
+        "desc": [
+          "Your guild will provide lodging and food if necessary and pay for your funeral if needed. Fellow guild members in distant cities will shelter you and offer aid, and the guild's political influence can speak on your behalf with the right authorities."
+        ]
+      },
+      "flavor": "You learned a trade and earned a place in a respected guild, mastering both your craft and the politics of the workshop floor."
+    }
+  },
+  {
+    "id": "hermit",
+    "category": "backgrounds",
+    "name": "Hermit",
+    "source": "original",
+    "summary": "Feature: Discovery",
+    "data": {
+      "skillProficiencies": ["Medicine", "Religion"],
+      "startingProficiencies": ["Skill: Medicine", "Skill: Religion"],
+      "feature": {
+        "name": "Discovery",
+        "desc": [
+          "Your time in seclusion granted you a unique and powerful discovery, the exact nature of which is yours to define. It might be a great truth about the cosmos, a long-forgotten secret, or a relic of the past that others would kill to possess."
+        ]
+      },
+      "flavor": "You withdrew from society to live in isolation, seeking enlightenment, atonement, or simply silence. In solitude you found something the busy world had overlooked."
+    }
+  },
+  {
+    "id": "sailor",
+    "category": "backgrounds",
+    "name": "Sailor",
+    "source": "original",
+    "summary": "Feature: Ship's Passage",
+    "data": {
+      "skillProficiencies": ["Athletics", "Perception"],
+      "startingProficiencies": ["Skill: Athletics", "Skill: Perception"],
+      "feature": {
+        "name": "Ship's Passage",
+        "desc": [
+          "When you need to, you can secure free passage on a sailing ship for yourself and your companions, calling in old favors among the crews you once worked beside. In exchange you and your friends are expected to assist the sailors during the voyage."
+        ]
+      },
+      "flavor": "You served aboard a seagoing vessel, weathering storms and salt and the rough company of the crew. The roll of a deck beneath your feet feels more natural than solid ground."
+    }
+  },
+  {
+    "id": "urchin",
+    "category": "backgrounds",
+    "name": "Urchin",
+    "source": "original",
+    "summary": "Feature: City Secrets",
+    "data": {
+      "skillProficiencies": ["Sleight of Hand", "Stealth"],
+      "startingProficiencies": ["Skill: Sleight of Hand", "Skill: Stealth"],
+      "feature": {
+        "name": "City Secrets",
+        "desc": [
+          "You know the hidden veins of the city, the back alleys, rooftops, and forgotten passages. When not in combat, you can lead companions through urban areas at twice the normal travel pace, slipping past crowds and watchful eyes alike."
+        ]
+      },
+      "flavor": "You grew up on the streets with no one to rely on but yourself, learning to scrounge, hide, and survive in the cracks of a city that never noticed you."
+    }
+  }
+]

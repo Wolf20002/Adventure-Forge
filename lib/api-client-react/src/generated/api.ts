@@ -67,8 +67,11 @@ import type {
   InventoryItemInput,
   InventoryItemUpdate,
   LibraryEncounter,
+  ListBackgroundsParams,
+  ListClassesParams,
   ListCompendiumParams,
   ListImportCandidatesParams,
+  ListRacesParams,
   LoadLibraryMapBody,
   LocationDetailGenerateInput,
   MagicItemGenerateInput,
@@ -2205,20 +2208,27 @@ export const useDeleteInitiativeEntry = <TError = ErrorType<UnauthorizedResponse
       return useMutation(getDeleteInitiativeEntryMutationOptions(options));
     }
 
-export const getListRacesUrl = () => {
+export const getListRacesUrl = (params?: ListRacesParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/reference/races`
+  return stringifiedParams.length > 0 ? `/api/reference/races?${stringifiedParams}` : `/api/reference/races`
 }
 
 /**
  * @summary List races
  */
-export const listRaces = async ( options?: RequestInit): Promise<Race[]> => {
+export const listRaces = async (params?: ListRacesParams, options?: RequestInit): Promise<Race[]> => {
 
-  return customFetch<Race[]>(getListRacesUrl(),
+  return customFetch<Race[]>(getListRacesUrl(params),
   {
     ...options,
     method: 'GET'
@@ -2231,23 +2241,23 @@ export const listRaces = async ( options?: RequestInit): Promise<Race[]> => {
 
 
 
-export const getListRacesQueryKey = () => {
+export const getListRacesQueryKey = (params?: ListRacesParams,) => {
     return [
-    `/api/reference/races`
+    `/api/reference/races`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getListRacesQueryOptions = <TData = Awaited<ReturnType<typeof listRaces>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listRaces>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getListRacesQueryOptions = <TData = Awaited<ReturnType<typeof listRaces>>, TError = ErrorType<unknown>>(params?: ListRacesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listRaces>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListRacesQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getListRacesQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listRaces>>> = ({ signal }) => listRaces({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listRaces>>> = ({ signal }) => listRaces(params, { signal, ...requestOptions });
 
 
 
@@ -2265,11 +2275,11 @@ export type ListRacesQueryError = ErrorType<unknown>
  */
 
 export function useListRaces<TData = Awaited<ReturnType<typeof listRaces>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listRaces>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+ params?: ListRacesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listRaces>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getListRacesQueryOptions(options)
+  const queryOptions = getListRacesQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -2282,20 +2292,27 @@ export function useListRaces<TData = Awaited<ReturnType<typeof listRaces>>, TErr
 
 
 
-export const getListClassesUrl = () => {
+export const getListClassesUrl = (params?: ListClassesParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/reference/classes`
+  return stringifiedParams.length > 0 ? `/api/reference/classes?${stringifiedParams}` : `/api/reference/classes`
 }
 
 /**
  * @summary List classes
  */
-export const listClasses = async ( options?: RequestInit): Promise<ClassRef[]> => {
+export const listClasses = async (params?: ListClassesParams, options?: RequestInit): Promise<ClassRef[]> => {
 
-  return customFetch<ClassRef[]>(getListClassesUrl(),
+  return customFetch<ClassRef[]>(getListClassesUrl(params),
   {
     ...options,
     method: 'GET'
@@ -2308,23 +2325,23 @@ export const listClasses = async ( options?: RequestInit): Promise<ClassRef[]> =
 
 
 
-export const getListClassesQueryKey = () => {
+export const getListClassesQueryKey = (params?: ListClassesParams,) => {
     return [
-    `/api/reference/classes`
+    `/api/reference/classes`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getListClassesQueryOptions = <TData = Awaited<ReturnType<typeof listClasses>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listClasses>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getListClassesQueryOptions = <TData = Awaited<ReturnType<typeof listClasses>>, TError = ErrorType<unknown>>(params?: ListClassesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listClasses>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListClassesQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getListClassesQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listClasses>>> = ({ signal }) => listClasses({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listClasses>>> = ({ signal }) => listClasses(params, { signal, ...requestOptions });
 
 
 
@@ -2342,11 +2359,11 @@ export type ListClassesQueryError = ErrorType<unknown>
  */
 
 export function useListClasses<TData = Awaited<ReturnType<typeof listClasses>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listClasses>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+ params?: ListClassesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listClasses>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getListClassesQueryOptions(options)
+  const queryOptions = getListClassesQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -2359,20 +2376,27 @@ export function useListClasses<TData = Awaited<ReturnType<typeof listClasses>>, 
 
 
 
-export const getListBackgroundsUrl = () => {
+export const getListBackgroundsUrl = (params?: ListBackgroundsParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/reference/backgrounds`
+  return stringifiedParams.length > 0 ? `/api/reference/backgrounds?${stringifiedParams}` : `/api/reference/backgrounds`
 }
 
 /**
  * @summary List backgrounds
  */
-export const listBackgrounds = async ( options?: RequestInit): Promise<Background[]> => {
+export const listBackgrounds = async (params?: ListBackgroundsParams, options?: RequestInit): Promise<Background[]> => {
 
-  return customFetch<Background[]>(getListBackgroundsUrl(),
+  return customFetch<Background[]>(getListBackgroundsUrl(params),
   {
     ...options,
     method: 'GET'
@@ -2385,23 +2409,23 @@ export const listBackgrounds = async ( options?: RequestInit): Promise<Backgroun
 
 
 
-export const getListBackgroundsQueryKey = () => {
+export const getListBackgroundsQueryKey = (params?: ListBackgroundsParams,) => {
     return [
-    `/api/reference/backgrounds`
+    `/api/reference/backgrounds`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getListBackgroundsQueryOptions = <TData = Awaited<ReturnType<typeof listBackgrounds>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listBackgrounds>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getListBackgroundsQueryOptions = <TData = Awaited<ReturnType<typeof listBackgrounds>>, TError = ErrorType<unknown>>(params?: ListBackgroundsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listBackgrounds>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListBackgroundsQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getListBackgroundsQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listBackgrounds>>> = ({ signal }) => listBackgrounds({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listBackgrounds>>> = ({ signal }) => listBackgrounds(params, { signal, ...requestOptions });
 
 
 
@@ -2419,11 +2443,11 @@ export type ListBackgroundsQueryError = ErrorType<unknown>
  */
 
 export function useListBackgrounds<TData = Awaited<ReturnType<typeof listBackgrounds>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listBackgrounds>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+ params?: ListBackgroundsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listBackgrounds>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getListBackgroundsQueryOptions(options)
+  const queryOptions = getListBackgroundsQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
