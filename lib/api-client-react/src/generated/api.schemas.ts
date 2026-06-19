@@ -998,10 +998,18 @@ export interface SettlementNpc {
   details?: SettlementNpcDetails | null;
 }
 
+export interface GeneratedLocationDetail {
+  atmosphere: string;
+  whoIsHere: string;
+  pointsOfInterest: string[];
+  secrets: string[];
+}
+
 export interface SettlementLocation {
   name: string;
   type: string;
   description: string;
+  details?: GeneratedLocationDetail | null;
 }
 
 export interface LocationDetailGenerateInput {
@@ -1010,13 +1018,6 @@ export interface LocationDetailGenerateInput {
   type: string;
   description: string;
   context?: string;
-}
-
-export interface GeneratedLocationDetail {
-  atmosphere: string;
-  whoIsHere: string;
-  pointsOfInterest: string[];
-  secrets: string[];
 }
 
 export interface GeneratedSettlement {

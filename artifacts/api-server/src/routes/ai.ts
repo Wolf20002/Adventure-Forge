@@ -71,6 +71,8 @@ import {
   GenerateSettlementNpcPortraitResponse,
   GenerateSettlementNpcDetailsParams,
   GenerateSettlementNpcDetailsResponse,
+  GenerateSettlementLocationDetailsParams,
+  GenerateSettlementLocationDetailsResponse,
 } from "@workspace/api-zod";
 import { generateImageBuffer } from "@workspace/integrations-openai-ai-server";
 import { currentUserId } from "../lib/auth";
@@ -891,6 +893,84 @@ router.post(
       .returning();
     res.json(
       GenerateSettlementNpcDetailsResponse.parse(toApiSettlement(updated)),
+    );
+  },
+);
+
+// Generate and persist a settlement location's detail write-up on first expand.
+// If the location already has saved details, return the settlement unchanged so
+// re-viewing never triggers a regeneration.
+router.post(
+  "/settlements/:settlementId/locations/:locationIndex/details",
+  async (req, res): Promise<void> => {
+    const userId = currentUserId(req);
+    const params = GenerateSettlementLocationDetailsParams.safeParse(req.params);
+    if (!params.success) {
+      res.status(400).json({ error: params.error.message });
+      return;
+    }
+    const [settlement] = await db
+      .select()
+      .from(settlementsTable)
+      .where(eq(settlementsTable.id, params.data.settlementId));
+    if (!settlement) {
+      res.status(404).json({ error: "Settlement not found" });
+      return;
+    }
+    // Dual ownership: library settlements are owned directly; session
+    // settlements are owned by the session DM.
+    const ownsLibrary = settlement.ownerUserId === userId;
+    const { isDm } = await loadDmSession(settlement.sessionId, userId);
+    if (!ownsLibrary && !isDm) {
+      res.status(404).json({ error: "Settlement not found" });
+      return;
+    }
+    const locations = settlement.locations ?? [];
+    const index = params.data.locationIndex;
+    if (!Number.isInteger(index) || index < 0 || index >= locations.length) {
+      res.status(404).json({ error: "Settlement location not found" });
+      return;
+    }
+    const location = locations[index];
+    if (location.details) {
+      res.json(
+        GenerateSettlementLocationDetailsResponse.parse(
+          toApiSettlement(settlement),
+        ),
+      );
+      return;
+    }
+
+    let generated;
+    try {
+      generated = await generateLocationDetail({
+        name: location.name,
+        type: location.type,
+        description: location.description,
+        context: `${settlement.name} (${settlement.size})`,
+      });
+    } catch (err) {
+      const { status, message } = aiErrorResponse(err);
+      res.status(status).json({ error: message });
+      return;
+    }
+
+    const details = {
+      atmosphere: generated.atmosphere,
+      whoIsHere: generated.whoIsHere,
+      pointsOfInterest: generated.pointsOfInterest,
+      secrets: generated.secrets,
+    };
+    const nextLocations = locations.map((l, i) =>
+      i === index ? { ...l, details } : l,
+    );
+    const [updated] = await db
+      .update(settlementsTable)
+      .set({ locations: nextLocations })
+      .where(eq(settlementsTable.id, settlement.id))
+      .returning();
+    res.json(
+      GenerateSettlementLocationDetailsResponse.parse(toApiSettlement(updated)),
     );
   },
 );

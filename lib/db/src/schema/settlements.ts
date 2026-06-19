@@ -34,10 +34,19 @@ export type SettlementNpc = {
   details?: SettlementNpcDetails | null;
 };
 
+export type SettlementLocationDetails = {
+  atmosphere: string;
+  whoIsHere: string;
+  pointsOfInterest: string[];
+  secrets: string[];
+};
+
 export type SettlementLocation = {
   name: string;
   type: string;
   description: string;
+  /** Full generated detail write-up, persisted on first expand so re-viewing never regenerates. */
+  details?: SettlementLocationDetails | null;
 };
 
 export const settlementsTable = pgTable("settlements", {

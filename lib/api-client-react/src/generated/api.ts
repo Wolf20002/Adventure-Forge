@@ -4924,6 +4924,78 @@ export const useGenerateSettlementNpcDetails = <TError = ErrorType<BadRequestRes
       return useMutation(getGenerateSettlementNpcDetailsMutationOptions(options));
     }
 
+export const getGenerateSettlementLocationDetailsUrl = (settlementId: string,
+    locationIndex: number,) => {
+
+
+
+
+  return `/api/settlements/${settlementId}/locations/${locationIndex}/details`
+}
+
+/**
+ * @summary Generate and persist a settlement location's detail write-up, or return the saved one (DM only)
+ */
+export const generateSettlementLocationDetails = async (settlementId: string,
+    locationIndex: number, options?: RequestInit): Promise<Settlement> => {
+
+  return customFetch<Settlement>(getGenerateSettlementLocationDetailsUrl(settlementId,locationIndex),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getGenerateSettlementLocationDetailsMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateSettlementLocationDetails>>, TError,{settlementId: string;locationIndex: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateSettlementLocationDetails>>, TError,{settlementId: string;locationIndex: number}, TContext> => {
+
+const mutationKey = ['generateSettlementLocationDetails'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateSettlementLocationDetails>>, {settlementId: string;locationIndex: number}> = (props) => {
+          const {settlementId,locationIndex} = props ?? {};
+
+          return  generateSettlementLocationDetails(settlementId,locationIndex,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateSettlementLocationDetailsMutationResult = NonNullable<Awaited<ReturnType<typeof generateSettlementLocationDetails>>>
+
+    export type GenerateSettlementLocationDetailsMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse | NotFoundResponse>
+
+    /**
+ * @summary Generate and persist a settlement location's detail write-up, or return the saved one (DM only)
+ */
+export const useGenerateSettlementLocationDetails = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateSettlementLocationDetails>>, TError,{settlementId: string;locationIndex: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateSettlementLocationDetails>>,
+        TError,
+        {settlementId: string;locationIndex: number},
+        TContext
+      > => {
+      return useMutation(getGenerateSettlementLocationDetailsMutationOptions(options));
+    }
+
 export const getLoadLibraryMapToSessionUrl = (sessionId: string,) => {
 
 

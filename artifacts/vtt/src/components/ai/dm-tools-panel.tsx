@@ -64,12 +64,14 @@ import {
   useGenerateLibraryNpcPortrait,
   useGenerateSettlementNpcPortrait,
   useGenerateSettlementNpcDetails,
+  useGenerateSettlementLocationDetails,
   useGenerateEncounterMonsterArt,
   useCreateCompendiumEntry,
   useListCompendium,
   useDeleteCompendiumEntry,
   getListCompendiumQueryKey,
   type GeneratedMagicItem,
+  type GeneratedLocationDetail,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -2059,6 +2061,7 @@ function LibrarySettlementDetails({
   const save = useSaveLibraryNpc();
   const npcPortrait = useGenerateSettlementNpcPortrait();
   const npcDetails = useGenerateSettlementNpcDetails();
+  const locationDetails = useGenerateSettlementLocationDetails();
   const [promotingIndex, setPromotingIndex] = useState<number | null>(null);
 
   const settlementContext = `${settlement.name} (${settlement.size})`;
@@ -2163,10 +2166,24 @@ function LibrarySettlementDetails({
     };
   };
 
-  const generateLocationDetails = (
+  const generateLocationDetails = async (
     loc: GeneratedSettlement["locations"][number],
-  ) =>
-    generateLocation.mutateAsync({
+    index: number,
+  ): Promise<GeneratedLocationDetail> => {
+    // Saved library settlements have an id: persist details on the record so
+    // re-expanding never regenerates. Unsaved drafts fall back to in-memory.
+    if (settlementId) {
+      const updated = await locationDetails.mutateAsync({
+        settlementId,
+        locationIndex: index,
+      });
+      queryClient.invalidateQueries({
+        queryKey: getListLibrarySettlementsQueryKey(),
+      });
+      const saved = updated.locations[index]?.details;
+      if (saved) return saved;
+    }
+    return generateLocation.mutateAsync({
       data: {
         name: loc.name,
         type: loc.type,
@@ -2174,6 +2191,7 @@ function LibrarySettlementDetails({
         context: settlementContext,
       },
     });
+  };
 
   const stats: { label: string; value: string }[] = [
     { label: "Population", value: settlement.statistics.population },

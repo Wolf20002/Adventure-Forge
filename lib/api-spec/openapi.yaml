@@ -1319,6 +1319,32 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
 
+  /settlements/{settlementId}/locations/{locationIndex}/details:
+    post:
+      operationId: generateSettlementLocationDetails
+      tags: [ai]
+      summary: Generate and persist a settlement location's detail write-up, or return the saved one (DM only)
+      parameters:
+        - $ref: "#/components/parameters/SettlementId"
+        - name: locationIndex
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated settlement
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settlement"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
   /sessions/{sessionId}/load-library-map:
     post:
       operationId: loadLibraryMapToSession
@@ -4511,6 +4537,10 @@ components:
           type: string
         description:
           type: string
+        details:
+          oneOf:
+            - $ref: "#/components/schemas/GeneratedLocationDetail"
+            - type: "null"
     LocationDetailGenerateInput:
       type: object
       required: [name, type, description]

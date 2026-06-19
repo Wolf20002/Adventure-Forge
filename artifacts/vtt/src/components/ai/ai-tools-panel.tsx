@@ -18,6 +18,7 @@ import {
   useSaveSettlement,
   useDeleteSettlement,
   useGenerateSettlementNpcDetails,
+  useGenerateSettlementLocationDetails,
   useGenerateLocationDetail,
   useAddInitiativeEntry,
   useGenerateMap,
@@ -820,6 +821,7 @@ export function SettlementLocationList({
   locations: GeneratedSettlement["locations"];
   generateDetails: (
     loc: GeneratedSettlement["locations"][number],
+    index: number,
   ) => Promise<GeneratedLocationDetail>;
 }) {
   const { toast } = useToast();
@@ -838,10 +840,12 @@ export function SettlementLocationList({
       return;
     }
     setExpanded((p) => ({ ...p, [i]: true }));
-    if (cache[i]) return;
+    // Saved details (persisted on the record) or an in-session cache hit mean we
+    // already have the full write-up — never trigger another generation.
+    if (loc.details || cache[i]) return;
     setLoadingIndex(i);
     try {
-      const detail = await generateDetails(loc);
+      const detail = await generateDetails(loc, i);
       setCache((p) => ({ ...p, [i]: detail }));
     } catch (err) {
       toast({
@@ -863,7 +867,9 @@ export function SettlementLocationList({
       <ul className="space-y-1">
         {locations.map((loc, i) => {
           const isOpen = !!expanded[i];
-          const detail = cache[i];
+          // Prefer details persisted on the record (no AI call), then any
+          // in-session cache from a first expand.
+          const detail = loc.details ?? cache[i];
           return (
             <li key={`${loc.name}-${i}`} className="text-sm">
               <button
@@ -1591,7 +1597,17 @@ export type GeneratedSettlement = {
       services: { service: string; cost: string }[];
     } | null;
   }[];
-  locations: { name: string; type: string; description: string }[];
+  locations: {
+    name: string;
+    type: string;
+    description: string;
+    details?: {
+      atmosphere: string;
+      whoIsHere: string;
+      pointsOfInterest: string[];
+      secrets: string[];
+    } | null;
+  }[];
   hooks: string[];
 };
 
@@ -1915,6 +1931,7 @@ function SettlementDetails({
   const generateLocation = useGenerateLocationDetail();
   const save = useSaveNpc();
   const npcDetails = useGenerateSettlementNpcDetails();
+  const locationDetails = useGenerateSettlementLocationDetails();
   const [promotingIndex, setPromotingIndex] = useState<number | null>(null);
 
   const settlementContext = `${settlement.name} (${settlement.size})`;
@@ -1953,10 +1970,26 @@ function SettlementDetails({
     };
   };
 
-  const generateLocationDetails = (
+  const generateLocationDetails = async (
     loc: GeneratedSettlement["locations"][number],
-  ): Promise<GeneratedLocationDetail> =>
-    generateLocation.mutateAsync({
+    index: number,
+  ): Promise<GeneratedLocationDetail> => {
+    // Saved session/library settlements have an id: persist details on the
+    // record so re-expanding never regenerates. Unsaved drafts fall back to
+    // in-memory generation.
+    const settlementId = (settlement as Partial<Settlement>).id;
+    if (settlementId) {
+      const updated = await locationDetails.mutateAsync({
+        settlementId,
+        locationIndex: index,
+      });
+      queryClient.invalidateQueries({
+        queryKey: getListSettlementsQueryKey(sessionId),
+      });
+      const saved = updated.locations[index]?.details;
+      if (saved) return saved;
+    }
+    return generateLocation.mutateAsync({
       sessionId,
       data: {
         name: loc.name,
@@ -1965,6 +1998,7 @@ function SettlementDetails({
         context: settlementContext,
       },
     });
+  };
 
   const saveNpc = (
     npc: GeneratedSettlement["npcs"][number],

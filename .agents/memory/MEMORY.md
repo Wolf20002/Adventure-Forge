@@ -1,2 +1,1 @@
-- [Orval codegen header emoji](orval-codegen-header-emoji.md) — orval's default generated-file header has a beer emoji; strip it via `output.override.header` (NOT `output.header`).
-- [Post-merge workflow port collision](post-merge-workflow-port-collision.md) — api-server/vtt failing with EADDRINUSE right after a merge is a stale-process port clash, not a code bug; just `restart_workflow` each.
+- [Settlement sub-entity persistence](settlement-sub-entity-persistence.md) — generate-once/persist features for settlement NPCs & locations must update BOTH ai-tools-panel and dm-tools-panel, plus the local GeneratedSettlement type.
