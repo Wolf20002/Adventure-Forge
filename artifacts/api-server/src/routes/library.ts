@@ -116,6 +116,7 @@ import {
   buildMonsterTokenPrompt,
   buildTownImagePrompt,
   buildPortraitPrompt,
+  type MapPlanLocation,
 } from "../lib/ai/gm";
 import { enrichEncounter, normalizeLoot } from "../lib/dnd/statblocks";
 
@@ -670,6 +671,9 @@ router.post(
           description: buildSettlementMapDescription(settlement),
           level: 3,
           size: settlementMapSize(settlement.size),
+          locations: (settlement.locations ?? [])
+            .filter((l) => l.name)
+            .map((l) => ({ name: l.name, type: l.type })),
         },
         req.log,
       );
@@ -786,6 +790,7 @@ async function buildLibraryMap(
     level: number;
     size: string;
     environment?: string;
+    locations?: MapPlanLocation[];
   },
   log: { error: (obj: unknown, msg?: string) => void },
 ): Promise<{
@@ -809,6 +814,7 @@ async function buildLibraryMap(
     cols,
     rows,
     environment,
+    locations: input.locations,
   });
 
   const clampRoom = (i: number) =>

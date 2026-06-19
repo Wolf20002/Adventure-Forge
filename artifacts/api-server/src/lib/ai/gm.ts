@@ -484,20 +484,39 @@ Rules:
 - lootCaches: 1-3 caches. roomIndex is the 0-based index into rooms. items is 1-5 entries; quantity is a positive integer; value is a short gp/treasure string (e.g. "15 gp", "a topaz worth 50 gp").
 - Do not use emoji.`;
 
+export type MapPlanLocation = {
+  name: string;
+  type: string;
+};
+
+const MAP_PLAN_SETTLEMENT_RULE = `IMPORTANT: This battle map depicts a SPECIFIC, already-created settlement whose NOTABLE LOCATIONS are listed below. Lay out one labeled area per notable location, using each location's REAL NAME exactly as the room label (where it reads cleanly you may append its type in parentheses, e.g. "The Rusty Anchor (tavern)"). Do NOT invent generic building names — use the provided locations. Ground the overall layout and environment in the settlement description, notable feature, and defenses. Add connective areas (streets, a central square, a town gate, a well) only as needed to fill the grid. If there are more notable locations than comfortably fit, use a sensible subset that fits the grid rather than overcrowding it; if there are only a few, add connective areas so the map still fills out. You may create more than 7 rooms when needed to place the notable locations, but never overcrowd the grid.`;
+
 export function generateMapPlan(input: {
   description: string;
   level: number;
   cols: number;
   rows: number;
   environment: string;
+  locations?: MapPlanLocation[];
 }) {
-  const system = MAP_PLAN_SYSTEM.replace(/COLS/g, String(input.cols)).replace(
+  const hasLocations = !!input.locations && input.locations.length > 0;
+  let system = MAP_PLAN_SYSTEM.replace(/COLS/g, String(input.cols)).replace(
     /ROWS/g,
     String(input.rows),
   );
+  if (hasLocations) {
+    system = `${system}\n${MAP_PLAN_SETTLEMENT_RULE}`;
+  }
+  const locationsBlock = hasLocations
+    ? `\nNotable locations (lay out one labeled area per location, using these real names):\n${input
+        .locations!.map(
+          (l) => `- ${l.name}${l.type ? ` (${l.type})` : ""}`,
+        )
+        .join("\n")}`
+    : "";
   return generateJson<GeneratedMapPlan>(
     system,
-    `Description: ${input.description}\nParty level: ${input.level}\nEnvironment: ${input.environment}\nGrid: ${input.cols} columns by ${input.rows} rows`,
+    `Description: ${input.description}\nParty level: ${input.level}\nEnvironment: ${input.environment}\nGrid: ${input.cols} columns by ${input.rows} rows${locationsBlock}`,
   );
 }
 
