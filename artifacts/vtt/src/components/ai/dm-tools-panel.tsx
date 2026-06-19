@@ -68,6 +68,7 @@ import {
   getListCompendiumQueryKey,
   type GeneratedMagicItem,
   type Npc,
+  type AdventureHook,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -1026,6 +1027,89 @@ function MagicItemGenerator() {
 
 // --- Adventure hook board + personal library -----------------------------
 
+const HOOK_COLLAPSE_STORAGE_KEY = "realms:hook-library:collapsed";
+
+function readHookCollapsed(id: string): boolean {
+  try {
+    const raw = localStorage.getItem(HOOK_COLLAPSE_STORAGE_KEY);
+    if (!raw) return false;
+    const map = JSON.parse(raw) as Record<string, boolean>;
+    return !!map[id];
+  } catch {
+    return false;
+  }
+}
+
+function writeHookCollapsed(id: string, collapsed: boolean) {
+  try {
+    const raw = localStorage.getItem(HOOK_COLLAPSE_STORAGE_KEY);
+    const map = raw ? (JSON.parse(raw) as Record<string, boolean>) : {};
+    if (collapsed) {
+      map[id] = true;
+    } else {
+      delete map[id];
+    }
+    localStorage.setItem(HOOK_COLLAPSE_STORAGE_KEY, JSON.stringify(map));
+  } catch {
+    // Ignore storage errors (e.g. disabled localStorage); collapse stays in-memory.
+  }
+}
+
+function HookLibraryCard({
+  hook,
+  onDelete,
+}: {
+  hook: AdventureHook;
+  onDelete: () => void;
+}) {
+  const [collapsed, setCollapsed] = useState(() => readHookCollapsed(hook.id));
+
+  useEffect(() => {
+    writeHookCollapsed(hook.id, collapsed);
+  }, [hook.id, collapsed]);
+
+  return (
+    <div className="bg-card border border-border rounded-xl p-4 shadow-sm space-y-2">
+      <div className="flex items-start justify-between gap-2">
+        <button
+          type="button"
+          className="flex items-start gap-2 text-left min-w-0 flex-1 hover:text-foreground"
+          onClick={() => setCollapsed((c) => !c)}
+          aria-expanded={!collapsed}
+        >
+          {collapsed ? (
+            <ChevronRight className="w-5 h-5 mt-0.5 shrink-0 text-muted-foreground" />
+          ) : (
+            <ChevronDown className="w-5 h-5 mt-0.5 shrink-0 text-muted-foreground" />
+          )}
+          <h3 className="font-serif font-bold truncate">{hook.title}</h3>
+        </button>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="w-8 h-8 text-muted-foreground hover:text-destructive shrink-0"
+          onClick={onDelete}
+        >
+          <Trash className="w-4 h-4" />
+        </Button>
+      </div>
+      <div className={collapsed ? "hidden" : "space-y-2"}>
+        <p className="text-sm">{hook.premise}</p>
+        {hook.keyNpcs.length > 0 && (
+          <p className="text-sm">
+            <span className="font-semibold">Key NPCs: </span>
+            {hook.keyNpcs.join(", ")}
+          </p>
+        )}
+        <p className="text-sm text-muted-foreground">
+          <span className="font-semibold">If ignored: </span>
+          {hook.consequence}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 function HookBoard() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -1157,20 +1241,11 @@ function HookBoard() {
           </p>
         )}
         {hooks?.map((hook) => (
-          <HookCard
+          <HookLibraryCard
             key={hook.id}
             hook={hook}
-            action={
-              <Button
-                variant="ghost"
-                size="icon"
-                className="w-8 h-8 text-muted-foreground hover:text-destructive"
-                onClick={() =>
-                  remove.mutate({ hookId: hook.id }, { onSuccess: invalidate })
-                }
-              >
-                <Trash className="w-4 h-4" />
-              </Button>
+            onDelete={() =>
+              remove.mutate({ hookId: hook.id }, { onSuccess: invalidate })
             }
           />
         ))}

@@ -1,1 +1,2 @@
 - [Orval codegen header emoji](orval-codegen-header-emoji.md) — orval's default generated-file header has a beer emoji; strip it via `output.override.header` (NOT `output.header`).
+- [Post-merge workflow port collision](post-merge-workflow-port-collision.md) — api-server/vtt failing with EADDRINUSE right after a merge is a stale-process port clash, not a code bug; just `restart_workflow` each.
