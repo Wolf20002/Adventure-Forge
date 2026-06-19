@@ -1,7 +1,41 @@
 import { Wand2 } from "lucide-react";
+import { useSearch } from "wouter";
 import { DmToolsPanel } from "@/components/ai/dm-tools-panel";
 
+type Section =
+  | "npc"
+  | "encounter"
+  | "hooks"
+  | "settlement"
+  | "map"
+  | "treasure"
+  | "traps"
+  | "tables"
+  | "quests"
+  | "puzzles"
+  | "items";
+
+const VALID_SECTIONS: Section[] = [
+  "npc",
+  "encounter",
+  "hooks",
+  "settlement",
+  "map",
+  "treasure",
+  "traps",
+  "tables",
+  "quests",
+  "puzzles",
+  "items",
+];
+
 export function DmToolsPage() {
+  const searchParams = useSearch();
+  const sectionParam = new URLSearchParams(searchParams).get("section");
+  const initialSection = VALID_SECTIONS.includes(sectionParam as Section)
+    ? (sectionParam as Section)
+    : undefined;
+
   return (
     <div className="p-8 max-w-4xl mx-auto space-y-6 animate-in fade-in duration-500">
       <div>
@@ -14,7 +48,7 @@ export function DmToolsPage() {
           to your personal library, no session required.
         </p>
       </div>
-      <DmToolsPanel />
+      <DmToolsPanel initialSection={initialSection} />
     </div>
   );
 }

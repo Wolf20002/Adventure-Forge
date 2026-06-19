@@ -130,6 +130,7 @@ import {
 } from "./collapsible-library";
 import { PortraitLightbox } from "@/components/portrait-lightbox";
 import { AssetImage } from "@/components/asset-image";
+import { FavoriteToggle } from "@/components/favorite-toggle";
 
 type Section =
   | "npc"
@@ -144,8 +145,12 @@ type Section =
   | "puzzles"
   | "items";
 
-export function DmToolsPanel() {
-  const [section, setSection] = useState<Section>("npc");
+export function DmToolsPanel({
+  initialSection,
+}: {
+  initialSection?: Section;
+} = {}) {
+  const [section, setSection] = useState<Section>(initialSection ?? "npc");
 
   const tabs: { key: Section; label: string; icon: typeof UserPlus }[] = [
     { key: "npc", label: "NPCs", icon: UserPlus },
@@ -557,6 +562,7 @@ function NpcGenerator() {
             }
             action={
               <div className="flex items-center gap-1">
+                <FavoriteToggle type="npc" refId={npc.id} name={npc.name} />
                 <DispositionBadge
                   value={npc.disposition as NpcDisposition}
                   disabled={
@@ -891,6 +897,11 @@ function EncounterGenerator() {
             title={<h3 className="font-serif font-bold text-lg">{enc.name}</h3>}
             action={
               <>
+                <FavoriteToggle
+                  type="encounter"
+                  refId={enc.id}
+                  name={enc.name}
+                />
                 <span className="text-xs font-mono bg-muted px-2 py-1 rounded">
                   {enc.xpReward} XP
                 </span>
@@ -1106,16 +1117,26 @@ function HookBoard() {
               <h3 className="font-serif font-bold truncate">{hook.title}</h3>
             }
             action={
-              <Button
-                variant="ghost"
-                size="icon"
-                className="w-8 h-8 text-muted-foreground hover:text-destructive"
-                onClick={() =>
-                  remove.mutate({ hookId: hook.id }, { onSuccess: invalidate })
-                }
-              >
-                <Trash className="w-4 h-4" />
-              </Button>
+              <>
+                <FavoriteToggle
+                  type="hook"
+                  refId={hook.id}
+                  name={hook.title}
+                />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="w-8 h-8 text-muted-foreground hover:text-destructive"
+                  onClick={() =>
+                    remove.mutate(
+                      { hookId: hook.id },
+                      { onSuccess: invalidate },
+                    )
+                  }
+                >
+                  <Trash className="w-4 h-4" />
+                </Button>
+              </>
             }
           >
             <p className="text-sm">{hook.premise}</p>
@@ -1338,19 +1359,26 @@ function SettlementGenerator() {
               </h3>
             }
             action={
-              <Button
-                variant="ghost"
-                size="icon"
-                className="w-8 h-8 text-muted-foreground hover:text-destructive"
-                onClick={() =>
-                  remove.mutate(
-                    { settlementId: settlement.id },
-                    { onSuccess: invalidate },
-                  )
-                }
-              >
-                <Trash className="w-4 h-4" />
-              </Button>
+              <>
+                <FavoriteToggle
+                  type="settlement"
+                  refId={settlement.id}
+                  name={settlement.name}
+                />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="w-8 h-8 text-muted-foreground hover:text-destructive"
+                  onClick={() =>
+                    remove.mutate(
+                      { settlementId: settlement.id },
+                      { onSuccess: invalidate },
+                    )
+                  }
+                >
+                  <Trash className="w-4 h-4" />
+                </Button>
+              </>
             }
           >
             <LibrarySettlementDetails
@@ -1974,16 +2002,26 @@ function MapGenerator() {
                       {map.name}
                     </span>
                   </button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="w-8 h-8 text-muted-foreground hover:text-destructive shrink-0"
-                    onClick={() =>
-                      remove.mutate({ mapId: map.id }, { onSuccess: invalidate })
-                    }
-                  >
-                    <Trash className="w-4 h-4" />
-                  </Button>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <FavoriteToggle
+                      type="map"
+                      refId={map.id}
+                      name={map.name}
+                    />
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="w-8 h-8 text-muted-foreground hover:text-destructive"
+                      onClick={() =>
+                        remove.mutate(
+                          { mapId: map.id },
+                          { onSuccess: invalidate },
+                        )
+                      }
+                    >
+                      <Trash className="w-4 h-4" />
+                    </Button>
+                  </div>
                 </div>
               </div>
             );

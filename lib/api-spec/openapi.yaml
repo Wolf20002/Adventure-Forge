@@ -75,6 +75,72 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
 
+  /favorites:
+    get:
+      operationId: listFavorites
+      tags: [favorites]
+      summary: List the current user's favorites
+      description: Resolved favorites (DM Tools library items and Compendium entries), newest first. Unresolvable references (deleted items) are omitted.
+      responses:
+        "200":
+          description: Favorites
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Favorite"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: addFavorite
+      tags: [favorites]
+      summary: Add a favorite
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FavoriteInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Favorite"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    delete:
+      operationId: removeFavorite
+      tags: [favorites]
+      summary: Remove a favorite
+      parameters:
+        - in: query
+          name: type
+          required: true
+          schema:
+            $ref: "#/components/schemas/FavoriteType"
+        - in: query
+          name: refId
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: category
+          required: false
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
   /sessions:
     get:
       operationId: listSessions
@@ -3069,6 +3135,50 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Character"
+    FavoriteType:
+      type: string
+      enum:
+        [
+          npc,
+          encounter,
+          hook,
+          settlement,
+          map,
+          treasure,
+          trap,
+          table,
+          quest,
+          puzzle,
+          compendium,
+        ]
+    FavoriteInput:
+      type: object
+      required: [type, refId]
+      properties:
+        type:
+          $ref: "#/components/schemas/FavoriteType"
+        refId:
+          type: string
+        category:
+          type: ["string", "null"]
+          description: Required when type is "compendium"; the compendium category of the entry.
+    Favorite:
+      type: object
+      required: [id, type, refId, name, kind]
+      properties:
+        id:
+          type: string
+        type:
+          $ref: "#/components/schemas/FavoriteType"
+        refId:
+          type: string
+        category:
+          type: ["string", "null"]
+        name:
+          type: string
+        kind:
+          type: string
+          description: Human-readable singular label used for grouping and display.
     Session:
       type: object
       required:

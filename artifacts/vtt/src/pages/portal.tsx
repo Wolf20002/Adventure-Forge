@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { Plus, Users, ChevronRight, Trash2, Maximize2 } from "lucide-react";
+import { Plus, Users, ChevronRight, Trash2, Maximize2, X } from "lucide-react";
 import { D20Icon } from "@/components/icons/d20-icon";
 import { format } from "date-fns";
+import { useFavorites } from "@/lib/use-favorites";
+import type { FavoriteType } from "@workspace/api-client-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -188,9 +190,10 @@ export function AppPortal() {
       </div>
 
       <Tabs defaultValue="sessions" className="w-full">
-        <TabsList className="grid w-[400px] grid-cols-2">
+        <TabsList className="grid w-[600px] max-w-full grid-cols-3">
           <TabsTrigger value="sessions">Recent Sessions</TabsTrigger>
           <TabsTrigger value="characters">Characters</TabsTrigger>
+          <TabsTrigger value="favorites">Favorites</TabsTrigger>
         </TabsList>
         <TabsContent value="sessions" className="mt-6">
           {dashboard.recentSessions.length === 0 ? (
@@ -302,6 +305,9 @@ export function AppPortal() {
             </div>
           )}
         </TabsContent>
+        <TabsContent value="favorites" className="mt-6">
+          <FavoritesTab />
+        </TabsContent>
       </Tabs>
 
       <AlertDialog
@@ -342,6 +348,119 @@ export function AppPortal() {
         src={viewerPortrait?.url}
         alt={viewerPortrait?.name ?? "Character portrait"}
       />
+    </div>
+  );
+}
+
+const TYPE_TO_SECTION: Record<Exclude<FavoriteType, "compendium">, string> = {
+  npc: "npc",
+  encounter: "encounter",
+  hook: "hooks",
+  settlement: "settlement",
+  map: "map",
+  treasure: "treasure",
+  trap: "traps",
+  table: "tables",
+  quest: "quests",
+  puzzle: "puzzles",
+};
+
+function favoriteHref(fav: {
+  type: FavoriteType;
+  refId: string;
+  category?: string | null;
+}): string {
+  if (fav.type === "compendium") {
+    const params = new URLSearchParams();
+    if (fav.category) params.set("category", fav.category);
+    params.set("entry", fav.refId);
+    return `/compendium?${params.toString()}`;
+  }
+  return `/dm-tools?section=${TYPE_TO_SECTION[fav.type]}`;
+}
+
+function FavoritesTab() {
+  const { favorites, isLoading, toggle } = useFavorites();
+
+  if (isLoading) {
+    return (
+      <div className="text-center py-12 text-muted-foreground">
+        Loading favorites...
+      </div>
+    );
+  }
+
+  if (favorites.length === 0) {
+    return (
+      <div className="text-center py-12 bg-muted/30 rounded-xl border border-dashed border-border">
+        <D20Icon className="w-12 h-12 mx-auto text-muted-foreground opacity-50 mb-4" />
+        <h3 className="text-lg font-medium text-foreground">No favorites yet</h3>
+        <p className="text-muted-foreground">
+          Tap the d20 on any library item or compendium entry to save it here.
+        </p>
+      </div>
+    );
+  }
+
+  const groups = new Map<string, typeof favorites>();
+  for (const fav of favorites) {
+    const list = groups.get(fav.kind) ?? [];
+    list.push(fav);
+    groups.set(fav.kind, list);
+  }
+  const sortedKinds = Array.from(groups.keys()).sort((a, b) =>
+    a.localeCompare(b),
+  );
+
+  return (
+    <div className="space-y-8">
+      {sortedKinds.map((kind) => (
+        <div key={kind}>
+          <h3 className="text-lg font-serif font-semibold mb-3 text-foreground">
+            {kind}
+            <span className="text-muted-foreground font-sans font-normal text-sm ml-2">
+              ({groups.get(kind)!.length})
+            </span>
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {groups.get(kind)!.map((fav) => (
+              <Link key={fav.id} href={favoriteHref(fav)}>
+                <Card className="hover-elevate cursor-pointer transition-colors hover:border-primary/50 group h-full">
+                  <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
+                    <div className="min-w-0">
+                      <CardTitle className="truncate group-hover:text-primary transition-colors">
+                        {fav.name}
+                      </CardTitle>
+                      <CardDescription className="truncate">
+                        {fav.kind}
+                      </CardDescription>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Remove ${fav.name} from favorites`}
+                      title="Remove from favorites"
+                      className="w-7 h-7 -mt-1 shrink-0 text-muted-foreground hover:text-destructive"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        toggle({
+                          type: fav.type,
+                          refId: fav.refId,
+                          category: fav.category,
+                          name: fav.name,
+                        });
+                      }}
+                    >
+                      <X className="w-4 h-4" />
+                    </Button>
+                  </CardHeader>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

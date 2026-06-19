@@ -13,6 +13,7 @@ import aiRouter from "./ai";
 import compendiumRouter from "./compendium";
 import libraryRouter from "./library";
 import importRouter from "./import";
+import favoritesRouter from "./favorites";
 
 const router: IRouter = Router();
 
@@ -31,5 +32,6 @@ router.use(aiRouter);
 router.use(compendiumRouter);
 router.use(libraryRouter);
 router.use(importRouter);
+router.use(favoritesRouter);
 
 export default router;

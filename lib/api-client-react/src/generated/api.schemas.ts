@@ -159,6 +159,44 @@ export interface Dashboard {
   characters: Character[];
 }
 
+export type FavoriteType = typeof FavoriteType[keyof typeof FavoriteType];
+
+
+export const FavoriteType = {
+  npc: 'npc',
+  encounter: 'encounter',
+  hook: 'hook',
+  settlement: 'settlement',
+  map: 'map',
+  treasure: 'treasure',
+  trap: 'trap',
+  table: 'table',
+  quest: 'quest',
+  puzzle: 'puzzle',
+  compendium: 'compendium',
+} as const;
+
+export interface FavoriteInput {
+  type: FavoriteType;
+  refId: string;
+  /**
+     * Required when type is "compendium"; the compendium category of the entry.
+     * @nullable
+     */
+  category?: string | null;
+}
+
+export interface Favorite {
+  id: string;
+  type: FavoriteType;
+  refId: string;
+  /** @nullable */
+  category?: string | null;
+  name: string;
+  /** Human-readable singular label used for grouping and display. */
+  kind: string;
+}
+
 export interface SessionInput {
   /** @minLength 1 */
   name: string;
@@ -1764,6 +1802,12 @@ export type NotFoundResponse = Error;
  * Bad request
  */
 export type BadRequestResponse = Error;
+
+export type RemoveFavoriteParams = {
+type: FavoriteType;
+refId: string;
+category?: string;
+};
 
 export type ListRacesParams = {
 source?: ListRacesSource;

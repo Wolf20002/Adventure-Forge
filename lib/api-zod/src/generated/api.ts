@@ -131,6 +131,41 @@ export const GetDashboardResponse = zod.object({
 
 
 /**
+ * Resolved favorites (DM Tools library items and Compendium entries), newest first. Unresolvable references (deleted items) are omitted.
+ * @summary List the current user's favorites
+ */
+export const ListFavoritesResponseItem = zod.object({
+  "id": zod.string(),
+  "type": zod.enum(['npc', 'encounter', 'hook', 'settlement', 'map', 'treasure', 'trap', 'table', 'quest', 'puzzle', 'compendium']),
+  "refId": zod.string(),
+  "category": zod.string().nullish(),
+  "name": zod.string(),
+  "kind": zod.string().describe('Human-readable singular label used for grouping and display.')
+})
+export const ListFavoritesResponse = zod.array(ListFavoritesResponseItem)
+
+
+/**
+ * @summary Add a favorite
+ */
+export const AddFavoriteBody = zod.object({
+  "type": zod.enum(['npc', 'encounter', 'hook', 'settlement', 'map', 'treasure', 'trap', 'table', 'quest', 'puzzle', 'compendium']),
+  "refId": zod.string(),
+  "category": zod.string().nullish().describe('Required when type is \"compendium\"; the compendium category of the entry.')
+})
+
+
+/**
+ * @summary Remove a favorite
+ */
+export const RemoveFavoriteQueryParams = zod.object({
+  "type": zod.enum(['npc', 'encounter', 'hook', 'settlement', 'map', 'treasure', 'trap', 'table', 'quest', 'puzzle', 'compendium']),
+  "refId": zod.coerce.string(),
+  "category": zod.coerce.string().optional()
+})
+
+
+/**
  * Sessions the current user runs as DM or has joined as a player.
  * @summary List my sessions
  */

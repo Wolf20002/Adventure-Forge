@@ -45,6 +45,9 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { EntryDetail } from "@/components/compendium/entry-detail";
+import { FavoriteToggle } from "@/components/favorite-toggle";
+import { useSearch } from "wouter";
+import { getCompendiumEntry } from "@workspace/api-client-react";
 
 type CategoryKey =
   | "spells"
@@ -97,6 +100,22 @@ export function CompendiumPage() {
   const [selected, setSelected] = useState<CompendiumEntry | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const searchParams = useSearch();
+
+  useEffect(() => {
+    const sp = new URLSearchParams(searchParams);
+    const cat = sp.get("category");
+    const entryId = sp.get("entry");
+    if (cat && CATEGORIES.some((c) => c.key === cat)) {
+      setCategory(cat as CategoryKey);
+    }
+    if (cat && entryId) {
+      getCompendiumEntry(cat, entryId)
+        .then((entry) => setSelected(entry))
+        .catch(() => {});
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   function resetFilters() {
     setSearch("");
@@ -453,16 +472,20 @@ export function CompendiumPage() {
                     <CardTitle className="text-lg font-serif leading-tight">
                       {entry.name}
                     </CardTitle>
-                    {entry.source === "homebrew" && (
-                      <Badge variant="default" className="shrink-0">
-                        Homebrew
-                      </Badge>
-                    )}
-                    {entry.source === "original" && (
-                      <Badge variant="secondary" className="shrink-0">
-                        Original
-                      </Badge>
-                    )}
+                    <div className="flex items-center gap-1 shrink-0">
+                      {entry.source === "homebrew" && (
+                        <Badge variant="default">Homebrew</Badge>
+                      )}
+                      {entry.source === "original" && (
+                        <Badge variant="secondary">Original</Badge>
+                      )}
+                      <FavoriteToggle
+                        type="compendium"
+                        category={category}
+                        refId={entry.id}
+                        name={entry.name}
+                      />
+                    </div>
                   </div>
                   {entry.summary && (
                     <CardDescription className="line-clamp-2">
@@ -513,9 +536,18 @@ export function CompendiumPage() {
           {selected && (
             <>
               <DialogHeader>
-                <DialogTitle className="text-2xl font-serif">
-                  {selected.name}
-                </DialogTitle>
+                <div className="flex items-start justify-between gap-2">
+                  <DialogTitle className="text-2xl font-serif">
+                    {selected.name}
+                  </DialogTitle>
+                  <FavoriteToggle
+                    type="compendium"
+                    category={category}
+                    refId={selected.id}
+                    name={selected.name}
+                    className="shrink-0 mr-6"
+                  />
+                </div>
                 {selected.summary && (
                   <DialogDescription>{selected.summary}</DialogDescription>
                 )}

@@ -65,6 +65,7 @@ import {
 } from "lucide-react";
 import { ArtThumb } from "@/components/art-thumb";
 import { PortraitLightbox } from "@/components/portrait-lightbox";
+import { FavoriteToggle } from "@/components/favorite-toggle";
 import {
   aiErrorMessage,
   PresetBar,
@@ -484,24 +485,32 @@ export function MagicItemGenerator() {
               </div>
             }
             action={
-              <Button
-                variant="ghost"
-                size="icon"
-                className="w-8 h-8 text-muted-foreground hover:text-destructive"
-                onClick={() =>
-                  removeItem.mutate(
-                    { category: "magic-items", entryId: item.id },
-                    {
-                      onSuccess: () =>
-                        queryClient.invalidateQueries({
-                          queryKey: getListCompendiumQueryKey("magic-items"),
-                        }),
-                    },
-                  )
-                }
-              >
-                <Trash className="w-4 h-4" />
-              </Button>
+              <>
+                <FavoriteToggle
+                  type="compendium"
+                  category="magic-items"
+                  refId={item.id}
+                  name={item.name}
+                />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="w-8 h-8 text-muted-foreground hover:text-destructive"
+                  onClick={() =>
+                    removeItem.mutate(
+                      { category: "magic-items", entryId: item.id },
+                      {
+                        onSuccess: () =>
+                          queryClient.invalidateQueries({
+                            queryKey: getListCompendiumQueryKey("magic-items"),
+                          }),
+                      },
+                    )
+                  }
+                >
+                  <Trash className="w-4 h-4" />
+                </Button>
+              </>
             }
           >
             {item.summary && (
@@ -806,19 +815,26 @@ export function TreasureGenerator() {
               </h3>
             }
             action={
-              <Button
-                variant="ghost"
-                size="icon"
-                className="w-8 h-8 text-muted-foreground hover:text-destructive"
-                onClick={() =>
-                  remove.mutate(
-                    { treasureId: treasure.id },
-                    { onSuccess: invalidate },
-                  )
-                }
-              >
-                <Trash className="w-4 h-4" />
-              </Button>
+              <>
+                <FavoriteToggle
+                  type="treasure"
+                  refId={treasure.id}
+                  name={treasure.name}
+                />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="w-8 h-8 text-muted-foreground hover:text-destructive"
+                  onClick={() =>
+                    remove.mutate(
+                      { treasureId: treasure.id },
+                      { onSuccess: invalidate },
+                    )
+                  }
+                >
+                  <Trash className="w-4 h-4" />
+                </Button>
+              </>
             }
           >
             <TreasureDetails treasure={treasure as GeneratedTreasure} />
@@ -1057,16 +1073,26 @@ export function TrapGenerator() {
             onToggle={() => toggle(trap.id)}
             title={<h3 className="font-serif font-bold text-lg">{trap.name}</h3>}
             action={
-              <Button
-                variant="ghost"
-                size="icon"
-                className="w-8 h-8 text-muted-foreground hover:text-destructive"
-                onClick={() =>
-                  remove.mutate({ trapId: trap.id }, { onSuccess: invalidate })
-                }
-              >
-                <Trash className="w-4 h-4" />
-              </Button>
+              <>
+                <FavoriteToggle
+                  type="trap"
+                  refId={trap.id}
+                  name={trap.name}
+                />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="w-8 h-8 text-muted-foreground hover:text-destructive"
+                  onClick={() =>
+                    remove.mutate(
+                      { trapId: trap.id },
+                      { onSuccess: invalidate },
+                    )
+                  }
+                >
+                  <Trash className="w-4 h-4" />
+                </Button>
+              </>
             }
           >
             <TrapDetails trap={trap as GeneratedTrap} />
@@ -1322,19 +1348,26 @@ export function TableGenerator() {
             onToggle={() => toggle(table.id)}
             title={<h3 className="font-serif font-bold text-lg">{table.name}</h3>}
             action={
-              <Button
-                variant="ghost"
-                size="icon"
-                className="w-8 h-8 text-muted-foreground hover:text-destructive"
-                onClick={() =>
-                  remove.mutate(
-                    { tableId: table.id },
-                    { onSuccess: invalidate },
-                  )
-                }
-              >
-                <Trash className="w-4 h-4" />
-              </Button>
+              <>
+                <FavoriteToggle
+                  type="table"
+                  refId={table.id}
+                  name={table.name}
+                />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="w-8 h-8 text-muted-foreground hover:text-destructive"
+                  onClick={() =>
+                    remove.mutate(
+                      { tableId: table.id },
+                      { onSuccess: invalidate },
+                    )
+                  }
+                >
+                  <Trash className="w-4 h-4" />
+                </Button>
+              </>
             }
           >
             <TableDetails table={table as GeneratedTable} />
@@ -1576,19 +1609,26 @@ export function QuestGenerator() {
               <h3 className="font-serif font-bold text-lg">{quest.title}</h3>
             }
             action={
-              <Button
-                variant="ghost"
-                size="icon"
-                className="w-8 h-8 text-muted-foreground hover:text-destructive"
-                onClick={() =>
-                  remove.mutate(
-                    { questId: quest.id },
-                    { onSuccess: invalidate },
-                  )
-                }
-              >
-                <Trash className="w-4 h-4" />
-              </Button>
+              <>
+                <FavoriteToggle
+                  type="quest"
+                  refId={quest.id}
+                  name={quest.title}
+                />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="w-8 h-8 text-muted-foreground hover:text-destructive"
+                  onClick={() =>
+                    remove.mutate(
+                      { questId: quest.id },
+                      { onSuccess: invalidate },
+                    )
+                  }
+                >
+                  <Trash className="w-4 h-4" />
+                </Button>
+              </>
             }
           >
             <QuestDetails quest={quest as GeneratedQuest} />
@@ -1879,19 +1919,26 @@ export function PuzzleGenerator() {
               <h3 className="font-serif font-bold text-lg">{puzzle.name}</h3>
             }
             action={
-              <Button
-                variant="ghost"
-                size="icon"
-                className="w-8 h-8 text-muted-foreground hover:text-destructive"
-                onClick={() =>
-                  remove.mutate(
-                    { puzzleId: puzzle.id },
-                    { onSuccess: invalidate },
-                  )
-                }
-              >
-                <Trash className="w-4 h-4" />
-              </Button>
+              <>
+                <FavoriteToggle
+                  type="puzzle"
+                  refId={puzzle.id}
+                  name={puzzle.name}
+                />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="w-8 h-8 text-muted-foreground hover:text-destructive"
+                  onClick={() =>
+                    remove.mutate(
+                      { puzzleId: puzzle.id },
+                      { onSuccess: invalidate },
+                    )
+                  }
+                >
+                  <Trash className="w-4 h-4" />
+                </Button>
+              </>
             }
           >
             <PuzzleDetails puzzle={puzzle as GeneratedPuzzle} />

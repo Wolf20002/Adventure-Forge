@@ -19,3 +19,4 @@ export * from "./randomTables";
 export * from "./quests";
 export * from "./puzzles";
 export * from "./importJobs";
+export * from "./favorites";
