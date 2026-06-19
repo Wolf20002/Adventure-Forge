@@ -79,7 +79,7 @@ const ALIGNMENTS = [
   "Chaotic Evil",
 ];
 
-const GENDERS = ["Male", "Female", "Nonbinary", "Other"];
+const GENDERS = ["Male", "Female", "Other"];
 
 const initialBuild: BuildState = {
   name: "",
