@@ -71,6 +71,11 @@ import {
   Shield,
   RotateCcw,
   Eye,
+  AlertTriangle,
+  Dices,
+  Puzzle as PuzzleIcon,
+  Wand2,
+  BookOpen,
 } from "lucide-react";
 import type {
   MonsterStatBlock,
@@ -78,6 +83,15 @@ import type {
   EncounterMonster,
   GeneratedLocationDetail,
 } from "@workspace/api-client-react";
+import { aiErrorMessage } from "./generator-presets";
+import {
+  MagicItemGenerator,
+  TreasureGenerator,
+  TrapGenerator,
+  TableGenerator,
+  QuestGenerator,
+  PuzzleGenerator,
+} from "./library-generators";
 
 type Section =
   | "scribe"
@@ -85,7 +99,13 @@ type Section =
   | "encounter"
   | "hooks"
   | "settlement"
-  | "map";
+  | "map"
+  | "treasure"
+  | "traps"
+  | "tables"
+  | "quests"
+  | "puzzles"
+  | "items";
 
 export const ABILITY_KEYS = [
   "strength",
@@ -96,44 +116,80 @@ export const ABILITY_KEYS = [
   "charisma",
 ] as const;
 
-export function aiErrorMessage(err: unknown): string {
-  const anyErr = err as { data?: { error?: string }; message?: string };
-  return (
-    anyErr?.data?.error ??
-    anyErr?.message ??
-    "The AI service is unavailable right now. Please try again."
-  );
-}
+type ToolGroup = {
+  label: string;
+  tools: { key: Section; label: string; icon: typeof ScrollText }[];
+};
+
+const TOOL_GROUPS: ToolGroup[] = [
+  {
+    label: "Session",
+    tools: [{ key: "scribe", label: "Scribe", icon: ScrollText }],
+  },
+  {
+    label: "World",
+    tools: [
+      { key: "npc", label: "NPCs", icon: UserPlus },
+      { key: "settlement", label: "Settlement", icon: Castle },
+      { key: "map", label: "Map", icon: MapIcon },
+    ],
+  },
+  {
+    label: "Encounters",
+    tools: [
+      { key: "encounter", label: "Encounter", icon: Swords },
+      { key: "traps", label: "Traps & Hazards", icon: AlertTriangle },
+      { key: "puzzles", label: "Puzzles", icon: PuzzleIcon },
+    ],
+  },
+  {
+    label: "Story",
+    tools: [
+      { key: "hooks", label: "Hooks", icon: Lightbulb },
+      { key: "quests", label: "Quests", icon: BookOpen },
+      { key: "tables", label: "Random Tables", icon: Dices },
+    ],
+  },
+  {
+    label: "Loot",
+    tools: [
+      { key: "treasure", label: "Treasure", icon: Coins },
+      { key: "items", label: "Magic Items", icon: Wand2 },
+    ],
+  },
+];
 
 export function AiToolsPanel({ sessionId }: { sessionId: string }) {
   const [section, setSection] = useState<Section>("scribe");
 
-  const tabs: { key: Section; label: string; icon: typeof ScrollText }[] = [
-    { key: "scribe", label: "Scribe", icon: ScrollText },
-    { key: "npc", label: "NPCs", icon: UserPlus },
-    { key: "encounter", label: "Encounter", icon: Swords },
-    { key: "hooks", label: "Hooks", icon: Lightbulb },
-    { key: "settlement", label: "Settlement", icon: Castle },
-    { key: "map", label: "Map", icon: MapIcon },
-  ];
-
   return (
-    <div className="flex-1 flex flex-col min-h-0">
-      <div className="flex items-center gap-1 px-4 py-2 border-b border-border bg-muted/20 shrink-0">
-        {tabs.map((t) => (
-          <button
-            key={t.key}
-            onClick={() => setSection(t.key)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
-              section === t.key
-                ? "bg-primary text-primary-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted"
-            }`}
-          >
-            <t.icon className="w-4 h-4" /> {t.label}
-          </button>
-        ))}
-      </div>
+    <div className="flex-1 flex min-h-0">
+      <ScrollArea className="w-48 shrink-0 border-r border-border bg-muted/20">
+        <nav className="p-2 space-y-3">
+          {TOOL_GROUPS.map((group) => (
+            <div key={group.label}>
+              <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+                {group.label}
+              </p>
+              <div className="space-y-0.5">
+                {group.tools.map((t) => (
+                  <button
+                    key={t.key}
+                    onClick={() => setSection(t.key)}
+                    className={`w-full flex items-center gap-2 px-2 py-1.5 text-sm font-medium rounded-md transition-colors text-left ${
+                      section === t.key
+                        ? "bg-primary text-primary-foreground shadow-sm"
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                    }`}
+                  >
+                    <t.icon className="w-4 h-4 shrink-0" /> {t.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </nav>
+      </ScrollArea>
       <ScrollArea className="flex-1">
         <div className="p-6 max-w-3xl mx-auto">
           {section === "scribe" && <SessionScribe sessionId={sessionId} />}
@@ -146,6 +202,12 @@ export function AiToolsPanel({ sessionId }: { sessionId: string }) {
             <SettlementGenerator sessionId={sessionId} />
           )}
           {section === "map" && <MapGenerator sessionId={sessionId} />}
+          {section === "treasure" && <TreasureGenerator />}
+          {section === "traps" && <TrapGenerator />}
+          {section === "tables" && <TableGenerator />}
+          {section === "quests" && <QuestGenerator />}
+          {section === "puzzles" && <PuzzleGenerator />}
+          {section === "items" && <MagicItemGenerator />}
         </div>
       </ScrollArea>
     </div>

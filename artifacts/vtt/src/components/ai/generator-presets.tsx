@@ -9,6 +9,17 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+// --- Shared AI error helper ----------------------------------------------
+
+export function aiErrorMessage(err: unknown): string {
+  const anyErr = err as { data?: { error?: string }; message?: string };
+  return (
+    anyErr?.data?.error ??
+    anyErr?.message ??
+    "The AI service is unavailable right now. Please try again."
+  );
+}
+
 // --- Random helpers -------------------------------------------------------
 
 export function randomItem<T>(arr: readonly T[]): T {
