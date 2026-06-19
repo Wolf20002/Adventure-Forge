@@ -1267,6 +1267,9 @@ function MagicItemGenerator() {
   const [level, setLevel] = useState("");
   const [draft, setDraft] = useState<GeneratedMagicItem | null>(null);
   const [artUrl, setArtUrl] = useState<string | null>(null);
+  const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(
+    null,
+  );
 
   const { isCollapsed, toggle, setAll } = useCollapseState(
     "realms:magic-item-forge:collapsed",
@@ -1493,6 +1496,15 @@ function MagicItemGenerator() {
                 pending={art.isPending}
                 onGenerate={handleArt}
                 label="art"
+                onView={
+                  artUrl
+                    ? () =>
+                        setLightbox({
+                          src: artUrl,
+                          alt: `${draft.name} art`,
+                        })
+                    : undefined
+                }
               />
               <div className="space-y-2 min-w-0 flex-1">
                 {draft.requiresAttunement && (
@@ -1601,6 +1613,15 @@ function MagicItemGenerator() {
           </CollapsibleItemCard>
         ))}
       </div>
+
+      <PortraitLightbox
+        open={lightbox !== null}
+        onOpenChange={(o) => {
+          if (!o) setLightbox(null);
+        }}
+        src={lightbox?.src}
+        alt={lightbox?.alt ?? ""}
+      />
     </div>
   );
 }
