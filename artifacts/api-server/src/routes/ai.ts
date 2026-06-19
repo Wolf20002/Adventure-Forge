@@ -62,6 +62,13 @@ import {
   GeneratePortraitResponse,
   GenerateMapParams,
   GenerateMapBody,
+  GenerateArtBody,
+  GenerateArtResponse,
+  GenerateMagicItemBody,
+  GenerateMagicItemResponse,
+  GenerateSettlementNpcPortraitParams,
+  GenerateSettlementNpcPortraitBody,
+  GenerateSettlementNpcPortraitResponse,
 } from "@workspace/api-zod";
 import { generateImageBuffer } from "@workspace/integrations-openai-ai-server";
 import { currentUserId } from "../lib/auth";
@@ -87,6 +94,8 @@ import {
   generateMapPlan,
   buildMapBackgroundPrompt,
   buildMonsterTokenPrompt,
+  buildItemArtPrompt,
+  generateMagicItem,
 } from "../lib/ai/gm";
 import { enrichEncounter } from "../lib/dnd/statblocks";
 
@@ -353,6 +362,7 @@ router.post("/sessions/:sessionId/npcs", async (req, res): Promise<void> => {
       services: d.services ?? [],
       source: d.source ?? "manual",
       locationKeyword: d.locationKeyword ?? null,
+      portraitUrl: d.portraitUrl ?? null,
     })
     .returning();
   res.status(201).json(ListNpcsResponseItem.parse(toApiNpc(row)));
@@ -729,6 +739,84 @@ router.delete(
   },
 );
 
+router.post(
+  "/settlements/:settlementId/npcs/:npcIndex/portrait",
+  async (req, res): Promise<void> => {
+    const userId = currentUserId(req);
+    const params = GenerateSettlementNpcPortraitParams.safeParse(req.params);
+    if (!params.success) {
+      res.status(400).json({ error: params.error.message });
+      return;
+    }
+    const parsed = GenerateSettlementNpcPortraitBody.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+    const [settlement] = await db
+      .select()
+      .from(settlementsTable)
+      .where(eq(settlementsTable.id, params.data.settlementId));
+    if (!settlement) {
+      res.status(404).json({ error: "Settlement not found" });
+      return;
+    }
+    // Dual ownership: library settlements are owned directly; session
+    // settlements are owned by the session DM.
+    const ownsLibrary = settlement.ownerUserId === userId;
+    const { isDm } = await loadDmSession(settlement.sessionId, userId);
+    if (!ownsLibrary && !isDm) {
+      res.status(404).json({ error: "Settlement not found" });
+      return;
+    }
+    const npcs = settlement.npcs ?? [];
+    const index = params.data.npcIndex;
+    if (!Number.isInteger(index) || index < 0 || index >= npcs.length) {
+      res.status(404).json({ error: "Settlement NPC not found" });
+      return;
+    }
+    const npc = npcs[index];
+    const description =
+      parsed.data.description?.trim() ||
+      [npc.name, npc.race, npc.role, npc.description].filter(Boolean).join(", ");
+
+    let buffer: Buffer;
+    try {
+      buffer = await generateImageBuffer(
+        buildPortraitPrompt(description),
+        "1024x1024",
+      );
+    } catch (err) {
+      const { status, message } = aiErrorResponse(err);
+      res.status(status).json({ error: message });
+      return;
+    }
+
+    let objectPath: string;
+    try {
+      objectPath = await uploadImageBuffer(buffer);
+    } catch (err) {
+      req.log.error({ err }, "Failed to store settlement NPC portrait");
+      res.status(502).json({
+        error: "The portrait was generated but could not be saved.",
+      });
+      return;
+    }
+
+    const nextNpcs = npcs.map((n, i) =>
+      i === index ? { ...n, portraitUrl: objectPath } : n,
+    );
+    const [updated] = await db
+      .update(settlementsTable)
+      .set({ npcs: nextNpcs })
+      .where(eq(settlementsTable.id, settlement.id))
+      .returning();
+    res.json(
+      GenerateSettlementNpcPortraitResponse.parse(toApiSettlement(updated)),
+    );
+  },
+);
+
 // --- Character background + portrait --------------------------------------
 
 async function loadOwnedCharacter(characterId: string, userId: string) {
@@ -847,6 +935,63 @@ async function uploadImageBuffer(buffer: Buffer): Promise<string> {
   }
   return objectStorageService.normalizeObjectEntityPath(uploadURL);
 }
+
+router.post("/ai/art", async (req, res): Promise<void> => {
+  currentUserId(req);
+  const parsed = GenerateArtBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  const { kind, subject } = parsed.data;
+  const prompt =
+    kind === "portrait"
+      ? buildPortraitPrompt(subject)
+      : kind === "token"
+        ? buildMonsterTokenPrompt(subject)
+        : buildItemArtPrompt(subject);
+
+  let buffer: Buffer;
+  try {
+    buffer = await generateImageBuffer(prompt, "1024x1024");
+  } catch (err) {
+    const { status, message } = aiErrorResponse(err);
+    res.status(status).json({ error: message });
+    return;
+  }
+
+  let url: string;
+  try {
+    url = await uploadImageBuffer(buffer);
+  } catch (err) {
+    req.log.error({ err }, "Failed to store generated art");
+    res.status(502).json({
+      error: "The art was generated but could not be saved.",
+    });
+    return;
+  }
+  res.json(GenerateArtResponse.parse({ url }));
+});
+
+router.post("/ai/magic-item", async (req, res): Promise<void> => {
+  currentUserId(req);
+  const parsed = GenerateMagicItemBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  try {
+    const item = await generateMagicItem({
+      description: parsed.data.description,
+      rarity: parsed.data.rarity,
+      level: parsed.data.level,
+    });
+    res.json(GenerateMagicItemResponse.parse(item));
+  } catch (err) {
+    const { status, message } = aiErrorResponse(err);
+    res.status(status).json({ error: message });
+  }
+});
 
 router.post(
   "/sessions/:sessionId/maps/generate",

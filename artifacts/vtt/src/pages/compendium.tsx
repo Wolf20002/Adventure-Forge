@@ -6,6 +6,7 @@ import {
   useGetCompendiumFacets,
   useCreateCompendiumEntry,
   useDeleteCompendiumEntry,
+  useGenerateCompendiumEntryImage,
   useImportCompendium,
   getListCompendiumQueryKey,
   getGetCompendiumFacetsQueryKey,
@@ -127,6 +128,7 @@ export function CompendiumPage() {
 
   const importMutation = useImportCompendium();
   const deleteMutation = useDeleteCompendiumEntry();
+  const imageMutation = useGenerateCompendiumEntryImage();
 
   function invalidateCategory() {
     queryClient.invalidateQueries({
@@ -453,7 +455,40 @@ export function CompendiumPage() {
                 )}
               </DialogHeader>
               <ScrollArea className="flex-1 pr-4 -mr-4">
-                <EntryDetail entry={selected} />
+                <EntryDetail
+                  entry={selected}
+                  art={
+                    selected.category === "magic-items" ||
+                    selected.category === "equipment"
+                      ? {
+                          url:
+                            ((selected.data as Record<string, unknown>)
+                              ?.imageUrl as string | undefined) ?? null,
+                          pending: imageMutation.isPending,
+                          onGenerate: () =>
+                            imageMutation.mutate(
+                              {
+                                category: selected.category,
+                                entryId: selected.id,
+                                data: {},
+                              },
+                              {
+                                onSuccess: (updated) => {
+                                  setSelected(updated);
+                                  invalidateCategory();
+                                },
+                                onError: (err) =>
+                                  toast({
+                                    variant: "destructive",
+                                    title: "Could not generate art",
+                                    description: (err as Error).message,
+                                  }),
+                              },
+                            ),
+                        }
+                      : undefined
+                  }
+                />
               </ScrollArea>
               {selected.source === "homebrew" && (
                 <DialogFooter>

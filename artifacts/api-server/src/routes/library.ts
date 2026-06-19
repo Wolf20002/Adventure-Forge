@@ -22,6 +22,12 @@ import {
   GenerateLibraryNpcBody,
   GenerateLibraryNpcResponse,
   DeleteLibraryNpcParams,
+  GenerateLibraryNpcPortraitParams,
+  GenerateLibraryNpcPortraitBody,
+  GenerateLibraryNpcPortraitResponse,
+  GenerateEncounterMonsterArtParams,
+  GenerateEncounterMonsterArtBody,
+  GenerateEncounterMonsterArtResponse,
   ListLibraryEncountersResponse,
   ListLibraryEncountersResponseItem,
   SaveLibraryEncounterBody,
@@ -109,6 +115,7 @@ import {
   buildMapBackgroundPrompt,
   buildMonsterTokenPrompt,
   buildTownImagePrompt,
+  buildPortraitPrompt,
 } from "../lib/ai/gm";
 import { enrichEncounter, normalizeLoot } from "../lib/dnd/statblocks";
 
@@ -187,10 +194,71 @@ router.post("/library/npcs", async (req, res): Promise<void> => {
       services: d.services ?? [],
       source: d.source ?? "manual",
       locationKeyword: d.locationKeyword ?? null,
+      portraitUrl: d.portraitUrl ?? null,
     })
     .returning();
   res.status(201).json(ListLibraryNpcsResponseItem.parse(toApiNpc(row)));
 });
+
+router.post(
+  "/library/npcs/:npcId/portrait",
+  async (req, res): Promise<void> => {
+    const userId = currentUserId(req);
+    const params = GenerateLibraryNpcPortraitParams.safeParse(req.params);
+    if (!params.success) {
+      res.status(400).json({ error: params.error.message });
+      return;
+    }
+    const parsed = GenerateLibraryNpcPortraitBody.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+    const [npc] = await db
+      .select()
+      .from(npcsTable)
+      .where(eq(npcsTable.id, params.data.npcId));
+    if (!npc || npc.ownerUserId !== userId) {
+      res.status(404).json({ error: "NPC not found" });
+      return;
+    }
+    const description =
+      parsed.data.description?.trim() ||
+      [npc.name, npc.race, npc.role, npc.personality]
+        .filter(Boolean)
+        .join(", ");
+
+    let buffer: Buffer;
+    try {
+      buffer = await generateImageBuffer(
+        buildPortraitPrompt(description),
+        "1024x1024",
+      );
+    } catch (err) {
+      const { status, message } = aiErrorResponse(err);
+      res.status(status).json({ error: message });
+      return;
+    }
+
+    let objectPath: string;
+    try {
+      objectPath = await uploadImageBuffer(buffer);
+    } catch (err) {
+      req.log.error({ err }, "Failed to store library NPC portrait");
+      res.status(502).json({
+        error: "The portrait was generated but could not be saved.",
+      });
+      return;
+    }
+
+    const [updated] = await db
+      .update(npcsTable)
+      .set({ portraitUrl: objectPath })
+      .where(eq(npcsTable.id, npc.id))
+      .returning();
+    res.json(GenerateLibraryNpcPortraitResponse.parse(toApiNpc(updated)));
+  },
+);
 
 router.delete("/library/npcs/:npcId", async (req, res): Promise<void> => {
   const userId = currentUserId(req);
@@ -259,11 +327,13 @@ router.post("/library/encounters", async (req, res): Promise<void> => {
       ownerUserId: userId,
       name: d.name,
       // Stat blocks are re-derived from the compendium on view, so only the
-      // monster reference (name/CR/count) is persisted.
+      // monster reference (name/CR/count) plus any generated token art is
+      // persisted.
       monsters: d.monsters.map((m) => ({
         name: m.name,
         challengeRating: m.challengeRating,
         count: m.count,
+        artUrl: m.artUrl ?? undefined,
       })),
       tactics: d.tactics,
       flavor: d.flavor,
@@ -297,6 +367,73 @@ router.delete(
       .delete(libraryEncountersTable)
       .where(eq(libraryEncountersTable.id, row.id));
     res.sendStatus(204);
+  },
+);
+
+router.post(
+  "/library/encounters/:encounterId/monsters/:monsterIndex/art",
+  async (req, res): Promise<void> => {
+    const userId = currentUserId(req);
+    const params = GenerateEncounterMonsterArtParams.safeParse(req.params);
+    if (!params.success) {
+      res.status(400).json({ error: params.error.message });
+      return;
+    }
+    const parsed = GenerateEncounterMonsterArtBody.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+    const [row] = await db
+      .select()
+      .from(libraryEncountersTable)
+      .where(eq(libraryEncountersTable.id, params.data.encounterId));
+    if (!row || row.ownerUserId !== userId) {
+      res.status(404).json({ error: "Encounter not found" });
+      return;
+    }
+    const monsters = row.monsters ?? [];
+    const index = params.data.monsterIndex;
+    if (!Number.isInteger(index) || index < 0 || index >= monsters.length) {
+      res.status(404).json({ error: "Encounter monster not found" });
+      return;
+    }
+    const monster = monsters[index];
+
+    let buffer: Buffer;
+    try {
+      buffer = await generateImageBuffer(
+        buildMonsterTokenPrompt(monster.name, parsed.data.description),
+        "1024x1024",
+      );
+    } catch (err) {
+      const { status, message } = aiErrorResponse(err);
+      res.status(status).json({ error: message });
+      return;
+    }
+
+    let objectPath: string;
+    try {
+      objectPath = await uploadImageBuffer(buffer);
+    } catch (err) {
+      req.log.error({ err }, "Failed to store encounter monster art");
+      res.status(502).json({
+        error: "The art was generated but could not be saved.",
+      });
+      return;
+    }
+
+    const nextMonsters = monsters.map((m, i) =>
+      i === index ? { ...m, artUrl: objectPath } : m,
+    );
+    const [updated] = await db
+      .update(libraryEncountersTable)
+      .set({ monsters: nextMonsters })
+      .where(eq(libraryEncountersTable.id, row.id))
+      .returning();
+    res.json(
+      GenerateEncounterMonsterArtResponse.parse(toApiEncounter(updated)),
+    );
   },
 );
 

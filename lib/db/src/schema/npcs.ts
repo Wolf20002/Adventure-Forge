@@ -43,6 +43,7 @@ export const npcsTable = pgTable("npcs", {
   services: jsonb("services").$type<NpcService[]>().notNull().default([]),
   source: text("source").notNull().default("manual"),
   locationKeyword: text("location_keyword"),
+  portraitUrl: text("portrait_url"),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),

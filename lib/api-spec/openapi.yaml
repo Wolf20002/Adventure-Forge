@@ -1261,6 +1261,38 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
 
+  /settlements/{settlementId}/npcs/{npcIndex}/portrait:
+    post:
+      operationId: generateSettlementNpcPortrait
+      tags: [ai]
+      summary: Generate and persist a portrait for a settlement NPC (DM only)
+      parameters:
+        - $ref: "#/components/parameters/SettlementId"
+        - name: npcIndex
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EntityArtInput"
+      responses:
+        "200":
+          description: Updated settlement
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settlement"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
   /sessions/{sessionId}/load-library-map:
     post:
       operationId: loadLibraryMapToSession
@@ -1385,6 +1417,33 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
 
+  /library/npcs/{npcId}/portrait:
+    post:
+      operationId: generateLibraryNpcPortrait
+      tags: [library]
+      summary: Generate and persist a portrait for a saved library NPC
+      parameters:
+        - $ref: "#/components/parameters/NpcId"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EntityArtInput"
+      responses:
+        "200":
+          description: Updated NPC
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Npc"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
   /library/encounters:
     get:
       operationId: listLibraryEncounters
@@ -1454,6 +1513,38 @@ paths:
       responses:
         "204":
           description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /library/encounters/{encounterId}/monsters/{monsterIndex}/art:
+    post:
+      operationId: generateEncounterMonsterArt
+      tags: [library]
+      summary: Generate and persist token art for a saved encounter monster
+      parameters:
+        - $ref: "#/components/parameters/EncounterId"
+        - name: monsterIndex
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EntityArtInput"
+      responses:
+        "200":
+          description: Updated encounter
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LibraryEncounter"
+        "400":
+          $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
         "401":
@@ -2145,6 +2236,52 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
 
+  /ai/art:
+    post:
+      operationId: generateArt
+      tags: [ai]
+      summary: Generate draft art (portrait, token, or item) without persisting
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ArtGenerateInput"
+      responses:
+        "200":
+          description: Generated art
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ArtResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /ai/magic-item:
+    post:
+      operationId: generateMagicItem
+      tags: [ai]
+      summary: Generate a structured magic item from a description (not yet saved)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MagicItemGenerateInput"
+      responses:
+        "200":
+          description: Generated magic item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedMagicItem"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
   /compendium/import:
     post:
       operationId: importCompendium
@@ -2363,6 +2500,42 @@ paths:
       responses:
         "204":
           description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /compendium/{category}/{entryId}/image:
+    post:
+      operationId: generateCompendiumEntryImage
+      tags: [compendium]
+      summary: Generate item art for a compendium entry (SRD entries create a homebrew copy)
+      parameters:
+        - name: category
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: entryId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EntityArtInput"
+      responses:
+        "200":
+          description: Updated or newly created homebrew entry with art
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompendiumEntry"
+        "400":
+          $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
         "401":
@@ -3927,6 +4100,8 @@ components:
           enum: [manual, chat, homebrew]
         locationKeyword:
           type: ["string", "null"]
+        portraitUrl:
+          type: ["string", "null"]
         createdAt:
           type: string
     NpcGenerateInput:
@@ -3978,6 +4153,8 @@ components:
           enum: [manual, chat, homebrew]
         locationKeyword:
           type: string
+        portraitUrl:
+          type: ["string", "null"]
     RecapContent:
       type: object
       required: [events, decisions, npcs, loot, cliffhangers]
@@ -4091,6 +4268,8 @@ components:
           type: string
         count:
           type: integer
+        artUrl:
+          type: ["string", "null"]
         statBlock:
           oneOf:
             - $ref: "#/components/schemas/MonsterStatBlock"
@@ -4228,6 +4407,8 @@ components:
           type: string
         description:
           type: string
+        portraitUrl:
+          type: ["string", "null"]
     SettlementLocation:
       type: object
       required: [name, type, description]
@@ -4904,6 +5085,58 @@ components:
       required: [portraitUrl]
       properties:
         portraitUrl:
+          type: string
+    ArtGenerateInput:
+      type: object
+      required: [kind, subject]
+      properties:
+        kind:
+          type: string
+          enum: [portrait, token, item]
+        subject:
+          type: string
+          minLength: 1
+    ArtResult:
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: string
+    EntityArtInput:
+      type: object
+      properties:
+        description:
+          type: string
+    MagicItemGenerateInput:
+      type: object
+      required: [description]
+      properties:
+        description:
+          type: string
+          minLength: 1
+        rarity:
+          type: string
+        level:
+          type: integer
+    GeneratedMagicItem:
+      type: object
+      required: [name, itemType, rarity, requiresAttunement, attunement, properties, description]
+      properties:
+        name:
+          type: string
+        itemType:
+          type: string
+        rarity:
+          type: string
+        requiresAttunement:
+          type: boolean
+        attunement:
+          type: string
+        properties:
+          type: array
+          items:
+            type: string
+        description:
           type: string
     CompendiumEntry:
       type: object

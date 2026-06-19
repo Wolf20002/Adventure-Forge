@@ -15,7 +15,11 @@ import {
   UpdateCompendiumEntryResponse,
   ImportCompendiumBody,
   ImportCompendiumResponse,
+  GenerateCompendiumEntryImageParams,
+  GenerateCompendiumEntryImageBody,
+  GenerateCompendiumEntryImageResponse,
 } from "@workspace/api-zod";
+import { generateImageBuffer } from "@workspace/integrations-openai-ai-server";
 import { currentUserId, provisionUser } from "../lib/auth";
 import {
   COMPENDIUM_CATEGORIES,
@@ -29,8 +33,35 @@ import {
   type CompendiumFilters,
 } from "../lib/dnd/srd";
 import { normalizeCompendiumData } from "../lib/import/normalize";
+import { AiError } from "../lib/ai";
+import { buildItemArtPrompt } from "../lib/ai/gm";
+import { ObjectStorageService } from "../lib/objectStorage";
 
 const router: IRouter = Router();
+const objectStorageService = new ObjectStorageService();
+
+function aiErrorResponse(err: unknown): { status: number; message: string } {
+  if (err instanceof AiError) {
+    return { status: 502, message: err.message };
+  }
+  return {
+    status: 502,
+    message: "The AI service is unavailable right now. Please try again.",
+  };
+}
+
+async function uploadImageBuffer(buffer: Buffer): Promise<string> {
+  const uploadURL = await objectStorageService.getObjectEntityUploadURL();
+  const putResponse = await fetch(uploadURL, {
+    method: "PUT",
+    headers: { "Content-Type": "image/png" },
+    body: new Uint8Array(buffer),
+  });
+  if (!putResponse.ok) {
+    throw new Error(`Upload failed with status ${putResponse.status}`);
+  }
+  return objectStorageService.normalizeObjectEntityPath(uploadURL);
+}
 
 function slugify(name: string): string {
   return name
@@ -320,6 +351,120 @@ router.patch(
       .where(eq(compendiumEntriesTable.id, row.id))
       .returning();
     res.json(UpdateCompendiumEntryResponse.parse(toApiEntry(updated)));
+  },
+);
+
+router.post(
+  "/compendium/:category/:entryId/image",
+  async (req, res): Promise<void> => {
+    const userId = currentUserId(req);
+    await provisionUser(userId);
+    const params = GenerateCompendiumEntryImageParams.safeParse(req.params);
+    if (!params.success) {
+      res.status(400).json({ error: params.error.message });
+      return;
+    }
+    const parsedBody = GenerateCompendiumEntryImageBody.safeParse(
+      req.body ?? {},
+    );
+    if (!parsedBody.success) {
+      res.status(400).json({ error: parsedBody.error.message });
+      return;
+    }
+    const { category, entryId } = params.data;
+    if (!isCompendiumCategory(category)) {
+      res.status(400).json({ error: `Unknown category "${category}"` });
+      return;
+    }
+
+    // Resolve the source entry: either a read-only SRD entry (which we copy
+    // into homebrew to carry the art) or an existing homebrew entry the
+    // requesting user owns.
+    const srd = getSrdEntry(category, entryId);
+    let homebrew: CompendiumEntryRow | undefined;
+    if (!srd) {
+      const [row] = await db
+        .select()
+        .from(compendiumEntriesTable)
+        .where(eq(compendiumEntriesTable.id, entryId));
+      if (!row || row.userId !== userId || row.category !== category) {
+        res.status(404).json({ error: "Compendium entry not found" });
+        return;
+      }
+      homebrew = row;
+    }
+
+    const name = srd ? srd.name : homebrew!.name;
+    const summary = srd ? srd.summary : homebrew!.data?.summary;
+    const description =
+      parsedBody.data.description?.trim() ||
+      [name, typeof summary === "string" ? summary : null]
+        .filter(Boolean)
+        .join(". ");
+
+    let buffer: Buffer;
+    try {
+      buffer = await generateImageBuffer(
+        buildItemArtPrompt(description),
+        "1024x1024",
+      );
+    } catch (err) {
+      const { status, message } = aiErrorResponse(err);
+      res.status(status).json({ error: message });
+      return;
+    }
+
+    let objectPath: string;
+    try {
+      objectPath = await uploadImageBuffer(buffer);
+    } catch (err) {
+      req.log.error({ err }, "Failed to store compendium entry image");
+      res.status(502).json({
+        error: "The image was generated but could not be saved.",
+      });
+      return;
+    }
+
+    if (srd) {
+      // SRD entries are immutable, so persist a homebrew copy that carries the
+      // generated art plus the entry's facet fields.
+      const data: Record<string, unknown> = { ...(srd.data ?? {}) };
+      if (srd.summary != null) data.summary = srd.summary;
+      if (srd.level != null) data.level = srd.level;
+      if (srd.school != null) data.school = srd.school;
+      if (srd.classes != null) data.classes = srd.classes;
+      if (srd.challengeRating != null)
+        data.challengeRating = srd.challengeRating;
+      if (srd.monsterType != null) data.monsterType = srd.monsterType;
+      if (srd.rarity != null) data.rarity = srd.rarity;
+      data.imageUrl = objectPath;
+      const [row] = await db
+        .insert(compendiumEntriesTable)
+        .values({
+          userId,
+          sessionId: null,
+          category,
+          name: srd.name,
+          slug: slugify(srd.name),
+          data: normalizeCompendiumData(category, srd.name, data),
+        })
+        .returning();
+      res
+        .status(201)
+        .json(GenerateCompendiumEntryImageResponse.parse(toApiEntry(row)));
+      return;
+    }
+
+    const data: Record<string, unknown> = {
+      ...(homebrew!.data ?? {}),
+      imageUrl: objectPath,
+    };
+    const [updated] = await db
+      .update(compendiumEntriesTable)
+      .set({ data: normalizeCompendiumData(category, homebrew!.name, data) })
+      .where(eq(compendiumEntriesTable.id, homebrew!.id))
+      .returning();
+    res.json(GenerateCompendiumEntryImageResponse.parse(toApiEntry(updated)));
   },
 );
 

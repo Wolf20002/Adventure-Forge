@@ -1,6 +1,7 @@
 import type { CompendiumEntry } from "@workspace/api-client-react";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { ArtThumb } from "@/components/art-thumb";
 
 type Data = Record<string, unknown>;
 
@@ -285,6 +286,7 @@ function GenericDetail({ data }: { data: Data }) {
     "challengeRating",
     "monsterType",
     "rarity",
+    "imageUrl",
   ]);
   return (
     <div className="space-y-4">
@@ -327,7 +329,17 @@ function GenericDetail({ data }: { data: Data }) {
   );
 }
 
-export function EntryDetail({ entry }: { entry: CompendiumEntry }) {
+export function EntryDetail({
+  entry,
+  art,
+}: {
+  entry: CompendiumEntry;
+  art?: {
+    url?: string | null;
+    pending: boolean;
+    onGenerate: () => void;
+  };
+}) {
   const data = (entry.data ?? {}) as Data;
   let body: React.ReactNode;
   if (entry.category === "spells") body = <SpellDetail data={data} />;
@@ -367,6 +379,21 @@ export function EntryDetail({ entry }: { entry: CompendiumEntry }) {
         )}
         {entry.rarity && <Badge variant="outline">{entry.rarity}</Badge>}
       </div>
+      {art && (
+        <div className="flex items-start gap-3">
+          <ArtThumb
+            url={art.url}
+            pending={art.pending}
+            onGenerate={art.onGenerate}
+            label="art"
+          />
+          <p className="text-xs text-muted-foreground">
+            {entry.source === "homebrew"
+              ? "AI art is saved with this item."
+              : "Generating art creates an editable homebrew copy of this item."}
+          </p>
+        </div>
+      )}
       {body}
     </div>
   );

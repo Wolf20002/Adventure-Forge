@@ -18,6 +18,7 @@ export type SettlementNpc = {
   race: string;
   role: string;
   description: string;
+  portraitUrl?: string | null;
 };
 
 export type SettlementLocation = {

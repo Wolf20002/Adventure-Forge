@@ -200,6 +200,7 @@ export function toApiNpc(row: NpcRow) {
     services: row.services ?? [],
     source: row.source as "manual" | "chat" | "homebrew",
     locationKeyword: row.locationKeyword,
+    portraitUrl: row.portraitUrl ?? null,
     createdAt: row.createdAt.toISOString(),
   };
 }

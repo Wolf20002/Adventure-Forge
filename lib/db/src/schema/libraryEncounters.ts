@@ -11,6 +11,7 @@ export type EncounterMonster = {
   name: string;
   challengeRating: string;
   count: number;
+  artUrl?: string;
 };
 
 export type EncounterLootItem = {

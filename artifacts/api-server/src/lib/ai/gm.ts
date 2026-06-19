@@ -29,6 +29,7 @@ export type EncounterMonster = {
   name: string;
   challengeRating: string;
   count: number;
+  artUrl?: string;
 };
 
 export type EncounterLootItem = {
@@ -390,6 +391,33 @@ export function buildPortraitPrompt(description: string): string {
   return `A high quality fantasy character portrait for a Dungeons & Dragons character. ${description}. Painterly digital art, head and shoulders framing, dramatic lighting, neutral background. No text, no watermark, no border.`;
 }
 
+export type GeneratedMagicItem = {
+  name: string;
+  itemType: string;
+  rarity: string;
+  requiresAttunement: boolean;
+  attunement: string;
+  properties: string[];
+  description: string;
+};
+
+const MAGIC_ITEM_SYSTEM = `You are a Dungeons & Dragons 5th Edition magic item designer. Design a single balanced magic item or weapon. Respond ONLY with a JSON object of the exact shape:
+{"name":string,"itemType":string,"rarity":string,"requiresAttunement":boolean,"attunement":string,"properties":string[],"description":string}
+itemType is the item category such as "Weapon (longsword)", "Wondrous item", "Armor (plate)", "Ring", "Wand", "Staff", or "Potion". rarity is one of "Common","Uncommon","Rare","Very Rare","Legendary","Artifact". requiresAttunement is true if the item needs attunement. attunement is a short phrase describing the attunement requirement (e.g. "requires attunement by a spellcaster") or an empty string when requiresAttunement is false. properties is 2-5 short mechanical bullet points stating the item's powers, bonuses, charges, or activated abilities with concrete 5E rules (dice, save DCs, ranges, recharge). description is a single evocative paragraph covering the item's appearance and lore. Balance the item to the requested rarity. Do not use emoji.`;
+
+export function generateMagicItem(input: {
+  description: string;
+  rarity?: string;
+  level?: number;
+}) {
+  const lines = [`Description: ${input.description}`];
+  if (input.rarity) lines.push(`Desired rarity: ${input.rarity}`);
+  if (typeof input.level === "number") {
+    lines.push(`Intended party level: ${input.level}`);
+  }
+  return generateJson<GeneratedMagicItem>(MAGIC_ITEM_SYSTEM, lines.join("\n"));
+}
+
 export function buildTownImagePrompt(input: {
   name: string;
   size: string;
@@ -482,9 +510,14 @@ export function buildMapBackgroundPrompt(
 
 export function buildMonsterTokenPrompt(
   name: string,
-  appearance: string,
+  appearance?: string,
 ): string {
-  return `A top-down circular token for a Dungeons & Dragons creature: ${name}. ${appearance}. Overhead view looking straight down at the creature, centered, painterly digital art, vivid colors, plain dark background. No text, no watermark, no border, no grid.`;
+  const detail = appearance && appearance.trim() ? `${appearance.trim()}. ` : "";
+  return `A top-down circular token for a Dungeons & Dragons creature: ${name}. ${detail}Overhead view looking straight down at the creature, centered, painterly digital art, vivid colors, plain dark background. No text, no watermark, no border, no grid.`;
+}
+
+export function buildItemArtPrompt(description: string): string {
+  return `A fantasy item illustration for a Dungeons & Dragons magic item or piece of equipment. ${description}. The single item shown centered on a plain neutral background, painterly digital art, rich detail, dramatic lighting. No text, no watermark, no border, no grid.`;
 }
 
 const LOCATION_KEYWORDS = [

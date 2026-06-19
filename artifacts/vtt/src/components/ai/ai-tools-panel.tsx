@@ -32,6 +32,7 @@ import {
   type Settlement,
 } from "@workspace/api-client-react";
 import { AssetImage } from "@/components/asset-image";
+import { ArtThumb } from "@/components/art-thumb";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -338,6 +339,7 @@ export type GeneratedNpc = {
   background: string;
   wares: { item: string; price: string }[];
   services: { service: string; cost: string }[];
+  portraitUrl?: string | null;
 };
 
 function NpcGenerator({ sessionId }: { sessionId: string }) {
@@ -620,6 +622,8 @@ export function SettlementNpcList({
   saveNpc,
   promote,
   promotingIndex,
+  onGeneratePortrait,
+  portraitPendingIndex,
 }: {
   npcs: GeneratedSettlement["npcs"];
   generateDetails: (
@@ -632,6 +636,8 @@ export function SettlementNpcList({
   ) => void;
   promote: (npc: GeneratedSettlement["npcs"][number], index: number) => void;
   promotingIndex: number | null;
+  onGeneratePortrait?: (index: number) => void;
+  portraitPendingIndex?: number | null;
 }) {
   const { toast } = useToast();
   const [expanded, setExpanded] = useState<Record<number, boolean>>({});
@@ -720,7 +726,17 @@ export function SettlementNpcList({
                     </div>
                   ) : details ? (
                     <div className="space-y-3">
-                      <NpcDetails npc={details} />
+                      <div className="flex items-start gap-3">
+                        {onGeneratePortrait && (
+                          <ArtThumb
+                            url={npc.portraitUrl}
+                            pending={portraitPendingIndex === i}
+                            onGenerate={() => onGeneratePortrait(i)}
+                            label="portrait"
+                          />
+                        )}
+                        <NpcDetails npc={details} />
+                      </div>
                       <div className="flex items-center justify-between gap-2 flex-wrap">
                         <span className="text-xs text-muted-foreground">
                           Viewing does not save this NPC.
@@ -928,7 +944,15 @@ function HpTracker({ index, max }: { index: number; max: number }) {
 }
 
 /** A collapsible monster card: reference, full stat block, and HP trackers. */
-function MonsterStatCard({ monster }: { monster: EncounterMonster }) {
+function MonsterStatCard({
+  monster,
+  onGenerateArt,
+  artPending,
+}: {
+  monster: EncounterMonster;
+  onGenerateArt?: () => void;
+  artPending?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const sb = monster.statBlock;
   return (
@@ -950,6 +974,20 @@ function MonsterStatCard({ monster }: { monster: EncounterMonster }) {
           CR {monster.challengeRating} ×{monster.count}
         </span>
       </button>
+      {onGenerateArt && (
+        <div className="flex items-center gap-3 px-3 py-2 border-t border-border">
+          <ArtThumb
+            url={monster.artUrl}
+            pending={!!artPending}
+            onGenerate={onGenerateArt}
+            label="token"
+          />
+          <p className="text-xs text-muted-foreground">
+            Token art is placed on the map when this monster is dropped onto the
+            board.
+          </p>
+        </div>
+      )}
       {open && (
         <div className="px-3 pb-3 pt-1 space-y-3 border-t border-border">
           {!sb ? (
@@ -1115,15 +1153,24 @@ function EncounterLootSection({ loot }: { loot: EncounterLoot }) {
 /** Shared rich body for a generated or saved encounter. */
 export function EncounterDetails({
   encounter,
+  onMonsterArt,
+  artPendingIndex,
 }: {
   encounter: GeneratedEncounter;
+  onMonsterArt?: (index: number) => void;
+  artPendingIndex?: number | null;
 }) {
   return (
     <>
       <p className="text-sm text-muted-foreground italic">{encounter.flavor}</p>
       <div className="space-y-2">
         {encounter.monsters.map((m, i) => (
-          <MonsterStatCard key={`${m.name}-${i}`} monster={m} />
+          <MonsterStatCard
+            key={`${m.name}-${i}`}
+            monster={m}
+            onGenerateArt={onMonsterArt ? () => onMonsterArt(i) : undefined}
+            artPending={artPendingIndex === i}
+          />
         ))}
       </div>
       <p className="text-sm">
@@ -1485,7 +1532,13 @@ export type GeneratedSettlement = {
   name: string;
   size: string;
   statistics: SettlementStatistics;
-  npcs: { name: string; race: string; role: string; description: string }[];
+  npcs: {
+    name: string;
+    race: string;
+    role: string;
+    description: string;
+    portraitUrl?: string | null;
+  }[];
   locations: { name: string; type: string; description: string }[];
   hooks: string[];
 };

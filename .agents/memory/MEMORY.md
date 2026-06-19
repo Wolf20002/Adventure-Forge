@@ -1,1 +1,1 @@
-- [Stored-asset image URLs](asset-url-resolution.md) — render stored paths (portraitUrl, map/town art) via resolveAssetUrl exactly once; components that resolve internally take the raw path.
+- [Orval codegen header emoji](orval-codegen-header-emoji.md) — orval's default generated-file header has a beer emoji; strip it via `output.override.header` (NOT `output.header`).

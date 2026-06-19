@@ -58,6 +58,14 @@ import {
   type GeneratedQuest,
   type GeneratedPuzzle,
   type Settlement,
+  useGenerateArt,
+  useGenerateMagicItem,
+  useGenerateLibraryNpcPortrait,
+  useGenerateSettlementNpcPortrait,
+  useGenerateEncounterMonsterArt,
+  useCreateCompendiumEntry,
+  getListCompendiumQueryKey,
+  type GeneratedMagicItem,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -90,7 +98,9 @@ import {
   Puzzle as PuzzleIcon,
   ChevronDown,
   ChevronRight,
+  Wand2,
 } from "lucide-react";
+import { ArtThumb } from "@/components/art-thumb";
 import {
   aiErrorMessage,
   NpcDetails,
@@ -144,7 +154,8 @@ type Section =
   | "traps"
   | "tables"
   | "quests"
-  | "puzzles";
+  | "puzzles"
+  | "items";
 
 export function DmToolsPanel() {
   const [section, setSection] = useState<Section>("npc");
@@ -160,6 +171,7 @@ export function DmToolsPanel() {
     { key: "tables", label: "Tables", icon: Dices },
     { key: "quests", label: "Quests", icon: ScrollText },
     { key: "puzzles", label: "Puzzles", icon: PuzzleIcon },
+    { key: "items", label: "Magic Items", icon: Wand2 },
   ];
 
   return (
@@ -190,6 +202,7 @@ export function DmToolsPanel() {
         {section === "tables" && <TableGenerator />}
         {section === "quests" && <QuestGenerator />}
         {section === "puzzles" && <PuzzleGenerator />}
+        {section === "items" && <MagicItemGenerator />}
       </div>
     </div>
   );
@@ -206,6 +219,8 @@ function NpcGenerator() {
   const generate = useGenerateLibraryNpc();
   const save = useSaveLibraryNpc();
   const remove = useDeleteLibraryNpc();
+  const draftArt = useGenerateArt();
+  const portrait = useGenerateLibraryNpcPortrait();
 
   const [prompt, setPrompt] = useState("");
   const [locationType, setLocationType] = useState("");
@@ -254,6 +269,28 @@ function NpcGenerator() {
           setDraft(null);
           invalidate();
         },
+      },
+    );
+  };
+
+  const handleDraftPortrait = () => {
+    if (!draft) return;
+    draftArt.mutate(
+      {
+        data: {
+          kind: "portrait",
+          subject: `${draft.name}, a ${draft.race} ${draft.role}. ${draft.personality}`,
+        },
+      },
+      {
+        onSuccess: (res) =>
+          setDraft((prev) => (prev ? { ...prev, portraitUrl: res.url } : prev)),
+        onError: (err) =>
+          toast({
+            title: "Could not generate portrait",
+            description: aiErrorMessage(err),
+            variant: "destructive",
+          }),
       },
     );
   };
@@ -318,7 +355,15 @@ function NpcGenerator() {
       {draft && (
         <div className="bg-primary/5 border border-primary/30 rounded-xl p-5 shadow-sm space-y-3">
           <div className="flex items-start justify-between gap-2">
-            <NpcDetails npc={draft} />
+            <div className="flex items-start gap-3 min-w-0">
+              <ArtThumb
+                url={draft.portraitUrl}
+                pending={draftArt.isPending}
+                onGenerate={handleDraftPortrait}
+                label="portrait"
+              />
+              <NpcDetails npc={draft} />
+            </div>
             <div className="flex flex-col gap-2 shrink-0">
               <Button
                 size="sm"
@@ -350,7 +395,30 @@ function NpcGenerator() {
             key={npc.id}
             className="bg-card border border-border rounded-xl p-4 shadow-sm flex items-start justify-between gap-2"
           >
-            <NpcDetails npc={npc as GeneratedNpc} source={npc.source} />
+            <div className="flex items-start gap-3 min-w-0">
+              <ArtThumb
+                url={npc.portraitUrl}
+                pending={
+                  portrait.isPending && portrait.variables?.npcId === npc.id
+                }
+                onGenerate={() =>
+                  portrait.mutate(
+                    { npcId: npc.id },
+                    {
+                      onSuccess: invalidate,
+                      onError: (err) =>
+                        toast({
+                          title: "Could not generate portrait",
+                          description: aiErrorMessage(err),
+                          variant: "destructive",
+                        }),
+                    },
+                  )
+                }
+                label="portrait"
+              />
+              <NpcDetails npc={npc as GeneratedNpc} source={npc.source} />
+            </div>
             <Button
               variant="ghost"
               size="icon"
@@ -379,6 +447,9 @@ function EncounterGenerator() {
   const generate = useGenerateLibraryEncounter();
   const save = useSaveLibraryEncounter();
   const remove = useDeleteLibraryEncounter();
+  const draftMonsterArt = useGenerateArt();
+  const monsterArt = useGenerateEncounterMonsterArt();
+  const [draftArtIndex, setDraftArtIndex] = useState<number | null>(null);
 
   const [partyLevel, setPartyLevel] = useState("3");
   const [partySize, setPartySize] = useState("4");
@@ -437,6 +508,42 @@ function EncounterGenerator() {
           setResult(null);
           invalidate();
         },
+      },
+    );
+  };
+
+  const handleDraftMonsterArt = (index: number) => {
+    if (!result) return;
+    const monster = result.monsters[index];
+    setDraftArtIndex(index);
+    draftMonsterArt.mutate(
+      {
+        data: {
+          kind: "token",
+          subject: monster.statBlock
+            ? `${monster.name}, a ${monster.statBlock.size} ${monster.statBlock.type}`
+            : monster.name,
+        },
+      },
+      {
+        onSuccess: (res) =>
+          setResult((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  monsters: prev.monsters.map((m, i) =>
+                    i === index ? { ...m, artUrl: res.url } : m,
+                  ),
+                }
+              : prev,
+          ),
+        onError: (err) =>
+          toast({
+            title: "Could not generate token art",
+            description: aiErrorMessage(err),
+            variant: "destructive",
+          }),
+        onSettled: () => setDraftArtIndex(null),
       },
     );
   };
@@ -538,7 +645,11 @@ function EncounterGenerator() {
               </Button>
             </div>
           </div>
-          <EncounterDetails encounter={result} />
+          <EncounterDetails
+            encounter={result}
+            onMonsterArt={handleDraftMonsterArt}
+            artPendingIndex={draftArtIndex}
+          />
         </div>
       )}
 
@@ -577,10 +688,263 @@ function EncounterGenerator() {
                 </Button>
               </div>
             </div>
-            <EncounterDetails encounter={enc as GeneratedEncounter} />
+            <EncounterDetails
+              encounter={enc as GeneratedEncounter}
+              onMonsterArt={(index) =>
+                monsterArt.mutate(
+                  { encounterId: enc.id, monsterIndex: index },
+                  {
+                    onSuccess: invalidate,
+                    onError: (err) =>
+                      toast({
+                        title: "Could not generate token art",
+                        description: aiErrorMessage(err),
+                        variant: "destructive",
+                      }),
+                  },
+                )
+              }
+              artPendingIndex={
+                monsterArt.isPending &&
+                monsterArt.variables?.encounterId === enc.id
+                  ? (monsterArt.variables?.monsterIndex ?? null)
+                  : null
+              }
+            />
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+// --- Magic item forge (saves to homebrew compendium) ---------------------
+
+const MAGIC_ITEM_RARITIES = [
+  "common",
+  "uncommon",
+  "rare",
+  "very rare",
+  "legendary",
+  "artifact",
+];
+
+function MagicItemGenerator() {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const generate = useGenerateMagicItem();
+  const art = useGenerateArt();
+  const save = useCreateCompendiumEntry();
+
+  const [description, setDescription] = useState("");
+  const [rarity, setRarity] = useState("auto");
+  const [level, setLevel] = useState("");
+  const [draft, setDraft] = useState<GeneratedMagicItem | null>(null);
+  const [artUrl, setArtUrl] = useState<string | null>(null);
+
+  const handleGenerate = () => {
+    if (!description.trim()) return;
+    generate.mutate(
+      {
+        data: {
+          description,
+          rarity: rarity === "auto" ? undefined : rarity,
+          level: level ? parseInt(level, 10) || undefined : undefined,
+        },
+      },
+      {
+        onSuccess: (item) => {
+          setDraft(item);
+          setArtUrl(null);
+        },
+        onError: (err) =>
+          toast({
+            title: "Could not forge magic item",
+            description: aiErrorMessage(err),
+            variant: "destructive",
+          }),
+      },
+    );
+  };
+
+  const handleArt = () => {
+    if (!draft) return;
+    art.mutate(
+      {
+        data: { kind: "item", subject: `${draft.name}. ${draft.description}` },
+      },
+      {
+        onSuccess: (res) => setArtUrl(res.url),
+        onError: (err) =>
+          toast({
+            title: "Could not generate item art",
+            description: aiErrorMessage(err),
+            variant: "destructive",
+          }),
+      },
+    );
+  };
+
+  const handleSave = () => {
+    if (!draft) return;
+    save.mutate(
+      {
+        category: "magic-items",
+        data: {
+          name: draft.name,
+          summary: `${draft.rarity} ${draft.itemType}`.trim(),
+          rarity: draft.rarity,
+          data: {
+            itemType: draft.itemType,
+            rarity: draft.rarity,
+            requiresAttunement: draft.requiresAttunement,
+            attunement: draft.attunement,
+            properties: draft.properties,
+            desc: [draft.description],
+            ...(artUrl ? { imageUrl: artUrl } : {}),
+          },
+        },
+      },
+      {
+        onSuccess: () => {
+          toast({ title: `${draft.name} saved to the homebrew compendium` });
+          setDraft(null);
+          setArtUrl(null);
+          setDescription("");
+          queryClient.invalidateQueries({
+            queryKey: getListCompendiumQueryKey("magic-items"),
+          });
+        },
+        onError: (err) =>
+          toast({
+            title: "Could not save magic item",
+            description: aiErrorMessage(err),
+            variant: "destructive",
+          }),
+      },
+    );
+  };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-xl font-serif font-semibold flex items-center gap-2">
+          <Wand2 className="w-5 h-5 text-primary" /> Magic Item Forge
+        </h2>
+        <p className="text-sm text-muted-foreground mt-1">
+          Describe a magic item or weapon and forge a fully statted entry for
+          your homebrew compendium.
+        </p>
+      </div>
+
+      <div className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-4">
+        <div className="space-y-2">
+          <Label>Description</Label>
+          <Textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="e.g. A blade of black glass that drinks the light around it"
+            rows={3}
+          />
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label>Rarity (optional)</Label>
+            <Select value={rarity} onValueChange={setRarity}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="auto">Let the AI decide</SelectItem>
+                {MAGIC_ITEM_RARITIES.map((r) => (
+                  <SelectItem key={r} value={r} className="capitalize">
+                    {r}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label>Item level (optional)</Label>
+            <Input
+              type="number"
+              value={level}
+              onChange={(e) => setLevel(e.target.value)}
+              placeholder="e.g. 5"
+            />
+          </div>
+        </div>
+        <Button
+          onClick={handleGenerate}
+          disabled={generate.isPending || !description.trim()}
+          className="gap-2"
+        >
+          {generate.isPending ? (
+            <Loader2 className="w-4 h-4 animate-spin" />
+          ) : (
+            <Sparkles className="w-4 h-4" />
+          )}
+          Forge Item
+        </Button>
+      </div>
+
+      {draft && (
+        <div className="bg-primary/5 border border-primary/30 rounded-xl p-5 shadow-sm space-y-4">
+          <div className="flex items-start gap-4">
+            <ArtThumb
+              url={artUrl}
+              pending={art.isPending}
+              onGenerate={handleArt}
+              label="art"
+            />
+            <div className="space-y-2 min-w-0 flex-1">
+              <div className="flex items-baseline gap-2 flex-wrap">
+                <h3 className="font-serif font-bold text-lg">{draft.name}</h3>
+                <span className="text-xs font-mono bg-muted px-1.5 py-0.5 rounded capitalize">
+                  {draft.rarity}
+                </span>
+                <span className="text-sm text-muted-foreground">
+                  {draft.itemType}
+                </span>
+              </div>
+              {draft.requiresAttunement && (
+                <p className="text-xs text-muted-foreground">
+                  Requires attunement
+                  {draft.attunement ? ` ${draft.attunement}` : ""}
+                </p>
+              )}
+              {draft.properties.length > 0 && (
+                <ul className="list-disc list-inside text-sm space-y-0.5">
+                  {draft.properties.map((p, i) => (
+                    <li key={i}>{p}</li>
+                  ))}
+                </ul>
+              )}
+              <p className="text-sm whitespace-pre-wrap">{draft.description}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              onClick={handleSave}
+              disabled={save.isPending}
+              className="gap-1"
+            >
+              <Save className="w-3.5 h-3.5" /> Save to compendium
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                setDraft(null);
+                setArtUrl(null);
+              }}
+            >
+              Discard
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -986,6 +1350,7 @@ function LibrarySettlementCard({
       <div className={collapsed ? "hidden" : "space-y-4"}>
         <LibrarySettlementDetails
           settlement={settlement as GeneratedSettlement}
+          settlementId={settlement.id}
         />
         <SettlementArt settlement={settlement} />
       </div>
@@ -995,8 +1360,10 @@ function LibrarySettlementCard({
 
 function LibrarySettlementDetails({
   settlement,
+  settlementId,
 }: {
   settlement: GeneratedSettlement;
+  settlementId?: string;
 }) {
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -1004,6 +1371,7 @@ function LibrarySettlementDetails({
   const generateForView = useGenerateLibraryNpc();
   const generateLocation = useGenerateLibraryLocationDetail();
   const save = useSaveLibraryNpc();
+  const npcPortrait = useGenerateSettlementNpcPortrait();
   const [promotingIndex, setPromotingIndex] = useState<number | null>(null);
 
   const settlementContext = `${settlement.name} (${settlement.size})`;
@@ -1132,6 +1500,32 @@ function LibrarySettlementDetails({
           saveNpc={saveNpc}
           promote={promote}
           promotingIndex={promotingIndex}
+          onGeneratePortrait={
+            settlementId
+              ? (index) =>
+                  npcPortrait.mutate(
+                    { settlementId, npcIndex: index },
+                    {
+                      onSuccess: () =>
+                        queryClient.invalidateQueries({
+                          queryKey: getListLibrarySettlementsQueryKey(),
+                        }),
+                      onError: (err) =>
+                        toast({
+                          title: "Could not generate portrait",
+                          description: aiErrorMessage(err),
+                          variant: "destructive",
+                        }),
+                    },
+                  )
+              : undefined
+          }
+          portraitPendingIndex={
+            npcPortrait.isPending &&
+            npcPortrait.variables?.settlementId === settlementId
+              ? (npcPortrait.variables?.npcIndex ?? null)
+              : null
+          }
         />
       )}
 
