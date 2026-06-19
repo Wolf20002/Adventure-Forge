@@ -4,4 +4,5 @@
 
 export interface BackgroundResult {
   backstory: string;
+  name: string;
 }

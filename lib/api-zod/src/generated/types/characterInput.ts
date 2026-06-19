@@ -9,6 +9,7 @@ export interface CharacterInput {
   className: string;
   background: string;
   alignment?: string;
+  gender?: string;
   level?: number;
   strength: number;
   dexterity: number;

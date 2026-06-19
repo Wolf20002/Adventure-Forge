@@ -16,6 +16,8 @@ export interface Character {
   background: string;
   /** @nullable */
   alignment?: string | null;
+  /** @nullable */
+  gender?: string | null;
   level: number;
   strength: number;
   dexterity: number;

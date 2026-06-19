@@ -20,6 +20,7 @@ export const charactersTable = pgTable("characters", {
   subclass: text("subclass"),
   background: text("background").notNull(),
   alignment: text("alignment"),
+  gender: text("gender"),
   abilityScoreMethod: text("ability_score_method"),
   level: integer("level").notNull().default(1),
   strength: integer("strength").notNull().default(10),

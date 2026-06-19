@@ -411,18 +411,34 @@ export function generatePuzzle(input: {
 }
 
 const BACKGROUND_SYSTEM = `You are a Dungeons & Dragons character writer. Write an evocative character backstory. Respond ONLY with a JSON object of the exact shape:
-{"backstory":string}
-The backstory is 2-3 paragraphs separated by newlines. Match the requested tone. Do not use emoji.`;
+{"backstory":string,"name":string}
+The backstory is 2-3 paragraphs separated by newlines. Match the requested tone. The character's name and gender, when provided, must be honored: use the exact name given throughout the backstory and write it consistently with the stated gender. If no name is provided, invent a fitting fantasy name for this character. Always return the character's full name in the "name" field (the provided name verbatim if one was given, otherwise the one you invented). Do not use emoji.`;
 
 export function generateBackground(input: {
   race: string;
   className: string;
   personality: string;
   tone: string;
+  name?: string;
+  gender?: string;
 }) {
-  return generateJson<{ backstory: string }>(
+  const lines = [
+    `Race: ${input.race}`,
+    `Class: ${input.className}`,
+    `Personality: ${input.personality}`,
+    `Tone: ${input.tone}`,
+  ];
+  if (input.name && input.name.trim()) {
+    lines.push(`Name: ${input.name.trim()}`);
+  } else {
+    lines.push(`Name: (none provided — invent one)`);
+  }
+  if (input.gender && input.gender.trim()) {
+    lines.push(`Gender: ${input.gender.trim()}`);
+  }
+  return generateJson<{ backstory: string; name: string }>(
     BACKGROUND_SYSTEM,
-    `Race: ${input.race}\nClass: ${input.className}\nPersonality: ${input.personality}\nTone: ${input.tone}`,
+    lines.join("\n"),
   );
 }
 

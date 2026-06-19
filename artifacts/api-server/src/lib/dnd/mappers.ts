@@ -91,6 +91,7 @@ export function toApiCharacter(
     subclass: row.subclass,
     background: row.background,
     alignment: row.alignment,
+    gender: row.gender,
     abilityScoreMethod: row.abilityScoreMethod,
     level: row.level,
     strength: row.strength,

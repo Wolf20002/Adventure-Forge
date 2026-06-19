@@ -55,6 +55,7 @@ export const GetDashboardResponse = zod.object({
   "className": zod.string(),
   "background": zod.string(),
   "alignment": zod.string().nullish(),
+  "gender": zod.string().nullish(),
   "level": zod.number(),
   "strength": zod.number(),
   "dexterity": zod.number(),
@@ -278,6 +279,7 @@ export const ListSessionCharactersResponseItem = zod.object({
   "className": zod.string(),
   "background": zod.string(),
   "alignment": zod.string().nullish(),
+  "gender": zod.string().nullish(),
   "level": zod.number(),
   "strength": zod.number(),
   "dexterity": zod.number(),
@@ -423,6 +425,7 @@ export const ListCharactersResponseItem = zod.object({
   "className": zod.string(),
   "background": zod.string(),
   "alignment": zod.string().nullish(),
+  "gender": zod.string().nullish(),
   "level": zod.number(),
   "strength": zod.number(),
   "dexterity": zod.number(),
@@ -509,6 +512,7 @@ export const CreateCharacterBody = zod.object({
   "className": zod.string(),
   "background": zod.string(),
   "alignment": zod.string().optional(),
+  "gender": zod.string().optional(),
   "level": zod.number().default(createCharacterBodyLevelDefault),
   "strength": zod.number(),
   "dexterity": zod.number(),
@@ -548,6 +552,7 @@ export const GetCharacterResponse = zod.object({
   "className": zod.string(),
   "background": zod.string(),
   "alignment": zod.string().nullish(),
+  "gender": zod.string().nullish(),
   "level": zod.number(),
   "strength": zod.number(),
   "dexterity": zod.number(),
@@ -637,6 +642,7 @@ export const UpdateCharacterBody = zod.object({
   "className": zod.string().optional(),
   "background": zod.string().optional(),
   "alignment": zod.string().optional(),
+  "gender": zod.string().optional(),
   "level": zod.number().optional(),
   "strength": zod.number().optional(),
   "dexterity": zod.number().optional(),
@@ -671,6 +677,7 @@ export const UpdateCharacterResponse = zod.object({
   "className": zod.string(),
   "background": zod.string(),
   "alignment": zod.string().nullish(),
+  "gender": zod.string().nullish(),
   "level": zod.number(),
   "strength": zod.number(),
   "dexterity": zod.number(),
@@ -3825,11 +3832,14 @@ export const GenerateBackgroundBody = zod.object({
   "race": zod.string(),
   "className": zod.string(),
   "personality": zod.string(),
-  "tone": zod.string()
+  "tone": zod.string(),
+  "name": zod.string().optional(),
+  "gender": zod.string().optional()
 })
 
 export const GenerateBackgroundResponse = zod.object({
-  "backstory": zod.string()
+  "backstory": zod.string(),
+  "name": zod.string()
 })
 
 

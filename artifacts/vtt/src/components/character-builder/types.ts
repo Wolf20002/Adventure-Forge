@@ -11,6 +11,7 @@ export type BuildState = {
   subclass: string | null;
   background: string;
   alignment: string;
+  gender: string;
   level: number;
   abilityScoreMethod: AbilityScoreMethod;
   baseScores: Record<AbilityKey, number>;

@@ -24,6 +24,31 @@ const ABILITIES = [
   { key: "charisma", label: "Charisma", abbr: "CHA" },
 ];
 
+/**
+ * Distills a concise, appearance-focused portrait prompt from the saved
+ * character. Combines gender/race/class with a short snippet of the backstory
+ * instead of dumping the full text. Falls back to race + class + name when no
+ * backstory exists.
+ */
+function buildPortraitDescription(char: {
+  name: string;
+  race: string;
+  className: string;
+  gender?: string | null;
+  backstory?: string | null;
+}): string {
+  const genderPart = char.gender ? `${char.gender.toLowerCase()} ` : "";
+  const base = `A ${genderPart}${char.race} ${char.className} named ${char.name}`;
+  const story = char.backstory?.trim();
+  if (!story) return base;
+  const firstSentence = story.split(/(?<=[.!?])\s/)[0] ?? story;
+  const snippet =
+    firstSentence.length > 180
+      ? `${firstSentence.slice(0, 180).trim()}…`
+      : firstSentence;
+  return `${base}. ${snippet}`;
+}
+
 export function CharacterSheetPage({ id }: { id: string }) {
   const { data: char, isLoading } = useGetCharacter(id, { query: { enabled: !!id, queryKey: getGetCharacterQueryKey(id) } });
   const { data: inventory } = useListInventory(id, { query: { enabled: !!id, queryKey: getListInventoryQueryKey(id) } });
@@ -82,6 +107,11 @@ export function CharacterSheetPage({ id }: { id: string }) {
         queryClient.invalidateQueries({ queryKey: getListInventoryQueryKey(id) });
       }
     });
+  };
+
+  const openPortraitDialog = () => {
+    if (char) setPortraitPrompt(buildPortraitDescription(char));
+    setIsPortraitOpen(true);
   };
 
   const handleGeneratePortrait = () => {
@@ -149,7 +179,7 @@ export function CharacterSheetPage({ id }: { id: string }) {
         <div className="flex gap-4 items-center">
           <button
             type="button"
-            onClick={() => (char.portraitUrl ? setIsPortraitViewerOpen(true) : setIsPortraitOpen(true))}
+            onClick={() => (char.portraitUrl ? setIsPortraitViewerOpen(true) : openPortraitDialog())}
             className="group w-20 h-20 rounded-xl bg-muted border-2 border-primary/20 overflow-hidden flex-shrink-0 relative"
             title={char.portraitUrl ? "View portrait" : "Generate portrait"}
           >
@@ -178,7 +208,7 @@ export function CharacterSheetPage({ id }: { id: string }) {
                 size="sm"
                 variant="outline"
                 className="gap-1.5 h-7 text-xs"
-                onClick={() => setIsPortraitOpen(true)}
+                onClick={openPortraitDialog}
               >
                 <Sparkles className="w-3.5 h-3.5" /> {char.portraitUrl ? "Regenerate" : "Portrait"}
               </Button>
@@ -222,11 +252,12 @@ export function CharacterSheetPage({ id }: { id: string }) {
             <DialogHeader>
               <DialogTitle>Generate Portrait</DialogTitle>
               <DialogDescription>
-                Describe your character's appearance, or leave blank to use their race and class.
+                We've drafted a description from your character's story — tweak it
+                or use it as-is, then generate.
               </DialogDescription>
             </DialogHeader>
             <div className="py-2 space-y-2">
-              <Label>Description (optional)</Label>
+              <Label>Description</Label>
               <Input
                 value={portraitPrompt}
                 onChange={(e) => setPortraitPrompt(e.target.value)}
@@ -253,7 +284,7 @@ export function CharacterSheetPage({ id }: { id: string }) {
           alt={char.name}
           onRegenerate={() => {
             setIsPortraitViewerOpen(false);
-            setIsPortraitOpen(true);
+            openPortraitDialog();
           }}
         />
 

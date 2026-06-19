@@ -7,4 +7,6 @@ export interface BackgroundGenerateInput {
   className: string;
   personality: string;
   tone: string;
+  name?: string;
+  gender?: string;
 }

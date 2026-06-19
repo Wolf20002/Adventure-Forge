@@ -3181,6 +3181,8 @@ components:
           type: string
         alignment:
           type: ["string", "null"]
+        gender:
+          type: ["string", "null"]
         level:
           type: integer
         strength:
@@ -3389,6 +3391,8 @@ components:
         background:
           type: string
         alignment:
+          type: string
+        gender:
           type: string
         level:
           type: integer
@@ -3780,6 +3784,8 @@ components:
         background:
           type: string
         alignment:
+          type: string
+        gender:
           type: string
         level:
           type: integer
@@ -5245,11 +5251,17 @@ components:
           type: string
         tone:
           type: string
+        name:
+          type: string
+        gender:
+          type: string
     BackgroundResult:
       type: object
-      required: [backstory]
+      required: [backstory, name]
       properties:
         backstory:
+          type: string
+        name:
           type: string
     PortraitGenerateInput:
       type: object

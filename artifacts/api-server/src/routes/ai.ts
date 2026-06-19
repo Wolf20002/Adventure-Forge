@@ -1011,6 +1011,8 @@ router.post(
         className: parsed.data.className,
         personality: parsed.data.personality,
         tone: parsed.data.tone,
+        name: parsed.data.name,
+        gender: parsed.data.gender,
       });
       res.json(GenerateBackgroundResponse.parse(result));
     } catch (err) {

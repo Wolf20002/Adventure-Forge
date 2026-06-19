@@ -79,6 +79,8 @@ const ALIGNMENTS = [
   "Chaotic Evil",
 ];
 
+const GENDERS = ["Male", "Female", "Nonbinary", "Other"];
+
 const initialBuild: BuildState = {
   name: "",
   race: "",
@@ -87,6 +89,7 @@ const initialBuild: BuildState = {
   subclass: null,
   background: "",
   alignment: "",
+  gender: "",
   level: 1,
   abilityScoreMethod: "standard-array",
   baseScores: {
@@ -251,6 +254,7 @@ export function CharacterCreatorPage() {
 
   const handleGenerateBackground = () => {
     if (!build.race || !build.className) return;
+    const hadName = !!build.name.trim();
     generateBackground.mutate(
       {
         data: {
@@ -258,11 +262,16 @@ export function CharacterCreatorPage() {
           className: build.className,
           personality: build.background || build.alignment || "",
           tone: build.alignment || "heroic",
+          name: build.name.trim() || undefined,
+          gender: build.gender || undefined,
         },
       },
       {
         onSuccess: (result) => {
-          update({ backstory: result.backstory });
+          update({
+            backstory: result.backstory,
+            ...(hadName ? {} : { name: result.name }),
+          });
           toast({ title: "Backstory generated" });
         },
         onError: (err) => {
@@ -302,6 +311,7 @@ export function CharacterCreatorPage() {
           subclass: (subclassUnlocked ? build.subclass : null) ?? undefined,
           background: build.background,
           alignment: build.alignment,
+          gender: build.gender || undefined,
           abilityScoreMethod: build.abilityScoreMethod,
           level: build.level,
           strength: finals.strength,
@@ -491,6 +501,24 @@ export function CharacterCreatorPage() {
                       </Select>
                     </div>
                   )}
+                  <div className="space-y-2">
+                    <Label>Gender</Label>
+                    <Select
+                      value={build.gender}
+                      onValueChange={(v) => update({ gender: v })}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select Gender" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {GENDERS.map((g) => (
+                          <SelectItem key={g} value={g}>
+                            {g}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
                   <div className="space-y-2">
                     <Label>Alignment</Label>
                     <Select

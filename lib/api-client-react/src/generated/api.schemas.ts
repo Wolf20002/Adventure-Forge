@@ -117,6 +117,8 @@ export interface Character {
   background: string;
   /** @nullable */
   alignment?: string | null;
+  /** @nullable */
+  gender?: string | null;
   level: number;
   strength: number;
   dexterity: number;
@@ -251,6 +253,7 @@ export interface CharacterInput {
   className: string;
   background: string;
   alignment?: string;
+  gender?: string;
   level?: number;
   strength: number;
   dexterity: number;
@@ -506,6 +509,7 @@ export interface CharacterUpdate {
   className?: string;
   background?: string;
   alignment?: string;
+  gender?: string;
   level?: number;
   strength?: number;
   dexterity?: number;
@@ -1445,10 +1449,13 @@ export interface BackgroundGenerateInput {
   className: string;
   personality: string;
   tone: string;
+  name?: string;
+  gender?: string;
 }
 
 export interface BackgroundResult {
   backstory: string;
+  name: string;
 }
 
 export interface PortraitGenerateInput {
