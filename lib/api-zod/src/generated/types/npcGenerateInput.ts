@@ -8,4 +8,6 @@ export interface NpcGenerateInput {
   locationType?: string;
   partyLevel?: number;
   tone?: string;
+  /** When true, generation may draw the NPC's race and role from the available content pool (Official originals plus shared homebrew). Defaults to false, leaving output unchanged. */
+  includeHomebrew?: boolean;
 }

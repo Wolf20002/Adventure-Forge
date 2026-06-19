@@ -45,6 +45,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { useHomebrewPref } from "@/lib/use-homebrew-pref";
 import {
   Select,
   SelectContent,
@@ -300,6 +302,7 @@ function NpcGenerator() {
   const [locationType, setLocationType] = useState("");
   const [tone, setTone] = useState("");
   const [draft, setDraft] = useState<GeneratedNpc | null>(null);
+  const [includeHomebrew, setHomebrew] = useHomebrewPref();
 
   const invalidate = () =>
     queryClient.invalidateQueries({ queryKey: getListLibraryNpcsQueryKey() });
@@ -346,6 +349,7 @@ function NpcGenerator() {
           prompt,
           locationType: locationType || undefined,
           tone: tone || undefined,
+          includeHomebrew,
         },
       },
       {
@@ -439,6 +443,14 @@ function NpcGenerator() {
             />
           </div>
         </div>
+        <label className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer">
+          <Switch
+            checked={includeHomebrew}
+            onCheckedChange={setHomebrew}
+            aria-label="Include homebrew content"
+          />
+          Include homebrew content
+        </label>
         <Button
           onClick={handleGenerate}
           disabled={generate.isPending || !prompt.trim()}
@@ -1109,6 +1121,7 @@ function SettlementGenerator() {
   const [description, setDescription] = useState("");
   const [size, setSize] = useState<SettlementSize>("village");
   const [draft, setDraft] = useState<GeneratedSettlement | null>(null);
+  const [includeHomebrew, setHomebrew] = useHomebrewPref();
 
   const invalidate = () =>
     queryClient.invalidateQueries({
@@ -1148,7 +1161,7 @@ function SettlementGenerator() {
   const handleGenerate = () => {
     if (!description.trim()) return;
     generate.mutate(
-      { data: { description, size } },
+      { data: { description, size, includeHomebrew } },
       {
         onSuccess: (s) => setDraft(s as GeneratedSettlement),
         onError: (err) =>
@@ -1215,6 +1228,14 @@ function SettlementGenerator() {
             </SelectContent>
           </Select>
         </div>
+        <label className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer">
+          <Switch
+            checked={includeHomebrew}
+            onCheckedChange={setHomebrew}
+            aria-label="Include homebrew content"
+          />
+          Include homebrew content
+        </label>
         <Button
           onClick={handleGenerate}
           disabled={generate.isPending || !description.trim()}

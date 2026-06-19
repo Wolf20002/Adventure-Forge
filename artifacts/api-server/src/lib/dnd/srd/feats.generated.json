@@ -194,7 +194,9 @@
     "source": "original",
     "summary": "You cast spells reliably in the chaos of battle.",
     "data": {
-      "prerequisites": ["The ability to cast at least one spell"],
+      "prerequisites": [
+        "The ability to cast at least one spell"
+      ],
       "desc": [
         "You have practiced casting spells in the midst of combat. You gain the following benefits:",
         "- You have advantage on Constitution saving throws to maintain concentration on a spell when you take damage.",
@@ -215,6 +217,101 @@
         "- You learn two cantrips of your choice from that class's spell list.",
         "- You learn one 1st-level spell of your choice from that same list. You can cast it once at its lowest level, and you must finish a long rest before you can cast it this way again.",
         "- Your spellcasting ability for these spells depends on the class you chose: Charisma for bard, sorcerer, or warlock; Wisdom for cleric or druid; or Intelligence for wizard."
+      ]
+    }
+  },
+  {
+    "id": "great-weapon-master",
+    "category": "feats",
+    "name": "Great Weapon Master",
+    "source": "original",
+    "summary": "You strike with brutal, sweeping force.",
+    "data": {
+      "desc": [
+        "You have learned to put the weight of a heavy weapon behind your blows:",
+        "- On your turn, when you score a critical hit with a melee weapon or reduce a creature to 0 hit points, you can make one melee weapon attack as a bonus action.",
+        "- Before you make a melee attack with a heavy weapon you are proficient with, you can choose to take a -5 penalty to the attack roll for a +10 bonus to the damage."
+      ]
+    }
+  },
+  {
+    "id": "polearm-master",
+    "category": "feats",
+    "name": "Polearm Master",
+    "source": "original",
+    "summary": "You keep enemies at the end of your reach.",
+    "data": {
+      "desc": [
+        "You can keep your enemies at bay with reach weapons:",
+        "- When you take the Attack action with a glaive, halberd, quarterstaff, or spear, you can use a bonus action to make an attack with the opposite end for d4 bludgeoning damage.",
+        "- While wielding such a weapon, other creatures provoke an opportunity attack from you when they enter your reach."
+      ]
+    }
+  },
+  {
+    "id": "crossbow-expert",
+    "category": "feats",
+    "name": "Crossbow Expert",
+    "source": "original",
+    "summary": "You are a master of the crossbow.",
+    "data": {
+      "desc": [
+        "Thanks to extensive practice with the crossbow, you gain these benefits:",
+        "- You ignore the loading quality of crossbows with which you are proficient.",
+        "- Being within 5 feet of a hostile creature doesn't impose disadvantage on your ranged attack rolls.",
+        "- When you attack with a one-handed weapon, you can attack with a hand crossbow you are holding as a bonus action."
+      ]
+    }
+  },
+  {
+    "id": "dual-wielder",
+    "category": "feats",
+    "name": "Dual Wielder",
+    "source": "original",
+    "summary": "You master fighting with two weapons.",
+    "data": {
+      "desc": [
+        "You master fighting with two weapons, gaining the following benefits:",
+        "- You gain a +1 bonus to AC while wielding a separate melee weapon in each hand.",
+        "- You can use two-weapon fighting even when the one-handed melee weapons you are wielding aren't light.",
+        "- You can draw or stow two one-handed weapons when you would normally draw or stow only one."
+      ]
+    }
+  },
+  {
+    "id": "skilled",
+    "category": "feats",
+    "name": "Skilled",
+    "source": "original",
+    "summary": "You broaden your range of expertise.",
+    "data": {
+      "desc": [
+        "You gain proficiency in any combination of three skills or tools of your choice."
+      ]
+    }
+  },
+  {
+    "id": "defensive-duelist",
+    "category": "feats",
+    "name": "Defensive Duelist",
+    "source": "original",
+    "summary": "You can deftly parry incoming blows.",
+    "data": {
+      "desc": [
+        "When you are wielding a finesse weapon with which you are proficient and another creature hits you with a melee attack, you can use your reaction to add your proficiency bonus to your armor class for that attack, potentially causing the attack to miss you."
+      ]
+    }
+  },
+  {
+    "id": "charger",
+    "category": "feats",
+    "name": "Charger",
+    "source": "original",
+    "summary": "You turn a hard run into a devastating hit.",
+    "data": {
+      "desc": [
+        "When you use your action to Dash, you can use a bonus action to make one melee weapon attack or shove a creature.",
+        "- If you move at least 10 feet in a straight line immediately before this attack, you gain a +5 bonus to the attack's damage, or push the target up to 10 feet away."
       ]
     }
   }

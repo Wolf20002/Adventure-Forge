@@ -68,10 +68,43 @@ Ability scores are integers 1-20. challengeRating is a 5E CR string such as "0",
 disposition is the NPC's likely stance toward a typical adventuring party, inferred from their nature: "enemy" for hostile, criminal, or monstrous types (bandits, cultists, assassins, hostile beasts); "ally" for helpful, friendly, or service-oriented types (shopkeepers, healers, sympathetic townsfolk, patrons); "neutral" when the NPC is ambiguous, indifferent, or could go either way.
 wares is the goods this NPC sells to customers; services is the paid services they offer. Fill them ONLY when the NPC is a vendor or service provider, with entries appropriate to their role and location: a tavern keeper sells drinks/meals and offers a room for the night; a blacksmith sells weapons/armor and offers repairs; a healer offers healing/cures. Each price and cost is a realistic 5E coin value such as "5 sp", "2 gp", or "50 gp". If the NPC is not a merchant or service provider (e.g. a wandering hermit, a guard, a noble), return empty arrays for both wares and services rather than inventing any. Do not use emoji.`;
 
-export function generateNpc(prompt: string, context?: string) {
-  const user = context
+/**
+ * Optional pool of campaign content (Official originals + shared homebrew) that
+ * generation may draw on. Only supplied when the caller opted into homebrew; an
+ * undefined pool leaves prompts — and therefore output — unchanged.
+ */
+export type ContentPool = {
+  races?: string[];
+  classes?: string[];
+};
+
+function contentPoolNote(pool?: ContentPool): string {
+  if (!pool) return "";
+  const lines: string[] = [];
+  if (pool.races?.length) {
+    lines.push(`Available races to favor: ${pool.races.join(", ")}.`);
+  }
+  if (pool.classes?.length) {
+    lines.push(`Available classes/roles to favor: ${pool.classes.join(", ")}.`);
+  }
+  if (!lines.length) return "";
+  return (
+    "\nDraw races and roles from the campaign's available content when they " +
+    "suit the prompt (including homebrew/original options below); otherwise " +
+    "use any fitting 5E option.\n" +
+    lines.join("\n")
+  );
+}
+
+export function generateNpc(
+  prompt: string,
+  context?: string,
+  pool?: ContentPool,
+) {
+  const base = context
     ? `Prompt: ${prompt}\nContext: ${context}`
     : `Prompt: ${prompt}`;
+  const user = base + contentPoolNote(pool);
   return generateJson<GeneratedNpc>(NPC_SYSTEM, user);
 }
 
@@ -150,14 +183,17 @@ Scale EVERYTHING to the size category:
 - metropolis: population ~25,000+, ~8 NPCs, ~8 locations, complex layered government and districts, professional guard, powerful guilds, organized crime and political intrigue. Never describe it as a place where "everyone knows everyone".
 npcs are named figures with race, role, and a one-line description. locations are establishments and landmarks (taverns, temples, shops, guildhalls, districts) with a type and a one-line description. hooks is 2-4 short plot hooks rooted in this settlement, each one sentence. Use real 5E-flavored content appropriate to the size; do not give a hamlet a thieves' guild or many districts. Do not use emoji.`;
 
-export function generateSettlement(input: {
-  description: string;
-  size: string;
-}) {
-  return generateJson<GeneratedSettlement>(
-    SETTLEMENT_SYSTEM,
-    `Size: ${input.size}\nDescription: ${input.description}`,
-  );
+export function generateSettlement(
+  input: {
+    description: string;
+    size: string;
+  },
+  pool?: ContentPool,
+) {
+  const user =
+    `Size: ${input.size}\nDescription: ${input.description}` +
+    contentPoolNote(pool);
+  return generateJson<GeneratedSettlement>(SETTLEMENT_SYSTEM, user);
 }
 
 // --- Settlement location detail generator --------------------------------

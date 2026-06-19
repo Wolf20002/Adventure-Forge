@@ -11,7 +11,10 @@
         "Wood elves make their homes beneath ancient canopies, moving like a whisper of wind between the trees. Patient hunters and fierce guardians of the wild, they trust the rhythms of the forest over the bustle of cities. Their senses are honed to catch the snap of a distant twig or the shimmer of prey through the leaves."
       ],
       "abilityBonuses": [
-        { "ability": "WIS", "bonus": 1 }
+        {
+          "ability": "WIS",
+          "bonus": 1
+        }
       ],
       "racialTraits": [
         "Elf Weapon Training",
@@ -32,7 +35,10 @@
         "Umbral elves dwell in lightless caverns and twilight realms far from the sun, their eyes adapted to perceive in utter darkness. Generations underground have lent them an affinity for shadow magic and a wary, watchful temperament. They prize secrecy and cunning, and the brightest daylight leaves them dazzled."
       ],
       "abilityBonuses": [
-        { "ability": "CHA", "bonus": 1 }
+        {
+          "ability": "CHA",
+          "bonus": 1
+        }
       ],
       "racialTraits": [
         "Superior Darkvision",
@@ -53,7 +59,10 @@
         "Mountain dwarves are raised among the high peaks, hardened by thin air and heavy labor in deep mines and lofty strongholds. Broad-shouldered and stubbornly enduring, they wear armor as comfortably as a second skin and meet hardship with grim good humor."
       ],
       "abilityBonuses": [
-        { "ability": "STR", "bonus": 2 }
+        {
+          "ability": "STR",
+          "bonus": 2
+        }
       ],
       "racialTraits": [
         "Dwarven Armor Training"
@@ -72,7 +81,10 @@
         "Stout halflings are hardier than their kin, said to carry a trace of dwarven resilience in their blood. They shrug off toxins and tainted food that would fell others, and their cheerful stubbornness makes them steadfast companions on the longest roads."
       ],
       "abilityBonuses": [
-        { "ability": "CON", "bonus": 1 }
+        {
+          "ability": "CON",
+          "bonus": 1
+        }
       ],
       "racialTraits": [
         "Stout Resilience"
@@ -91,7 +103,10 @@
         "Forest gnomes are shy and elusive, hiding their tiny villages among root and bramble. They share a quiet kinship with small woodland creatures and weave minor illusions to mislead the curious and the dangerous alike."
       ],
       "abilityBonuses": [
-        { "ability": "DEX", "bonus": 1 }
+        {
+          "ability": "DEX",
+          "bonus": 1
+        }
       ],
       "racialTraits": [
         "Natural Illusionist",
@@ -111,7 +126,10 @@
         "Dragonborn of the metallic lineage trace their blood to the noble dragons of gold, silver, and bronze. Their scales gleam like polished coin, and their breath can scour foes or, with practice, shield allies from harm. They carry an instinctive sense of honor inherited from their ancestors."
       ],
       "abilityBonuses": [
-        { "ability": "WIS", "bonus": 1 }
+        {
+          "ability": "WIS",
+          "bonus": 1
+        }
       ],
       "racialTraits": [
         "Protective Breath",
@@ -131,11 +149,206 @@
         "Some tieflings carry the chaotic taint of the Abyss rather than the ordered cruelty of the Nine Hells. Their horns curl in wild, asymmetric spirals, and a feral spark of destructive magic smolders behind their eyes, harder to govern but fearsome when unleashed."
       ],
       "abilityBonuses": [
-        { "ability": "STR", "bonus": 1 }
+        {
+          "ability": "STR",
+          "bonus": 1
+        }
       ],
       "racialTraits": [
         "Abyssal Resistance",
         "Chaotic Surge"
+      ]
+    }
+  },
+  {
+    "id": "eladrin",
+    "category": "subraces",
+    "name": "Eladrin",
+    "source": "original",
+    "summary": "Elf subrace",
+    "data": {
+      "race": "Elf",
+      "desc": [
+        "Eladrin are elves touched by the ever-shifting Feywild, their temperament turning with the seasons as readily as autumn fades to winter. In a blink of fey magic they step from one place to another, trailing the colors of their current mood."
+      ],
+      "abilityBonuses": [
+        {
+          "ability": "CHA",
+          "bonus": 1
+        }
+      ],
+      "racialTraits": [
+        "Fey Step",
+        "Seasonal Mood",
+        "Elf Weapon Training"
+      ]
+    }
+  },
+  {
+    "id": "sea-elf",
+    "category": "subraces",
+    "name": "Sea Elf",
+    "source": "original",
+    "summary": "Elf subrace",
+    "data": {
+      "race": "Elf",
+      "desc": [
+        "Sea elves dwell amid coral reefs and sunken ruins, as at home in the crashing surf as any landwalker is on solid ground. They breathe water and air alike and speak with the creatures of the deep."
+      ],
+      "abilityBonuses": [
+        {
+          "ability": "CON",
+          "bonus": 1
+        }
+      ],
+      "racialTraits": [
+        "Sea Born",
+        "Child of the Sea",
+        "Friend of the Sea"
+      ]
+    }
+  },
+  {
+    "id": "gray-dwarf",
+    "category": "subraces",
+    "name": "Gray Dwarf",
+    "source": "original",
+    "summary": "Dwarf subrace",
+    "data": {
+      "race": "Dwarf",
+      "desc": [
+        "Hardened by generations in the lightless deep, gray dwarves are dour, watchful, and grimly self-reliant. Their eyes pierce the absolute dark of the underworld, and their minds resist the illusions that prey on lesser folk."
+      ],
+      "abilityBonuses": [
+        {
+          "ability": "STR",
+          "bonus": 1
+        }
+      ],
+      "racialTraits": [
+        "Superior Darkvision",
+        "Duergar Resilience",
+        "Stone Cunning"
+      ]
+    }
+  },
+  {
+    "id": "ghostwise-halfling",
+    "category": "subraces",
+    "name": "Ghostwise Halfling",
+    "source": "original",
+    "summary": "Halfling subrace",
+    "data": {
+      "race": "Halfling",
+      "desc": [
+        "Rare and reclusive, ghostwise halflings share their thoughts mind to mind, binding their close-knit clans without a spoken word. They trust the quiet wisdom of instinct over the noise of crowded roads."
+      ],
+      "abilityBonuses": [
+        {
+          "ability": "WIS",
+          "bonus": 1
+        }
+      ],
+      "racialTraits": [
+        "Silent Speech",
+        "Lucky",
+        "Brave"
+      ]
+    }
+  },
+  {
+    "id": "deep-gnome",
+    "category": "subraces",
+    "name": "Deep Gnome",
+    "source": "original",
+    "summary": "Gnome subrace",
+    "data": {
+      "race": "Gnome",
+      "desc": [
+        "Svirfneblin make their lives in the crushing dark of the deep earth, surviving by stealth, patience, and an uncanny knack for melting into stone. Suspicion is a survival trait this far below the sun."
+      ],
+      "abilityBonuses": [
+        {
+          "ability": "DEX",
+          "bonus": 1
+        }
+      ],
+      "racialTraits": [
+        "Superior Darkvision",
+        "Stone Camouflage",
+        "Gnome Cunning"
+      ]
+    }
+  },
+  {
+    "id": "chromatic-lineage",
+    "category": "subraces",
+    "name": "Chromatic Lineage",
+    "source": "original",
+    "summary": "Dragonborn subrace",
+    "data": {
+      "race": "Dragonborn",
+      "desc": [
+        "Dragonborn of chromatic blood carry the proud, predatory fire of acid, lightning, cold, fire, or poison in their veins. Their breath answers their fury, and few mistake their confidence for arrogance until it is too late."
+      ],
+      "abilityBonuses": [
+        {
+          "ability": "STR",
+          "bonus": 1
+        }
+      ],
+      "racialTraits": [
+        "Chromatic Ancestry",
+        "Breath Weapon",
+        "Draconic Resistance"
+      ]
+    }
+  },
+  {
+    "id": "infernal-bloodline",
+    "category": "subraces",
+    "name": "Infernal Bloodline",
+    "source": "original",
+    "summary": "Tiefling subrace",
+    "data": {
+      "race": "Tiefling",
+      "desc": [
+        "This tiefling lineage descends from the disciplined cruelty of the Nine Hells, granting a sharp mind for bargains and a cold resistance to flame. Their inherited magic whispers of contracts older than kingdoms."
+      ],
+      "abilityBonuses": [
+        {
+          "ability": "INT",
+          "bonus": 1
+        }
+      ],
+      "racialTraits": [
+        "Infernal Legacy",
+        "Hellish Resistance",
+        "Darkvision"
+      ]
+    }
+  },
+  {
+    "id": "protector-aasimar",
+    "category": "subraces",
+    "name": "Protector Aasimar",
+    "source": "original",
+    "summary": "Aasimar subrace",
+    "data": {
+      "race": "Aasimar",
+      "desc": [
+        "Charged by the powers of good to guard the weak, protector aasimar can unfurl spectral wings of light and strike down what preys on the innocent. The mantle is a duty as much as a gift."
+      ],
+      "abilityBonuses": [
+        {
+          "ability": "WIS",
+          "bonus": 1
+        }
+      ],
+      "racialTraits": [
+        "Radiant Soul",
+        "Celestial Resistance",
+        "Healing Hands"
       ]
     }
   }

@@ -86,6 +86,7 @@ import {
 import { ObjectStorageService } from "../lib/objectStorage";
 import { AiError } from "../lib/ai";
 import { emitToSession } from "../lib/socket";
+import { loadHomebrewContentPool } from "../lib/ai/contentPool";
 import {
   generateNpc,
   generateRecap,
@@ -316,9 +317,13 @@ router.post(
     if (parsed.data.tone) contextParts.push(`Tone: ${parsed.data.tone}`);
 
     try {
+      const pool = parsed.data.includeHomebrew
+        ? await loadHomebrewContentPool()
+        : undefined;
       const npc = await generateNpc(
         parsed.data.prompt,
         contextParts.join("\n") || undefined,
+        pool,
       );
       res.json(GenerateNpcResponse.parse(npc));
     } catch (err) {
@@ -616,10 +621,16 @@ router.post(
       return;
     }
     try {
-      const settlement = await generateSettlement({
-        description: parsed.data.description,
-        size: parsed.data.size,
-      });
+      const pool = parsed.data.includeHomebrew
+        ? await loadHomebrewContentPool()
+        : undefined;
+      const settlement = await generateSettlement(
+        {
+          description: parsed.data.description,
+          size: parsed.data.size,
+        },
+        pool,
+      );
       res.json(GenerateSettlementResponse.parse(settlement));
     } catch (err) {
       const { status, message } = aiErrorResponse(err);

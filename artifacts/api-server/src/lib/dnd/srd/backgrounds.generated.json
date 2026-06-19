@@ -6,8 +6,14 @@
     "source": "original",
     "summary": "Feature: Military Rank",
     "data": {
-      "skillProficiencies": ["Athletics", "Intimidation"],
-      "startingProficiencies": ["Skill: Athletics", "Skill: Intimidation"],
+      "skillProficiencies": [
+        "Athletics",
+        "Intimidation"
+      ],
+      "startingProficiencies": [
+        "Skill: Athletics",
+        "Skill: Intimidation"
+      ],
       "feature": {
         "name": "Military Rank",
         "desc": [
@@ -24,8 +30,14 @@
     "source": "original",
     "summary": "Feature: Criminal Contact",
     "data": {
-      "skillProficiencies": ["Deception", "Stealth"],
-      "startingProficiencies": ["Skill: Deception", "Skill: Stealth"],
+      "skillProficiencies": [
+        "Deception",
+        "Stealth"
+      ],
+      "startingProficiencies": [
+        "Skill: Deception",
+        "Skill: Stealth"
+      ],
       "feature": {
         "name": "Criminal Contact",
         "desc": [
@@ -42,8 +54,14 @@
     "source": "original",
     "summary": "Feature: Rustic Hospitality",
     "data": {
-      "skillProficiencies": ["Animal Handling", "Survival"],
-      "startingProficiencies": ["Skill: Animal Handling", "Skill: Survival"],
+      "skillProficiencies": [
+        "Animal Handling",
+        "Survival"
+      ],
+      "startingProficiencies": [
+        "Skill: Animal Handling",
+        "Skill: Survival"
+      ],
       "feature": {
         "name": "Rustic Hospitality",
         "desc": [
@@ -60,8 +78,14 @@
     "source": "original",
     "summary": "Feature: Position of Privilege",
     "data": {
-      "skillProficiencies": ["History", "Persuasion"],
-      "startingProficiencies": ["Skill: History", "Skill: Persuasion"],
+      "skillProficiencies": [
+        "History",
+        "Persuasion"
+      ],
+      "startingProficiencies": [
+        "Skill: History",
+        "Skill: Persuasion"
+      ],
       "feature": {
         "name": "Position of Privilege",
         "desc": [
@@ -78,8 +102,14 @@
     "source": "original",
     "summary": "Feature: Researcher",
     "data": {
-      "skillProficiencies": ["Arcana", "History"],
-      "startingProficiencies": ["Skill: Arcana", "Skill: History"],
+      "skillProficiencies": [
+        "Arcana",
+        "History"
+      ],
+      "startingProficiencies": [
+        "Skill: Arcana",
+        "Skill: History"
+      ],
       "feature": {
         "name": "Researcher",
         "desc": [
@@ -96,8 +126,14 @@
     "source": "original",
     "summary": "Feature: Wanderer",
     "data": {
-      "skillProficiencies": ["Athletics", "Survival"],
-      "startingProficiencies": ["Skill: Athletics", "Skill: Survival"],
+      "skillProficiencies": [
+        "Athletics",
+        "Survival"
+      ],
+      "startingProficiencies": [
+        "Skill: Athletics",
+        "Skill: Survival"
+      ],
       "feature": {
         "name": "Wanderer",
         "desc": [
@@ -114,8 +150,14 @@
     "source": "original",
     "summary": "Feature: By Popular Demand",
     "data": {
-      "skillProficiencies": ["Acrobatics", "Performance"],
-      "startingProficiencies": ["Skill: Acrobatics", "Skill: Performance"],
+      "skillProficiencies": [
+        "Acrobatics",
+        "Performance"
+      ],
+      "startingProficiencies": [
+        "Skill: Acrobatics",
+        "Skill: Performance"
+      ],
       "feature": {
         "name": "By Popular Demand",
         "desc": [
@@ -132,8 +174,14 @@
     "source": "original",
     "summary": "Feature: False Identity",
     "data": {
-      "skillProficiencies": ["Deception", "Sleight of Hand"],
-      "startingProficiencies": ["Skill: Deception", "Skill: Sleight of Hand"],
+      "skillProficiencies": [
+        "Deception",
+        "Sleight of Hand"
+      ],
+      "startingProficiencies": [
+        "Skill: Deception",
+        "Skill: Sleight of Hand"
+      ],
       "feature": {
         "name": "False Identity",
         "desc": [
@@ -150,8 +198,14 @@
     "source": "original",
     "summary": "Feature: Guild Membership",
     "data": {
-      "skillProficiencies": ["Insight", "Persuasion"],
-      "startingProficiencies": ["Skill: Insight", "Skill: Persuasion"],
+      "skillProficiencies": [
+        "Insight",
+        "Persuasion"
+      ],
+      "startingProficiencies": [
+        "Skill: Insight",
+        "Skill: Persuasion"
+      ],
       "feature": {
         "name": "Guild Membership",
         "desc": [
@@ -168,8 +222,14 @@
     "source": "original",
     "summary": "Feature: Discovery",
     "data": {
-      "skillProficiencies": ["Medicine", "Religion"],
-      "startingProficiencies": ["Skill: Medicine", "Skill: Religion"],
+      "skillProficiencies": [
+        "Medicine",
+        "Religion"
+      ],
+      "startingProficiencies": [
+        "Skill: Medicine",
+        "Skill: Religion"
+      ],
       "feature": {
         "name": "Discovery",
         "desc": [
@@ -186,8 +246,14 @@
     "source": "original",
     "summary": "Feature: Ship's Passage",
     "data": {
-      "skillProficiencies": ["Athletics", "Perception"],
-      "startingProficiencies": ["Skill: Athletics", "Skill: Perception"],
+      "skillProficiencies": [
+        "Athletics",
+        "Perception"
+      ],
+      "startingProficiencies": [
+        "Skill: Athletics",
+        "Skill: Perception"
+      ],
       "feature": {
         "name": "Ship's Passage",
         "desc": [
@@ -204,8 +270,14 @@
     "source": "original",
     "summary": "Feature: City Secrets",
     "data": {
-      "skillProficiencies": ["Sleight of Hand", "Stealth"],
-      "startingProficiencies": ["Skill: Sleight of Hand", "Skill: Stealth"],
+      "skillProficiencies": [
+        "Sleight of Hand",
+        "Stealth"
+      ],
+      "startingProficiencies": [
+        "Skill: Sleight of Hand",
+        "Skill: Stealth"
+      ],
       "feature": {
         "name": "City Secrets",
         "desc": [
@@ -213,6 +285,126 @@
         ]
       },
       "flavor": "You grew up on the streets with no one to rely on but yourself, learning to scrounge, hide, and survive in the cracks of a city that never noticed you."
+    }
+  },
+  {
+    "id": "far-traveler",
+    "category": "backgrounds",
+    "name": "Far Traveler",
+    "source": "original",
+    "summary": "Feature: All Eyes on You",
+    "data": {
+      "skillProficiencies": [
+        "Insight",
+        "Perception"
+      ],
+      "startingProficiencies": [
+        "Skill: Insight",
+        "Skill: Perception"
+      ],
+      "feature": {
+        "name": "All Eyes on You",
+        "desc": [
+          "Your unfamiliar dress, customs, and manner draw constant attention. People are curious and eager to host a visitor from so distant a land, granting you audiences and small kindnesses that locals would never receive."
+        ]
+      },
+      "flavor": "You hail from a place so remote that few have ever heard of it, and you carry its customs and curiosities with you like a second skin."
+    }
+  },
+  {
+    "id": "city-watch",
+    "category": "backgrounds",
+    "name": "City Watch",
+    "source": "original",
+    "summary": "Feature: Watcher's Eye",
+    "data": {
+      "skillProficiencies": [
+        "Athletics",
+        "Insight"
+      ],
+      "startingProficiencies": [
+        "Skill: Athletics",
+        "Skill: Insight"
+      ],
+      "feature": {
+        "name": "Watcher's Eye",
+        "desc": [
+          "Your years walking a beat let you find the local guard wherever you go. You can secure shelter at a watch post, glean the criminal element of a district, and request a hearing with local authorities."
+        ]
+      },
+      "flavor": "You served to keep the peace in a teeming city, learning its alleys, its rackets, and the weary discipline of the watch."
+    }
+  },
+  {
+    "id": "faction-agent",
+    "category": "backgrounds",
+    "name": "Faction Agent",
+    "source": "original",
+    "summary": "Feature: Safe Haven",
+    "data": {
+      "skillProficiencies": [
+        "Insight",
+        "Persuasion"
+      ],
+      "startingProficiencies": [
+        "Skill: Insight",
+        "Skill: Persuasion"
+      ],
+      "feature": {
+        "name": "Safe Haven",
+        "desc": [
+          "As an agent of a far-reaching organization, you can call on its members for shelter, coded information, and quiet aid. Fellow agents will risk much to help one of their own complete a mission."
+        ]
+      },
+      "flavor": "You answer to a society, order, or cabal whose reach stretches across borders, gathering its secrets and advancing its agenda."
+    }
+  },
+  {
+    "id": "haunted-one",
+    "category": "backgrounds",
+    "name": "Haunted One",
+    "source": "original",
+    "summary": "Feature: Heart of Darkness",
+    "data": {
+      "skillProficiencies": [
+        "Arcana",
+        "Survival"
+      ],
+      "startingProficiencies": [
+        "Skill: Arcana",
+        "Skill: Survival"
+      ],
+      "feature": {
+        "name": "Heart of Darkness",
+        "desc": [
+          "Those who look into your eyes see a soul that has glimpsed terrible things. Common folk shy away, but they will offer you shelter and aid against the supernatural evil that haunts you, sensing you may be their only defense."
+        ]
+      },
+      "flavor": "A terrible encounter with darkness left a mark on your soul, and now a relentless dread drives you to confront what others flee."
+    }
+  },
+  {
+    "id": "knight-of-the-order",
+    "category": "backgrounds",
+    "name": "Knight of the Order",
+    "source": "original",
+    "summary": "Feature: Knightly Regard",
+    "data": {
+      "skillProficiencies": [
+        "Persuasion",
+        "Religion"
+      ],
+      "startingProficiencies": [
+        "Skill: Persuasion",
+        "Skill: Religion"
+      ],
+      "feature": {
+        "name": "Knightly Regard",
+        "desc": [
+          "The fellow members of your order, and those who respect it, recognize your status. You can rely on them for shelter, provisions, and the loyalty of squires or commoners who admire your cause."
+        ]
+      },
+      "flavor": "You swore yourself to a chivalric order bound by oaths of service, and you carry its ideals and obligations wherever you ride."
     }
   }
 ]

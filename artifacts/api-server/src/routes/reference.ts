@@ -20,10 +20,16 @@ import {
   type ReferenceSource,
 } from "../lib/dnd/referenceData";
 import {
-  CASTER_TYPE,
-  SPELLCASTING_ABILITY,
-  SUBCLASS_LEVEL,
+  casterTypeFor,
+  spellcastingAbilityFor,
+  subclassLevelFor,
 } from "../lib/dnd/rules";
+import {
+  slugify,
+  toRaceRef,
+  toClassRef,
+  toBackgroundRef,
+} from "../lib/dnd/content";
 import { currentUserId } from "../lib/auth";
 import {
   getOfficialEntries,
@@ -41,39 +47,6 @@ function parseSource(req: Request): ReferenceFilter {
 }
 
 const router: IRouter = Router();
-
-function slugify(name: string): string {
-  return name
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
-function str(v: unknown, fallback = ""): string {
-  return typeof v === "string" ? v : fallback;
-}
-
-function num(v: unknown, fallback: number): number {
-  return typeof v === "number" ? v : fallback;
-}
-
-function strArray(v: unknown): string[] {
-  return Array.isArray(v)
-    ? v.filter((x): x is string => typeof x === "string")
-    : [];
-}
-
-function descToString(data: Record<string, unknown>): string {
-  if (typeof data.description === "string") return data.description;
-  if (Array.isArray(data.desc)) {
-    return data.desc.filter((p) => typeof p === "string").join("\n\n");
-  }
-  if (typeof data.desc === "string") return data.desc;
-  if (typeof data.flavor === "string") return data.flavor;
-  if (typeof data.summary === "string") return data.summary;
-  return "";
-}
 
 /**
  * Homebrew is a single global pool shared by all users, de-duplicated by slug
@@ -107,66 +80,6 @@ async function loadHomebrew(
     });
   }
   return result;
-}
-
-function toRaceRef(name: string, data: Record<string, unknown>): RaceRef {
-  const increases = Array.isArray(data.abilityScoreIncreases)
-    ? (data.abilityScoreIncreases as unknown[])
-        .map((x) => {
-          if (!x || typeof x !== "object") return null;
-          const o = x as Record<string, unknown>;
-          if (typeof o.ability !== "string" || typeof o.bonus !== "number")
-            return null;
-          return { ability: o.ability, bonus: o.bonus };
-        })
-        .filter((x): x is { ability: string; bonus: number } => x !== null)
-    : [];
-  return {
-    id: slugify(name),
-    name,
-    description: descToString(data),
-    speed: num(data.speed, 30),
-    size: str(data.size, "Medium"),
-    abilityScoreIncreases: increases,
-    traits: strArray(data.traits),
-  };
-}
-
-function toClassRef(name: string, data: Record<string, unknown>): ClassReference {
-  return {
-    id: slugify(name),
-    name,
-    description: descToString(data),
-    hitDie: num(data.hitDie, 8),
-    primaryAbility: str(data.primaryAbility, ""),
-    savingThrowProficiencies: strArray(data.savingThrowProficiencies),
-    skillChoices: strArray(data.skillChoices),
-    skillChoiceCount: num(data.skillChoiceCount, 2),
-    isSpellcaster:
-      typeof data.isSpellcaster === "boolean" ? data.isSpellcaster : false,
-  };
-}
-
-function featureToString(v: unknown): string {
-  if (typeof v === "string") return v;
-  if (v && typeof v === "object") {
-    const o = v as Record<string, unknown>;
-    if (typeof o.name === "string") return o.name;
-  }
-  return "";
-}
-
-function toBackgroundRef(
-  name: string,
-  data: Record<string, unknown>,
-): BackgroundRef {
-  return {
-    id: slugify(name),
-    name,
-    description: descToString(data),
-    skillProficiencies: strArray(data.skillProficiencies),
-    feature: featureToString(data.feature),
-  };
 }
 
 function userId(req: Request): string {
@@ -246,15 +159,12 @@ router.get("/reference/classes", async (req, res): Promise<void> => {
       if (!officialIds.has(ref.id)) list.push(ref);
     }
   }
-  const enriched = list.map((c) => {
-    const key = c.id.toLowerCase();
-    return {
-      ...c,
-      spellcastingAbility: SPELLCASTING_ABILITY[key] ?? null,
-      casterType: CASTER_TYPE[key] ?? "none",
-      subclassLevel: SUBCLASS_LEVEL[key] ?? 3,
-    };
-  });
+  const enriched = list.map((c) => ({
+    ...c,
+    spellcastingAbility: spellcastingAbilityFor(c.name),
+    casterType: casterTypeFor(c.name),
+    subclassLevel: subclassLevelFor(c.name),
+  }));
   res.json(ListClassesResponse.parse(enriched));
 });
 

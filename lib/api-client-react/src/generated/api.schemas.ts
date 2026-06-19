@@ -837,6 +837,8 @@ export interface NpcGenerateInput {
   locationType?: string;
   partyLevel?: number;
   tone?: string;
+  /** When true, generation may draw the NPC's race and role from the available content pool (Official originals plus shared homebrew). Defaults to false, leaving output unchanged. */
+  includeHomebrew?: boolean;
 }
 
 export type NpcSaveInputSource = typeof NpcSaveInputSource[keyof typeof NpcSaveInputSource];
@@ -1093,6 +1095,8 @@ export interface SettlementGenerateInput {
   /** @minLength 1 */
   description: string;
   size: SettlementGenerateInputSize;
+  /** When true, generated inhabitants and demographics may draw from the available content pool (Official originals plus shared homebrew). Defaults to false, leaving output unchanged. */
+  includeHomebrew?: boolean;
 }
 
 export type SettlementSaveInputSize = typeof SettlementSaveInputSize[keyof typeof SettlementSaveInputSize];

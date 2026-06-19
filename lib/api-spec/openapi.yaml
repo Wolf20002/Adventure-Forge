@@ -4229,6 +4229,12 @@ components:
           type: integer
         tone:
           type: string
+        includeHomebrew:
+          type: boolean
+          description: >-
+            When true, generation may draw the NPC's race and role from the
+            available content pool (Official originals plus shared homebrew).
+            Defaults to false, leaving output unchanged.
     NpcSaveInput:
       type: object
       required: [name, race, role, challengeRating, abilityScores, inventory, personality, background]
@@ -4666,6 +4672,12 @@ components:
         size:
           type: string
           enum: [hamlet, village, town, city, metropolis]
+        includeHomebrew:
+          type: boolean
+          description: >-
+            When true, generated inhabitants and demographics may draw from the
+            available content pool (Official originals plus shared homebrew).
+            Defaults to false, leaving output unchanged.
     SettlementSaveInput:
       type: object
       required: [name, size, statistics, npcs, locations, hooks]

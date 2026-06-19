@@ -1727,7 +1727,8 @@ export const GenerateNpcBody = zod.object({
   "prompt": zod.string().min(1),
   "locationType": zod.string().optional(),
   "partyLevel": zod.number().optional(),
-  "tone": zod.string().optional()
+  "tone": zod.string().optional(),
+  "includeHomebrew": zod.boolean().optional().describe('When true, generation may draw the NPC\'s race and role from the available content pool (Official originals plus shared homebrew). Defaults to false, leaving output unchanged.')
 })
 
 export const GenerateNpcResponse = zod.object({
@@ -2081,7 +2082,8 @@ export const GenerateSettlementParams = zod.object({
 
 export const GenerateSettlementBody = zod.object({
   "description": zod.string().min(1),
-  "size": zod.enum(['hamlet', 'village', 'town', 'city', 'metropolis'])
+  "size": zod.enum(['hamlet', 'village', 'town', 'city', 'metropolis']),
+  "includeHomebrew": zod.boolean().optional().describe('When true, generated inhabitants and demographics may draw from the available content pool (Official originals plus shared homebrew). Defaults to false, leaving output unchanged.')
 })
 
 export const GenerateSettlementResponse = zod.object({
@@ -2472,7 +2474,8 @@ export const GenerateLibraryNpcBody = zod.object({
   "prompt": zod.string().min(1),
   "locationType": zod.string().optional(),
   "partyLevel": zod.number().optional(),
-  "tone": zod.string().optional()
+  "tone": zod.string().optional(),
+  "includeHomebrew": zod.boolean().optional().describe('When true, generation may draw the NPC\'s race and role from the available content pool (Official originals plus shared homebrew). Defaults to false, leaving output unchanged.')
 })
 
 export const GenerateLibraryNpcResponse = zod.object({
@@ -3062,7 +3065,8 @@ export const SaveLibrarySettlementBody = zod.object({
 
 export const GenerateLibrarySettlementBody = zod.object({
   "description": zod.string().min(1),
-  "size": zod.enum(['hamlet', 'village', 'town', 'city', 'metropolis'])
+  "size": zod.enum(['hamlet', 'village', 'town', 'city', 'metropolis']),
+  "includeHomebrew": zod.boolean().optional().describe('When true, generated inhabitants and demographics may draw from the available content pool (Official originals plus shared homebrew). Defaults to false, leaving output unchanged.')
 })
 
 export const GenerateLibrarySettlementResponse = zod.object({

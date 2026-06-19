@@ -1,26 +1,37 @@
+import { SKILLS, type AbilityKey } from "./referenceData";
 import {
-  RACES,
-  CLASSES,
-  BACKGROUNDS,
-  SKILLS,
-  type AbilityKey,
-} from "./referenceData";
-import {
-  CASTER_TYPE,
-  SUBCLASS_LEVEL,
+  casterTypeFor,
+  subclassLevelFor,
   computeSpellcasting,
   abilityModifier,
   asiLevels,
 } from "./rules";
+import {
+  resolveRaceRef,
+  resolveClassRef,
+  resolveBackgroundRef,
+  type ContentPools,
+} from "./content";
 import { getOfficialEntries, type CompendiumEntry } from "./srd";
 
 /**
  * Extra (homebrew) compendium entries to validate against, in addition to the
- * SRD. The builder offers SRD + the user's homebrew, so validation must accept
- * the same pool or it would reject legal homebrew choices.
+ * SRD and bundled Original content. The builder offers Official + the user's
+ * homebrew, so validation must accept the same pool or it would reject legal
+ * choices. Race/class/background pools double as {@link ContentPools} for the
+ * shared resolvers.
  */
 export type EntryPools = Partial<
-  Record<"subraces" | "subclasses" | "spells" | "feats", CompendiumEntry[]>
+  Record<
+    | "races"
+    | "subraces"
+    | "classes"
+    | "subclasses"
+    | "backgrounds"
+    | "spells"
+    | "feats",
+    CompendiumEntry[]
+  >
 >;
 
 function mergedEntries(
@@ -114,9 +125,7 @@ function racialBonuses(
     wisdom: 0,
     charisma: 0,
   };
-  const raceRef = RACES.find(
-    (r) => r.name.toLowerCase() === race.trim().toLowerCase(),
-  );
+  const raceRef = resolveRaceRef(race, pools);
   for (const inc of raceRef?.abilityScoreIncreases ?? []) {
     const key = normalizeAbility(inc.ability);
     if (key) totals[key] += inc.bonus;
@@ -192,13 +201,10 @@ function validateAbilityScores(
 function validateSkills(
   build: CharacterBuild,
   errors: string[],
+  pools?: EntryPools,
 ): void {
-  const classRef = CLASSES.find(
-    (c) => c.name.toLowerCase() === build.className.trim().toLowerCase(),
-  );
-  const backgroundRef = BACKGROUNDS.find(
-    (b) => b.name.toLowerCase() === build.background.trim().toLowerCase(),
-  );
+  const classRef = resolveClassRef(build.className, pools);
+  const backgroundRef = resolveBackgroundRef(build.background, pools);
   if (!classRef) {
     errors.push(`Unknown class "${build.className}".`);
     return;
@@ -241,7 +247,7 @@ function validateSubclass(
 ): void {
   if (!build.subclass) return;
   const key = build.className.trim().toLowerCase();
-  const requiredLevel = SUBCLASS_LEVEL[key] ?? 3;
+  const requiredLevel = subclassLevelFor(build.className);
   if (build.level < requiredLevel) {
     errors.push(
       `A ${build.className} chooses a subclass at level ${requiredLevel} (currently level ${build.level}).`,
@@ -323,7 +329,7 @@ function validateSpells(
     profBonus,
   );
 
-  if (CASTER_TYPE[build.className.trim().toLowerCase()] === "none" || !sc) {
+  if (casterTypeFor(build.className) === "none" || !sc) {
     if (cantrips.length || spells.length) {
       errors.push(`A ${build.className} cannot cast spells.`);
     }
@@ -390,10 +396,12 @@ function validateSpells(
  * Enforce that the stored set matches exactly the class's fixed saves so a
  * client cannot inject extra proficiencies to inflate derived saving throws.
  */
-function validateSavingThrows(build: CharacterBuild, errors: string[]): void {
-  const classRef = CLASSES.find(
-    (c) => c.name.toLowerCase() === build.className.trim().toLowerCase(),
-  );
+function validateSavingThrows(
+  build: CharacterBuild,
+  errors: string[],
+  pools?: EntryPools,
+): void {
+  const classRef = resolveClassRef(build.className, pools);
   if (!classRef) return;
   const expected = new Set(
     classRef.savingThrowProficiencies.map((s) => s.trim().toLowerCase()),
@@ -454,14 +462,10 @@ export function validateBuild(
   const errors: string[] = [];
   const warnings: string[] = [];
 
-  if (!RACES.some((r) => r.name.toLowerCase() === build.race.trim().toLowerCase())) {
+  if (!resolveRaceRef(build.race, pools)) {
     errors.push(`Unknown race "${build.race}".`);
   }
-  if (
-    !BACKGROUNDS.some(
-      (b) => b.name.toLowerCase() === build.background.trim().toLowerCase(),
-    )
-  ) {
+  if (!resolveBackgroundRef(build.background, pools)) {
     errors.push(`Unknown background "${build.background}".`);
   }
   if (build.level < 1 || build.level > 20) {
@@ -469,8 +473,8 @@ export function validateBuild(
   }
 
   validateAbilityScores(build, errors, warnings, pools);
-  validateSkills(build, errors);
-  validateSavingThrows(build, errors);
+  validateSkills(build, errors, pools);
+  validateSavingThrows(build, errors, pools);
   validateSubrace(build, errors, pools);
   validateSubclass(build, errors, pools);
   validateSpells(build, errors, pools);

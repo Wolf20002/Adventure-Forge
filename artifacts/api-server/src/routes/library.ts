@@ -103,6 +103,7 @@ import {
 } from "../lib/dnd/mappers";
 import { ObjectStorageService } from "../lib/objectStorage";
 import { AiError } from "../lib/ai";
+import { loadHomebrewContentPool } from "../lib/ai/contentPool";
 import {
   generateNpc,
   generateEncounter,
@@ -162,9 +163,13 @@ router.post("/library/npcs/generate", async (req, res): Promise<void> => {
     contextParts.push(`Party level: ${parsed.data.partyLevel}`);
   if (parsed.data.tone) contextParts.push(`Tone: ${parsed.data.tone}`);
   try {
+    const pool = parsed.data.includeHomebrew
+      ? await loadHomebrewContentPool()
+      : undefined;
     const npc = await generateNpc(
       parsed.data.prompt,
       contextParts.join("\n") || undefined,
+      pool,
     );
     res.json(GenerateLibraryNpcResponse.parse(npc));
   } catch (err) {
@@ -566,10 +571,16 @@ router.post(
       return;
     }
     try {
-      const settlement = await generateSettlement({
-        description: parsed.data.description,
-        size: parsed.data.size,
-      });
+      const pool = parsed.data.includeHomebrew
+        ? await loadHomebrewContentPool()
+        : undefined;
+      const settlement = await generateSettlement(
+        {
+          description: parsed.data.description,
+          size: parsed.data.size,
+        },
+        pool,
+      );
       res.json(GenerateLibrarySettlementResponse.parse(settlement));
     } catch (err) {
       const { status, message } = aiErrorResponse(err);

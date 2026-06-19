@@ -7,4 +7,6 @@ export interface SettlementGenerateInput {
   /** @minLength 1 */
   description: string;
   size: SettlementGenerateInputSize;
+  /** When true, generated inhabitants and demographics may draw from the available content pool (Official originals plus shared homebrew). Defaults to false, leaving output unchanged. */
+  includeHomebrew?: boolean;
 }

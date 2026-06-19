@@ -27,8 +27,8 @@ import { currentUserId, provisionUser } from "../lib/auth";
 import { toApiCharacter, toApiInventoryItem } from "../lib/dnd/mappers";
 import { abilityModifier, computeMaxHp } from "../lib/dnd/rules";
 import { validateBuild, type EntryPools } from "../lib/dnd/validation";
+import { resolveRaceRef } from "../lib/dnd/content";
 import type { CompendiumEntry } from "../lib/dnd/srd";
-import { RACES } from "../lib/dnd/referenceData";
 
 const router: IRouter = Router();
 
@@ -40,7 +40,15 @@ async function loadItems(characterIds: string[]) {
     .where(inArray(inventoryItemsTable.characterId, characterIds));
 }
 
-const POOL_CATEGORIES = ["subraces", "subclasses", "spells", "feats"] as const;
+const POOL_CATEGORIES = [
+  "races",
+  "subraces",
+  "classes",
+  "subclasses",
+  "backgrounds",
+  "spells",
+  "feats",
+] as const;
 
 /**
  * Loads the user's homebrew compendium entries so validation accepts the same
@@ -106,12 +114,10 @@ router.post("/characters", async (req, res): Promise<void> => {
     return;
   }
   const data = parsed.data;
-  const raceRef = RACES.find(
-    (r) => r.name.toLowerCase() === data.race.toLowerCase(),
-  );
   const level = data.level ?? 1;
 
   const pools = await loadHomebrewPools(userId);
+  const raceRef = resolveRaceRef(data.race, pools);
   const validation = validateBuild({
     race: data.race,
     subrace: data.subrace ?? null,

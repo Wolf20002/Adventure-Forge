@@ -1,0 +1,91 @@
+[
+  {
+    "id": "warlord",
+    "category": "classes",
+    "name": "Warlord",
+    "source": "original",
+    "summary": "d8 hit die",
+    "data": {
+      "hitDie": 8,
+      "primaryAbility": "Strength or Charisma",
+      "savingThrowProficiencies": ["strength", "charisma"],
+      "skillChoices": [
+        "Athletics",
+        "History",
+        "Insight",
+        "Intimidation",
+        "Investigation",
+        "Perception",
+        "Persuasion"
+      ],
+      "skillChoiceCount": 3,
+      "isSpellcaster": false,
+      "casterType": "none",
+      "subclassLevel": 3,
+      "desc": [
+        "The warlord is a battlefield commander whose presence turns a band of fighters into a single, deadly instrument. Through barked orders, hard-won tactics, and sheer force of will, a warlord positions allies, exploits openings, and rallies the wounded to fight on.",
+        "Warlords win not by being the strongest blade on the field, but by making every blade around them strike true."
+      ]
+    }
+  },
+  {
+    "id": "blood-hunter",
+    "category": "classes",
+    "name": "Blood Hunter",
+    "source": "original",
+    "summary": "d10 hit die",
+    "data": {
+      "hitDie": 10,
+      "primaryAbility": "Strength or Dexterity",
+      "savingThrowProficiencies": ["dexterity", "intelligence"],
+      "skillChoices": [
+        "Acrobatics",
+        "Arcana",
+        "Athletics",
+        "History",
+        "Insight",
+        "Investigation",
+        "Religion",
+        "Survival"
+      ],
+      "skillChoiceCount": 3,
+      "isSpellcaster": false,
+      "casterType": "none",
+      "subclassLevel": 3,
+      "desc": [
+        "Blood hunters are grim monster-slayers who turn their own life force into a weapon. Through forbidden rites, they sharpen their blades with elemental curses and pay for that power in their own blood.",
+        "Hunted by some and hired by many, a blood hunter walks a narrow line between sacrifice and corruption in the endless war against the dark."
+      ]
+    }
+  },
+  {
+    "id": "gunslinger",
+    "category": "classes",
+    "name": "Gunslinger",
+    "source": "original",
+    "summary": "d10 hit die",
+    "data": {
+      "hitDie": 10,
+      "primaryAbility": "Dexterity",
+      "savingThrowProficiencies": ["dexterity", "wisdom"],
+      "skillChoices": [
+        "Acrobatics",
+        "Athletics",
+        "History",
+        "Insight",
+        "Investigation",
+        "Perception",
+        "Sleight of Hand",
+        "Stealth"
+      ],
+      "skillChoiceCount": 2,
+      "isSpellcaster": false,
+      "casterType": "none",
+      "subclassLevel": 3,
+      "desc": [
+        "The gunslinger is a master of black powder and steady aim, trading the slow craft of spellbooks for the sharp crack of a well-placed shot. Cool under pressure, they reload, reposition, and fire with mechanical precision.",
+        "Where others trust steel or sorcery, the gunslinger trusts the barrel, the trigger, and a nerve that never wavers."
+      ]
+    }
+  }
+]

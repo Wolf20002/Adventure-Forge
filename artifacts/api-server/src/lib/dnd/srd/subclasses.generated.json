@@ -166,5 +166,89 @@
         "Rune wizards inscribe power into lasting sigils rather than fleeting gestures. They etch protective and explosive runes onto armor, weapons, and the world itself, storing spells in carved symbols that wait patiently to be triggered."
       ]
     }
+  },
+  {
+    "id": "grand-tactician",
+    "category": "subclasses",
+    "name": "Grand Tactician",
+    "source": "original",
+    "summary": "Warlord — Martial Doctrine",
+    "data": {
+      "class": "Warlord",
+      "subclassFlavor": "Martial Doctrine",
+      "desc": [
+        "Grand tacticians read a battlefield like a chessboard, anticipating the enemy three moves ahead and feeding their allies the exact opening they need. Their commands land with the weight of inevitability."
+      ]
+    }
+  },
+  {
+    "id": "order-of-the-mutant",
+    "category": "subclasses",
+    "name": "Order of the Mutant",
+    "source": "original",
+    "summary": "Blood Hunter — Blood Hunter Order",
+    "data": {
+      "class": "Blood Hunter",
+      "subclassFlavor": "Blood Hunter Order",
+      "desc": [
+        "Members of this order experiment on their own bodies, brewing alchemical mutagens that sharpen the senses, harden the flesh, and turn a hunter into the perfect weapon against a chosen prey."
+      ]
+    }
+  },
+  {
+    "id": "the-deadeye-society",
+    "category": "subclasses",
+    "name": "The Deadeye Society",
+    "source": "original",
+    "summary": "Gunslinger — Gunslinger Creed",
+    "data": {
+      "class": "Gunslinger",
+      "subclassFlavor": "Gunslinger Creed",
+      "desc": [
+        "The Deadeye Society prizes the impossible shot above all. Its members train to thread a bullet through chaos, calling their target before the smoke clears and rarely being proven wrong."
+      ]
+    }
+  },
+  {
+    "id": "path-of-the-juggernaut",
+    "category": "subclasses",
+    "name": "Path of the Juggernaut",
+    "source": "original",
+    "summary": "Barbarian — Primal Path",
+    "data": {
+      "class": "Barbarian",
+      "subclassFlavor": "Primal Path",
+      "desc": [
+        "Juggernauts become an unstoppable avalanche in the rage, bulling through ranks and shrugging off blows that would fell lesser warriors. Once they begin their charge, little in the world can halt it."
+      ]
+    }
+  },
+  {
+    "id": "order-of-the-warblade",
+    "category": "subclasses",
+    "name": "Order of the Warblade",
+    "source": "original",
+    "summary": "Fighter — Martial Archetype",
+    "data": {
+      "class": "Fighter",
+      "subclassFlavor": "Martial Archetype",
+      "desc": [
+        "Warblades treat swordplay as a living art, weaving disciplined forms into devastating combinations. Every parry sets up a riposte, and every step is part of a deadly, practiced rhythm."
+      ]
+    }
+  },
+  {
+    "id": "the-acrobat",
+    "category": "subclasses",
+    "name": "The Acrobat",
+    "source": "original",
+    "summary": "Rogue — Roguish Archetype",
+    "data": {
+      "class": "Rogue",
+      "subclassFlavor": "Roguish Archetype",
+      "desc": [
+        "Acrobats turn any battlefield into a playground, vaulting over foes, running along walls, and slipping free of every grasp. Their dazzling mobility leaves enemies swinging at empty air."
+      ]
+    }
   }
 ]

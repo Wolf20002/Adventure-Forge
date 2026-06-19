@@ -1,0 +1,150 @@
+[
+  {
+    "id": "goliath",
+    "category": "races",
+    "name": "Goliath",
+    "source": "original",
+    "summary": "Medium, speed 30 ft.",
+    "data": {
+      "speed": 30,
+      "size": "Medium",
+      "abilityScoreIncreases": [
+        { "ability": "strength", "bonus": 2 },
+        { "ability": "constitution", "bonus": 1 }
+      ],
+      "traits": [
+        "Stone's Endurance",
+        "Powerful Build",
+        "Mountain Born",
+        "Natural Athlete"
+      ],
+      "desc": [
+        "Towering descendants of the high peaks, goliaths measure their lives by the trials they overcome. Each carries the granite resolve of the mountains that raised them, treating hardship as a fair contest and weakness as a debt to be repaid in effort.",
+        "Their grey, stone-flecked skin and competitive spirit set them apart in lowland settlements, where they often serve as guides, guards, and champions."
+      ]
+    }
+  },
+  {
+    "id": "aasimar",
+    "category": "races",
+    "name": "Aasimar",
+    "source": "original",
+    "summary": "Medium, speed 30 ft.",
+    "data": {
+      "speed": 30,
+      "size": "Medium",
+      "abilityScoreIncreases": [
+        { "ability": "charisma", "bonus": 2 }
+      ],
+      "traits": [
+        "Darkvision",
+        "Celestial Resistance",
+        "Healing Hands",
+        "Light Bearer"
+      ],
+      "desc": [
+        "Aasimar bear a sliver of the heavens in their blood, marked by luminous eyes and an inner light that flares in moments of conviction. Guided by celestial dreams, they feel a pull toward mercy and justice that not all of them welcome.",
+        "Whether revered as omens or distrusted as meddlers, aasimar walk the mortal world as living reminders that the divine still watches."
+      ]
+    }
+  },
+  {
+    "id": "tabaxi",
+    "category": "races",
+    "name": "Tabaxi",
+    "source": "original",
+    "summary": "Medium, speed 30 ft.",
+    "data": {
+      "speed": 30,
+      "size": "Medium",
+      "abilityScoreIncreases": [
+        { "ability": "dexterity", "bonus": 2 },
+        { "ability": "charisma", "bonus": 1 }
+      ],
+      "traits": [
+        "Darkvision",
+        "Feline Agility",
+        "Cat's Claws",
+        "Cat's Talent"
+      ],
+      "desc": [
+        "Restless and endlessly curious, tabaxi are feline wanderers driven by a hunger for stories, secrets, and shiny novelties. They prowl far from their distant homelands chasing rumors of the strange and the lost.",
+        "Quick of paw and quicker of wit, a tabaxi rarely stays in one place once its curiosity has been satisfied."
+      ]
+    }
+  },
+  {
+    "id": "firbolg",
+    "category": "races",
+    "name": "Firbolg",
+    "source": "original",
+    "summary": "Medium, speed 30 ft.",
+    "data": {
+      "speed": 30,
+      "size": "Medium",
+      "abilityScoreIncreases": [
+        { "ability": "wisdom", "bonus": 2 },
+        { "ability": "strength", "bonus": 1 }
+      ],
+      "traits": [
+        "Firbolg Magic",
+        "Hidden Step",
+        "Powerful Build",
+        "Speech of Beast and Leaf"
+      ],
+      "desc": [
+        "Gentle giants of the deep woods, firbolgs tend the wild places others fear to tread. They speak softly with beasts and growing things and prefer to turn intruders away unseen rather than meet them in open battle.",
+        "Reclusive but not unkind, a firbolg who leaves the forest usually does so because the forest itself is threatened."
+      ]
+    }
+  },
+  {
+    "id": "orc",
+    "category": "races",
+    "name": "Orc",
+    "source": "original",
+    "summary": "Medium, speed 30 ft.",
+    "data": {
+      "speed": 30,
+      "size": "Medium",
+      "abilityScoreIncreases": [
+        { "ability": "strength", "bonus": 2 },
+        { "ability": "constitution", "bonus": 1 }
+      ],
+      "traits": [
+        "Darkvision",
+        "Aggressive",
+        "Powerful Build",
+        "Primal Intuition"
+      ],
+      "desc": [
+        "Orcs are forged for endurance and ferocity, their bodies built to charge headlong into danger and outlast any foe. Raised in cultures that prize strength and loyalty, they meet the world with blunt honesty and fearless drive.",
+        "An orc who chooses the adventurer's road carries that relentless spirit into every fight, refusing to yield while there is breath left to spend."
+      ]
+    }
+  },
+  {
+    "id": "goblin",
+    "category": "races",
+    "name": "Goblin",
+    "source": "original",
+    "summary": "Small, speed 30 ft.",
+    "data": {
+      "speed": 30,
+      "size": "Small",
+      "abilityScoreIncreases": [
+        { "ability": "dexterity", "bonus": 2 },
+        { "ability": "constitution", "bonus": 1 }
+      ],
+      "traits": [
+        "Darkvision",
+        "Fury of the Small",
+        "Nimble Escape"
+      ],
+      "desc": [
+        "Small, scrappy, and endlessly inventive, goblins survive by cunning and nerve where brute force fails. They turn their size into an advantage, darting through gaps and striking where no one expects.",
+        "Free of the warbands that once ruled their lives, an independent goblin brings sharp instincts and a surprising loyalty to those who treat it as an equal."
+      ]
+    }
+  }
+]

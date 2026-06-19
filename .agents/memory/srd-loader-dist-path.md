@@ -17,3 +17,10 @@ every `get*Entries()` returns `[]` — a false negative, not a real bug.
 **How to apply:** To verify loader/data counts, run `pnpm --filter @workspace/api-server run build`
 first and read the JSON straight from `dist/srd/`, or hit the running server's
 endpoints. Don't conclude the data is missing just because an in-`src` import returns 0.
+
+**Offline engine verification (no auth, no AI cost):** reference endpoints require Clerk
+auth (no dev bypass) so curl returns Unauthorized. To unit-test the loader/rules/validation
+engine directly, bundle a temp `_verify.mts` with `./node_modules/.bin/esbuild` then `node`
+it. The bundle resolves data via `dirname(import.meta.url)+"/srd"` relative to the bundle
+location, so symlink `ln -sfn src/lib/dnd/srd srd` at the package root first; remove the
+symlink + temp files after. This lets you assert build validity / stat math without the server.

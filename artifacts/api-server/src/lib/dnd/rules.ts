@@ -1,5 +1,6 @@
 import type { StoredRollResult, StoredDieRoll } from "@workspace/db";
 import { SKILLS, type AbilityKey } from "./referenceData";
+import { officialClassData } from "./content";
 
 export type AbilityScores = {
   strength: number;
@@ -117,8 +118,82 @@ export const ASI_LEVELS: Record<string, number[]> = {
 };
 const DEFAULT_ASI_LEVELS = [4, 8, 12, 16, 19];
 
+/** Coerce a value into a numeric progression table, or null if not one. */
+function numberTable(v: unknown): number[] | null {
+  return Array.isArray(v) && v.every((n) => typeof n === "number")
+    ? (v as number[])
+    : null;
+}
+
+/**
+ * Normalize an ability reference (full name or 3-letter abbreviation) into the
+ * canonical AbilityKey, or null if unrecognized.
+ */
+function normalizeAbilityKey(v: unknown): AbilityKey | null {
+  if (typeof v !== "string") return null;
+  const s = v.trim().toLowerCase();
+  const byAbbr: Record<string, AbilityKey> = {
+    str: "strength",
+    dex: "dexterity",
+    con: "constitution",
+    int: "intelligence",
+    wis: "wisdom",
+    cha: "charisma",
+  };
+  const full: AbilityKey[] = [
+    "strength",
+    "dexterity",
+    "constitution",
+    "intelligence",
+    "wisdom",
+    "charisma",
+  ];
+  if ((full as string[]).includes(s)) return s as AbilityKey;
+  return byAbbr[s] ?? null;
+}
+
 export function asiLevels(className: string): number[] {
+  const fromData = numberTable(officialClassData(className)?.asiLevels);
+  if (fromData) return fromData;
   return ASI_LEVELS[className.trim().toLowerCase()] ?? DEFAULT_ASI_LEVELS;
+}
+
+/**
+ * Caster type for a class, reading the bundled Original data first (so a
+ * data-only class declares its own spellcasting) and falling back to the SRD
+ * const map. Defaults to "none" (martial).
+ */
+export function casterTypeFor(className: string): CasterType {
+  const fromData = officialClassData(className)?.casterType;
+  if (
+    fromData === "full" ||
+    fromData === "half" ||
+    fromData === "pact" ||
+    fromData === "none"
+  ) {
+    return fromData;
+  }
+  return CASTER_TYPE[className.trim().toLowerCase()] ?? "none";
+}
+
+export function spellcastingAbilityFor(className: string): AbilityKey | null {
+  const fromData = normalizeAbilityKey(
+    officialClassData(className)?.spellcastingAbility,
+  );
+  if (fromData) return fromData;
+  return SPELLCASTING_ABILITY[className.trim().toLowerCase()] ?? null;
+}
+
+export function subclassLevelFor(className: string): number {
+  const fromData = officialClassData(className)?.subclassLevel;
+  if (typeof fromData === "number") return fromData;
+  return SUBCLASS_LEVEL[className.trim().toLowerCase()] ?? 3;
+}
+
+function hitDieFor(className: string): number {
+  const fromData = officialClassData(className)?.hitDie;
+  if (typeof fromData === "number") return fromData;
+  return HIT_DICE[className.trim().toLowerCase()] ?? 8;
 }
 
 /** Hit die size per class (SRD). */
@@ -151,10 +226,11 @@ const CANTRIPS_KNOWN: Record<string, number[]> = {
 };
 
 function cantripsKnownFor(key: string, level: number): number {
-  const table = CANTRIPS_KNOWN[key];
+  const table = numberTable(officialClassData(key)?.cantripsKnown) ??
+    CANTRIPS_KNOWN[key];
   if (!table) return 0;
   const lvl = Math.max(1, Math.min(20, level));
-  const idx = Math.min(lvl, 10) - 1;
+  const idx = Math.min(lvl, table.length) - 1;
   return table[idx] ?? 0;
 }
 
@@ -173,9 +249,11 @@ const SPELLS_KNOWN: Record<string, number[]> = {
 };
 
 function spellsKnownFor(key: string, level: number): number {
-  const table = SPELLS_KNOWN[key];
+  const table = numberTable(officialClassData(key)?.spellsKnown) ??
+    SPELLS_KNOWN[key];
   if (!table) return 0;
-  return table[Math.max(1, Math.min(20, level)) - 1] ?? 0;
+  const lvl = Math.max(1, Math.min(20, level));
+  return table[Math.min(lvl, table.length) - 1] ?? 0;
 }
 
 const FULL_CASTER_SLOTS: number[][] = [
@@ -254,9 +332,9 @@ export function computeSpellcasting(
   profBonus: number,
 ): Spellcasting | null {
   const key = className.trim().toLowerCase();
-  const casterType = CASTER_TYPE[key] ?? "none";
+  const casterType = casterTypeFor(className);
   if (casterType === "none") return null;
-  const ability = SPELLCASTING_ABILITY[key];
+  const ability = spellcastingAbilityFor(className);
   if (!ability) return null;
 
   let slots: SpellSlot[];
@@ -268,7 +346,11 @@ export function computeSpellcasting(
   if (!slots.length && cantripsKnown === 0) return null;
 
   const abilityMod = abilityModifiers[ability];
-  const preparesSpells = PREPARED_CASTERS.has(key);
+  const dataPrepares = officialClassData(key)?.preparesSpells;
+  const preparesSpells =
+    typeof dataPrepares === "boolean"
+      ? dataPrepares
+      : PREPARED_CASTERS.has(key);
   const maxSpellLevel = slots.reduce((max, s) => Math.max(max, s.level), 0);
 
   let spellsKnown: number | null = null;
@@ -305,8 +387,7 @@ export function computeMaxHp(
   conMod: number,
   rolls?: number[],
 ): number {
-  const key = className.trim().toLowerCase();
-  const hitDie = HIT_DICE[key] ?? 8;
+  const hitDie = hitDieFor(className);
   const lvl = Math.max(1, Math.min(20, level));
   const avgPerLevel = Math.floor(hitDie / 2) + 1;
   let hp = hitDie + conMod;
