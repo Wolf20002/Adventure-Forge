@@ -4,3 +4,4 @@
 - [Stale compiled libs after rebase](stale-lib-build-after-rebase.md) — vtt tsc missing api-client-react members after a rebase is usually a stale lib build, not lost source; rebuild libs (codegen / post-merge).
 - [VTT vite build/dev env vars](vtt-vite-build-env.md) — vtt's vite.config throws at load unless PORT and BASE_PATH are set; shell builds need `PORT=3000 BASE_PATH=/vtt npx vite build`.
 - [SRD loader dist path](srd-loader-dist-path.md) — api-server compendium loader resolves data via dist layout; importing it from src returns 0 entries (false negative). Verify via dist/srd or the server.
+- [Compendium bulk-import](compendium-bulk-import.md) — append to <cat>.generated.json: facets top-level, monster prose must go in specialAbilities (not desc), unique generated ids, Clerk-gated routes → verify via dist/srd pool.
