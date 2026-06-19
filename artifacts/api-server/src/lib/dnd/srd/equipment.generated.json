@@ -724,7 +724,8 @@
     "data": {
       "desc": [
         "These tiny orbs seem to be little more than a small green mass. Made from highly compacted moss and treated with mysterious substances known only to the ahool, when thrown against an object a moss net instantly expands to completely cover a 5-foot square or any Medium or smaller target occupying it. A moss net operates as a net does normally with a few key differences. A creature struck by a moss net also suffers from all the penalties a prone creature does, with the singular exception that once they are free of the moss net, no action is required to stand. A creature can use its action to make a DC 15 Strength check to free itself or another creature within its reach on a success. The net has AC 20, 20 hit points and a damage threshold of 5. Dealing 5 points of slashing damage to the net makes a hole large enough to freeing any creature trapped in it. Additionally, a moss net is extremely susceptible to flame—even a single point of fire damage exceeding the damage threshold completely destroys it. A moss net that hits an area covers it entirely in vegetation, making it into difficult terrain until it is cleared or burned away."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -736,7 +737,8 @@
     "data": {
       "desc": [
         "Unlike standard ropes, a moss rope is capable of stretching considerably before breaking. A moss rope normally has 6 hit points and can be torn with a DC 25 Strength check. Most moss ropes are designed for ahooling, and thus support up to 250 pounds of weight at a length of 50 feet. For every additional 50 pounds of weight the moss rope bears, it extends by 10 feet, up to a maximum length of 100 feet. For every 10 feet the moss rope stretches, its effective hit points reduce by 1 (to a minimum of 1) and should it bear more than 500 pounds, it immediately snaps. Any exposure to fire (1 point of fire damage) entirely destroys a moss rope as it immediately goes up in flames."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -747,8 +749,10 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Airship Cost: 20,000 gp Speed: 8 mph Crew: 10 Passengers: 20 Cargo (tons): 1 AC: 13 HP: 300 Damage Threshold: - Crew. A ship needs a crew of skilled hirelings to function. As per the Player’s Handbook , one skilled hireling costs at least 2 gp per day. The minimum number of skilled hirelings needed to crew a ship depends on the type of vessel, as shown in the Airborne and Waterborne Vehicles table. You can track the loyalty of individual crew members or the crew as a whole using the optional loyalty rules in chapter 4. If at least half the crew becomes disloyal during a voyage, the crew turns hostile and stages a mutiny. If the ship is berthed, disloyal crew members leave the ship and never return. Passengers. The table indicates the number of Small and Medium passengers the ship can accommodate. Accommodations consist of shared hammocks in tight quarters. A ship outfitted with private accommodations can carry one-fifth as many passengers. A passenger is usually expected to pay 5 sp per day for a hammock, but prices can vary from ship to ship. A small private cabin usually costs 2 gp per day. Cargo. The table indicates the maximum tonnage each kind of ship can carry. Damage Threshold. A ship has immunity to all damage unless it takes an amount of damage equal to or greater than its damage threshold, in which case it takes damage as normal. Any damage that fails to meet or exceed the damage threshold is considered superficial and doesn’t reduce the ship’s hit points. Ship Repair. Repairs to a damaged ship can be made while the vessel is berthed. Repairing 1 hit point of damage requires 1 day and costs 20 gp for materials and labor."
-      ]
+        "Speed: 8 mph Crew: 10 Passengers: 20 Cargo (tons): 1 AC: 13 HP: 300 Damage Threshold: - Crew. A ship needs a crew of skilled hirelings to function. As per the Player’s Handbook, one skilled hireling costs at least 2 gp per day. The minimum number of skilled hirelings needed to crew a ship depends on the type of vessel, as shown in the Airborne and Waterborne Vehicles table. You can track the loyalty of individual crew members or the crew as a whole using the optional loyalty rules in chapter 4. If at least half the crew becomes disloyal during a voyage, the crew turns hostile and stages a mutiny. If the ship is berthed, disloyal crew members leave the ship and never return. Passengers. The table indicates the number of Small and Medium passengers the ship can accommodate. Accommodations consist of shared hammocks in tight quarters. A ship outfitted with private accommodations can carry one-fifth as many passengers. A passenger is usually expected to pay 5 sp per day for a hammock, but prices can vary from ship to ship. A small private cabin usually costs 2 gp per day. Cargo. The table indicates the maximum tonnage each kind of ship can carry. Damage Threshold. A ship has immunity to all damage unless it takes an amount of damage equal to or greater than its damage threshold, in which case it takes damage as normal. Any damage that fails to meet or exceed the damage threshold is considered superficial and doesn’t reduce the ship’s hit points. Ship Repair. Repairs to a damaged ship can be made while the vessel is berthed. Repairing 1 hit point of damage requires 1 day and costs 20 gp for materials and labor."
+      ],
+      "itemType": "Adventuring Gear",
+      "cost": "20,000 gp"
     }
   },
   {
@@ -946,8 +950,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Anarath Elder Rune of Protection and Sacrifice Bane Effect: The target must succeed on a Constitution saving throw or it can’t regain hit points until a remove curse or greater restoration spell is cast on it. Boon Effect: The target is immune to the blinded, charmed, deafened, frightened, paralyzed, petrified, poisoned, and stunned conditions. In addition, the target stabilizes immediately when it drops to 0 hit points. This boon effect lasts for 24 hours."
-      ]
+        "Elder Rune of Protection and Sacrifice Bane Effect: The target must succeed on a Constitution saving throw or it can’t regain hit points until a remove curse or greater restoration spell is cast on it. Boon Effect: The target is immune to the blinded, charmed, deafened, frightened, paralyzed, petrified, poisoned, and stunned conditions. In addition, the target stabilizes immediately when it drops to 0 hit points. This boon effect lasts for 24 hours."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -958,8 +963,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Angras Elder Rune of War Bane Effect: The target must succeed on a Constitution saving throw or it gains vulnerability to all damage and a −2 penalty to death saving throws for 24 hours. Boon Effect: When the target hits with an attack, the target can turn that hit into a critical hit, after which this boon effect ends."
-      ]
+        "Elder Rune of War Bane Effect: The target must succeed on a Constitution saving throw or it gains vulnerability to all damage and a −2 penalty to death saving throws for 24 hours. Boon Effect: When the target hits with an attack, the target can turn that hit into a critical hit, after which this boon effect ends."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -1049,7 +1055,8 @@
     "data": {
       "desc": [
         "Metal tubes ring the lower edge of this wide belt. It is powered by an energy cell stored in a metal case near the buckle. Placing a full energy cell in the belt gives the belt 10 charges. Activating the Belt. As a bonus action, you can expend any number of the belt’s charges to activate it; the belt remains active for 1 minute per charge expended. You can use a bonus action to deactivate the belt early, but doing so doesn’t recover any expended charges. When you activate the belt, and as a bonus action while it remains active, you can rise or descend vertically up to 20 feet. You remain floating in place while the property is active, and you can move yourself horizontally by being pushed or towed or by scooting yourself along a surface, such as a wall or ceiling, at half your walking speed. If you are still levitating when the belt deactivates, you fall. Replacing the Energy Cell. While the belt has charges remaining, its energy cell can’t be removed. Once the belt has 0 charges, you can replace the energy cell with a new cell by using an action or a bonus action."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -1128,8 +1135,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Aquamarine Dolphin Figurine of Wondrous Power A figurine of wondrous power is a statuette of a beast small enough to fit in a pocket. If you use an action to speak the command word and throw the figurine to a point on the ground within 60 feet of you, the figurine becomes a living creature. If the space where the creature would appear is occupied by other creatures or objects, or if there isn’t enough space for the creature, the figurine doesn’t become a creature. The creature is friendly to you and your companions. It understands your languages and obeys your spoken commands. If you issue no commands, the creature defends itself but takes no other actions. See the Monster Manual for the creature’s statistics, except for the giant fly. The creature exists for a duration specific to each figurine. At the end of the duration, the creature reverts to its figurine form. It reverts to a figurine early if it drops to 0 hit points or if you use an action to speak the command word again while touching it. When the creature becomes a figurine again, its property can’t be used again until a certain amount of time has passed, as specified in the figurine’s description. Aquamarine Dolphin (Rare). This aquamarine dolphin can become a dolphin ( Volo’s Guide to Monsters ) for up to 6 hours. While in dolphin form, the figurine allows you to cast the water breathing spell at will."
-      ]
+        "A figurine of wondrous power is a statuette of a beast small enough to fit in a pocket. If you use an action to speak the command word and throw the figurine to a point on the ground within 60 feet of you, the figurine becomes a living creature. If the space where the creature would appear is occupied by other creatures or objects, or if there isn’t enough space for the creature, the figurine doesn’t become a creature. The creature is friendly to you and your companions. It understands your languages and obeys your spoken commands. If you issue no commands, the creature defends itself but takes no other actions. See the Monster Manual for the creature’s statistics, except for the giant fly. The creature exists for a duration specific to each figurine. At the end of the duration, the creature reverts to its figurine form. It reverts to a figurine early if it drops to 0 hit points or if you use an action to speak the command word again while touching it. When the creature becomes a figurine again, its property can’t be used again until a certain amount of time has passed, as specified in the figurine’s description. Aquamarine Dolphin (Rare). This aquamarine dolphin can become a dolphin ( Volo’s Guide to Monsters ) for up to 6 hours. While in dolphin form, the figurine allows you to cast the water breathing spell at will."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -1206,7 +1214,8 @@
     "source": "original",
     "summary": "Adventuring Gear",
     "data": {
-      "desc": []
+      "desc": [],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -1270,7 +1279,8 @@
     "data": {
       "desc": [
         "The illithid around here tell me they prefer their meals with a crunchy coating. — Xanathar Armor of Ease Armor (any medium), uncommon While the magic of this armor doesn't provide any additional protection, armor of ease can be slept in with no detrimental effects."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -1765,7 +1775,8 @@
     "data": {
       "desc": [
         "Assassin's Blood Adventuring gear, poison ( ingested ) A creature subjected to this poison must make a DC 10 Constitution saving throw. On a failed save, it takes 6 (1d12) poison damage and is poisoned for 24 hours. On a successful save, the creature takes half damage and isn’t poisoned."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -1885,8 +1896,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Azorius Keyrune Wondrous item, rare This keyrune is carved from white marble and lapis lazuli to resemble a noble bird of prey. It can become a giant eagle for up to 1 hour. While the transformed eagle is within 1 mile of you, you can communicate with it telepathically. As an action, you can see through the eagle’s eyes and hear what it hears until the start of your next turn, and you gain the benefit of its keen sight. During this time, you are deaf and blind with regard to your own senses."
-      ]
+        "Wondrous item, rare This keyrune is carved from white marble and lapis lazuli to resemble a noble bird of prey. It can become a giant eagle for up to 1 hour. While the transformed eagle is within 1 mile of you, you can communicate with it telepathically. As an action, you can see through the eagle’s eyes and hear what it hears until the start of your next turn, and you gain the benefit of its keen sight. During this time, you are deaf and blind with regard to your own senses."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -1949,8 +1961,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Ballista Large object Armor Class : 15 Hit Points : 50 Damage Immunities : poison, psychic A ballista is a massive crossbow that fires heavy bolts. Before it can be fired, it must be loaded and aimed. It takes one action to load the weapon, one action to aim it, and one action to fire it. Bolt . Ranged Weapon Attack : +6 to hit, range 120/480 ft., one target. Hit : 16 (3d10) piercing damage."
-      ]
+        "Large object Armor Class : 15 Hit Points : 50 Damage Immunities : poison, psychic A ballista is a massive crossbow that fires heavy bolts. Before it can be fired, it must be loaded and aimed. It takes one action to load the weapon, one action to aim it, and one action to fire it. Bolt. Ranged Weapon Attack : +6 to hit, range 120/480 ft., one target. Hit : 16 (3d10) piercing damage."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -1976,7 +1989,8 @@
     "data": {
       "desc": [
         "Roll20 Note: This page is read only and will not function with drag-and-drop as similar pages within this category"
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -2013,8 +2027,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Barding Barding is armor designed to protect an animal's head, neck, chest, and body. Any type of armor shown on the Armor table in this chapter can be purchased as barding. The cost is four times the equivalent armor made for humanoids, and it weighs twice as much."
-      ]
+        "Barding is armor designed to protect an animal's head, neck, chest, and body. Any type of armor shown on the Armor table in this chapter can be purchased as barding. The cost is four times the equivalent armor made for humanoids, and it weighs twice as much."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -2039,8 +2054,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Barrelstalk A barrelstalk is a large, cask-shaped fungus that can be tapped and drained of the fresh water stored within it. A single barrelstalk contains 1d4 + 4 gallons of water and yields 1d6 + 4 pounds of food."
-      ]
+        "A barrelstalk is a large, cask-shaped fungus that can be tapped and drained of the fresh water stored within it. A single barrelstalk contains 1d4 + 4 gallons of water and yields 1d6 + 4 pounds of food."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -2317,7 +2333,8 @@
     "data": {
       "desc": [
         "Bertie’s Favor Wondrous item, common Six gleaming white alligator teeth dangle from this necklace. You can detach a tooth from the necklace and throw it up to 20 feet. When a tooth is thrown upon the ground, the terrain in a 5-foot radius immediately becomes swamp-like difficult terrain. If a tooth is thrown into terrain that is already swamp-like, it transmutes into an alligator and attacks any creatures hostile to you. An alligator created by this necklace disappears after 1 minute."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -2406,7 +2423,8 @@
     "data": {
       "desc": [
         "The tord-boyeux sherry, that makes damsels merry: this tonic is crystal-clear, its flavor unrivaled amongst magic potions and aperitifs, and in medication lore. Effect : When you drink this concoction, you regain 1d4 + 1 hit points and reduce your exhaustion level by 1. Additionally, for the next 8 hours you can ignore all exhaustion effects and you earn inspiration (the inspiration earned this way vanishes together with the tonic effects)."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -2827,8 +2845,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Blue Dragon Mask Wondrous item, legendary (requires attunement) This mask of glossy azure has spikes around its edges and a ridged horn in its center. Its damage type is lightning. While you wear the mask, you gain the following benefit, in addition to those the dragon masks share. Lingering Shock. If you deal lightning damage to a creature, it can’t take reactions until its next turn. Dragon Masks Each dragon mask is a legendary wondrous item that reshapes to fit the face and head of a wearer attuned to it. While you are wearing any dragon mask and attuned to it, you gain the following benefits. Damage Absorption. You have resistance against the mask’s damage type. If you already have resistance to that damage type from another source, you instead have immunity to that damage type. If you already have immunity to that damage type from another source, whenever you are subjected to damage of that type, you take none of that damage and regain a number of hit points equal to half the damage dealt of that type. Draconic Majesty. While you are wearing no armor, you can add your Charisma bonus to your Armor Class. Dragon Breath. If you have a breath weapon that requires rest to recharge, it gains a recharge of 6. Dragon Sight. You gain darkvision out to 60 feet, or to an additional 60 feet if you already have that sense. Once per day, you can gain blindsight out to 30 feet for 5 minutes. Dragon Tongue. You can speak and understand Draconic. You also have advantage on any Charisma check you make against dragons that share the mask’s color. Legendary Resistance (1/Day). If you fail a saving throw, you can choose to succeed instead."
-      ]
+        "Wondrous item, legendary (requires attunement) This mask of glossy azure has spikes around its edges and a ridged horn in its center. Its damage type is lightning. While you wear the mask, you gain the following benefit, in addition to those the dragon masks share. Lingering Shock. If you deal lightning damage to a creature, it can’t take reactions until its next turn. Dragon Masks Each dragon mask is a legendary wondrous item that reshapes to fit the face and head of a wearer attuned to it. While you are wearing any dragon mask and attuned to it, you gain the following benefits. Damage Absorption. You have resistance against the mask’s damage type. If you already have resistance to that damage type from another source, you instead have immunity to that damage type. If you already have immunity to that damage type from another source, whenever you are subjected to damage of that type, you take none of that damage and regain a number of hit points equal to half the damage dealt of that type. Draconic Majesty. While you are wearing no armor, you can add your Charisma bonus to your Armor Class. Dragon Breath. If you have a breath weapon that requires rest to recharge, it gains a recharge of 6. Dragon Sight. You gain darkvision out to 60 feet, or to an additional 60 feet if you already have that sense. Once per day, you can gain blindsight out to 30 feet for 5 minutes. Dragon Tongue. You can speak and understand Draconic. You also have advantage on any Charisma check you make against dragons that share the mask’s color. Legendary Resistance (1/Day). If you fail a saving throw, you can choose to succeed instead."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -2853,8 +2872,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Bluecap Dubbed the “grain of the Underdark,” a bluecap is inedible, but its spores can be ground to make a nutritious, bland flour. Bread made from bluecap flour is known as sporebread or bluebread. One loaf is equivalent to 1 pound of food."
-      ]
+        "Dubbed the “grain of the Underdark,” a bluecap is inedible, but its spores can be ground to make a nutritious, bland flour. Bread made from bluecap flour is known as sporebread or bluebread. One loaf is equivalent to 1 pound of food."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -3247,8 +3267,13 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Bomb Explosives As an action, a character can light this bomb and throw it at a point up to 60 feet away. Each creature within 5 feet of that point must succeed on a DC 12 Dexterity saving throw or take 3d6 fire damage. Damage : 3d6 Damage Type : fire Range : 60 Weight : 1"
-      ]
+        "Explosives As an action, a character can light this bomb and throw it at a point up to 60 feet away. Each creature within 5 feet of that point must succeed on a DC 12 Dexterity saving throw or take 3d6 fire damage."
+      ],
+      "itemType": "Adventuring Gear",
+      "damageType": "fire",
+      "damage": "3d6",
+      "range": "60",
+      "weight": "1"
     }
   },
   {
@@ -3353,8 +3378,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Boros Keyrune Wondrous item, rare Carved from red sandstone with white granite elements to resemble a member of the Boros Legion, this keyrune can become a veteran (human) for up to 8 hours. In addition to fighting on your behalf, this veteran cheerfully offers tactical advice, which is usually sound. Anyone who talks with the transformed keyrune or examines it closely can easily recognize that it is an artificial human."
-      ]
+        "Wondrous item, rare Carved from red sandstone with white granite elements to resemble a member of the Boros Legion, this keyrune can become a veteran (human) for up to 8 hours. In addition to fighting on your behalf, this veteran cheerfully offers tactical advice, which is usually sound. Anyone who talks with the transformed keyrune or examines it closely can easily recognize that it is an artificial human."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -3406,8 +3432,13 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Branch of the Planar Grove Staff, legendary (requires attunement by a druid) This staff, a fallen branch of a tree of the Planar Grove, can be wielded as a magic quarterstaff that grants a +2 bonus to attack and damage rolls made with it. While using it as a spellcasting focus, you have a +2 bonus to spell attack rolls and your spell save DC. The staff has 50 charges for the following properties. It regains 4d6 + 2 expended charges daily at dawn. If you expend the last charge, roll a d20. On a 20, the staff regains 1d12 + 1 charges. Conjuration Absorption. While holding the staff, when a creature you can see within 30 feet of you casts a conjuration spell, you can use your reaction to attempt to absorb the spell’s magic into the staff. Make a spellcasting ability check with a +2 bonus against a DC equal to 10 + the spell’s level. If you succeed, you cancel the spell’s effect and the staff gains a number of charges equal to the spell’s level. However, if doing so brings the staff’s total number of charges above 50, the staff plants itself into the ground, becoming a fledgling Planar Tree. You lose your attunement to it, and it is no longer a magic item. It will mature in 1000 years, becoming a portal that connects to all other trees of the Planar Grove. Shape of the Infinite Wilds. When you use your Wild Shape while holding the staff, you can assume the shape of a creature of a type other than beast. The creature can be of any type other than undead or construct that you’ve seen before, and must follow the restrictions listed in the Max. CR and Limitations column of the Beast Shapes table for a druid of your level. When you assume such a creature’s form, you don’t magically gain any armor (other than natural armor) or weapon listed in the creature’s stat block, nor can you use such a creature’s Innate Spellcasting or Spellcasting traits. Additionally, you gain a +2 bonus to the attack and damage rolls of your Wild Shape’s natural weapons. When you have no uses remaining of your Wild Shape, you can use your bonus action and expend 4 charges from the staff to use your Wild Shape. Spells. While holding the staff, you can use an action and expend some of its charges to cast one of the following spells from it, using your spell save DC and spellcasting ability: call lightning (7th-level version, 7 charges), conjure animals (7th-level version, 7 charges), conjure elemental (7 charges), conjure woodland beings (4 charges), dust devil XGE (2 charges), earthbind XGE (2 charges), grasping vine (3 charges), lesser restoration (2 charges), plane shift (7 charges), plant growth (3 charges, or 9 charges for the 8-hour version), protection from poison (2 charges), transport via plants (6 charges), or wall of thorns (6 charges). You can also use an action to cast one of the following spells from the staff without using any charges: barkskin , detect poison and disease , entangle , pass without trace , shillelagh , or thorn whip . Versatile . This weapon can be used with one or two hands. A damage value in parentheses appears with the property—the damage when the weapon is used with two hands to make a melee attack. Damage: 1d6+2 (1d8+2) Damage Type: Bludgeoning Properties: Versatile Weight: 4"
-      ]
+        "Staff, legendary (requires attunement by a druid) This staff, a fallen branch of a tree of the Planar Grove, can be wielded as a magic quarterstaff that grants a +2 bonus to attack and damage rolls made with it. While using it as a spellcasting focus, you have a +2 bonus to spell attack rolls and your spell save DC. The staff has 50 charges for the following properties. It regains 4d6 + 2 expended charges daily at dawn. If you expend the last charge, roll a d20. On a 20, the staff regains 1d12 + 1 charges. Conjuration Absorption. While holding the staff, when a creature you can see within 30 feet of you casts a conjuration spell, you can use your reaction to attempt to absorb the spell’s magic into the staff. Make a spellcasting ability check with a +2 bonus against a DC equal to 10 + the spell’s level. If you succeed, you cancel the spell’s effect and the staff gains a number of charges equal to the spell’s level. However, if doing so brings the staff’s total number of charges above 50, the staff plants itself into the ground, becoming a fledgling Planar Tree. You lose your attunement to it, and it is no longer a magic item. It will mature in 1000 years, becoming a portal that connects to all other trees of the Planar Grove. Shape of the Infinite Wilds. When you use your Wild Shape while holding the staff, you can assume the shape of a creature of a type other than beast. The creature can be of any type other than undead or construct that you’ve seen before, and must follow the restrictions listed in the Max. CR and Limitations column of the Beast Shapes table for a druid of your level. When you assume such a creature’s form, you don’t magically gain any armor (other than natural armor) or weapon listed in the creature’s stat block, nor can you use such a creature’s Innate Spellcasting or Spellcasting traits. Additionally, you gain a +2 bonus to the attack and damage rolls of your Wild Shape’s natural weapons. When you have no uses remaining of your Wild Shape, you can use your bonus action and expend 4 charges from the staff to use your Wild Shape. Spells. While holding the staff, you can use an action and expend some of its charges to cast one of the following spells from it, using your spell save DC and spellcasting ability: call lightning (7th-level version, 7 charges), conjure animals (7th-level version, 7 charges), conjure elemental (7 charges), conjure woodland beings (4 charges), dust devil XGE (2 charges), earthbind XGE (2 charges), grasping vine (3 charges), lesser restoration (2 charges), plane shift (7 charges), plant growth (3 charges, or 9 charges for the 8-hour version), protection from poison (2 charges), transport via plants (6 charges), or wall of thorns (6 charges). You can also use an action to cast one of the following spells from the staff without using any charges: barkskin, detect poison and disease, entangle, pass without trace, shillelagh, or thorn whip. Versatile. This weapon can be used with one or two hands. A damage value in parentheses appears with the property—the damage when the weapon is used with two hands to make a melee attack. (1d8+2)"
+      ],
+      "itemType": "Adventuring Gear",
+      "damageType": "Bludgeoning",
+      "damage": "1d6+2",
+      "properties": "Versatile",
+      "weight": "4"
     }
   },
   {
@@ -3773,7 +3804,8 @@
     "data": {
       "desc": [
         "Roll20 Note: This page is read only and will not function with drag-and-drop as similar pages within this category Clothes : Jeans, a Tank top, and Sneakers Vehicle : An old muscle car, Car stuff Mundane : Pocket stuff/Purse stuff, Utility Knife Weapons : Unarmed"
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -3785,7 +3817,8 @@
     "data": {
       "desc": [
         "Roll20 Note: This page is read only and will not function with drag-and-drop as similar pages within this category Clothes : Military fatigues, Combat boots Mundane : Soldier’s kit, Night Vision Goggles, Bubble Gum Weapons : Pump Action Shotgun, 2 Smoke Grenades, Machete Armor : Ballistic Vest, Medium"
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -3834,8 +3867,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Bullets (10) Ammunition You can use a weapon that has the ammunition property to make a ranged attack only if you have ammunition to fire from the weapon. Each time you attack with the weapon, you expend one piece of ammunition. Drawing the ammunition from a quiver, case, or other container is part of the attack (you need a free hand to load a one-handed weapon). At the end of the battle, you can recover half your expended ammunition by taking a minute to search the battlefield."
-      ]
+        "Ammunition You can use a weapon that has the ammunition property to make a ranged attack only if you have ammunition to fire from the weapon. Each time you attack with the weapon, you expend one piece of ammunition. Drawing the ammunition from a quiver, case, or other container is part of the attack (you need a free hand to load a one-handed weapon). At the end of the battle, you can recover half your expended ammunition by taking a minute to search the battlefield."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -3846,8 +3880,10 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Bullets (Modern) Ammunition Ammunition. You can use a weapon that has the ammunition property to make a ranged attack only if you have ammunition to fire from the weapon. Each time you attack with the weapon, you expend one piece of ammunition. Weight: 1"
-      ]
+        "Ammunition Ammunition. You can use a weapon that has the ammunition property to make a ranged attack only if you have ammunition to fire from the weapon. Each time you attack with the weapon, you expend one piece of ammunition."
+      ],
+      "itemType": "Adventuring Gear",
+      "weight": "1"
     }
   },
   {
@@ -3858,8 +3894,10 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Bullets (Renaissance) Ammunition Ammunition. You can use a weapon that has the ammunition property to make a ranged attack only if you have ammunition to fire from the weapon. Each time you attack with the weapon, you expend one piece of ammunition. Weight: 2"
-      ]
+        "Ammunition Ammunition. You can use a weapon that has the ammunition property to make a ranged attack only if you have ammunition to fire from the weapon. Each time you attack with the weapon, you expend one piece of ammunition."
+      ],
+      "itemType": "Adventuring Gear",
+      "weight": "2"
     }
   },
   {
@@ -3897,7 +3935,8 @@
     "data": {
       "desc": [
         "Burnt Othur Fumes Adventuring gear, poison (inhaled) A creature subjected to this poison must succeed on a DC 13 Constitution saving throw or take 10 (3d6) poison damage, and must repeat the saving throw at the start of each of its turns. On each successive failed save, the character takes 3 (1d6) poison damage. After three successful saves, the poison ends."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -4022,7 +4061,8 @@
     "data": {
       "desc": [
         "Roll20 Note: This page is read only and will not function with drag-and-drop as similar pages within this category A great many people own a car, and in that car you can probably find a lot of useful items: A set of papers, some pens, spare change, a spare tire, a tire iron, a small toolkit, a radio, extra fuses, road flares, a first aid kit, snacks, tissues, a bottle of water, hand soap, a utility knife, batteries, some bags, sunglasses, a map of the local area."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -4087,7 +4127,8 @@
     "data": {
       "desc": [
         "Carrion Crawler Mucus Adventuring gear, poison (contact) This poison must be harvested from a dead or incapacitated carrion crawler. A creature subjected to this poison must succeed on a DC 13 Constitution saving throw or be poisoned for 1 minute. The poisoned creature is paralyzed. The creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -4111,8 +4152,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Cast-Off Armor Armor (light, medium, or heavy), common You can doff this armor as an action."
-      ]
+        "Armor (light, medium, or heavy), common You can doff this armor as an action."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -4514,8 +4556,10 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Chain Mail of Arcane Absorption Armor (medium) , rare When you take damage from a spell while wearing this armor, you gain a number of temporary hit points equal to 1d8 + the level of the spell. As an action on your turn, you can spend all temporary hit points gained from this armor to create a shockwave that pushes enemies away from you. When you do, each creature within 10 feet of you must succeed on a DC 14 Strength saving throw or be pushed 10 feet and take force damage equal to the temporary hit points you spent. Chain Mail. Made of interlocking metal rings, chain mail includes a layer of quilted fabric worn underneath the mail to prevent chafing and to cushion the impact of blows. The suit includes gauntlets. Stealth. The wearer has disadvantage on Dexterity (Stealth) checks. AC: 16 Stealth: Disadvantage Weight: 55 Minimum Strength: 13"
-      ]
+        "Armor (medium), rare When you take damage from a spell while wearing this armor, you gain a number of temporary hit points equal to 1d8 + the level of the spell. As an action on your turn, you can spend all temporary hit points gained from this armor to create a shockwave that pushes enemies away from you. When you do, each creature within 10 feet of you must succeed on a DC 14 Strength saving throw or be pushed 10 feet and take force damage equal to the temporary hit points you spent. Chain Mail. Made of interlocking metal rings, chain mail includes a layer of quilted fabric worn underneath the mail to prevent chafing and to cushion the impact of blows. The suit includes gauntlets. Stealth. The wearer has disadvantage on Dexterity (Stealth) checks. AC: 16 Stealth: Disadvantage Minimum Strength: 13"
+      ],
+      "itemType": "Adventuring Gear",
+      "weight": "55"
     }
   },
   {
@@ -4996,8 +5040,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Chaos Armor Armor (any), legendary (requires attunement) This armor swirls with a multiverse of intoxicating colors. While wearing it, any critical hit against you awakens the armor, you roll a d20 to create a random effect. Each time you roll, the new effect replaces any previous effect. Unless otherwise stated, the armor returns to its normal state when you finish a short or long rest. Chaos Armor Effects d20 Effect 1 Roll on this table at the start of each of your turns for the next minute ignoring this result on subsequent rolls. 2 You have vulnerability to all damage, including damage from the activating attack, until the start of your next turn. 3 You gain resistance to magical damage, and vulnerability to bludgeoning, piercing, and slashing damage for the next minute. 4 For the next minute, you regain 5 hit points at the start of each of your turns. 5 If you die from this attack, you immediately come back to life as if by the reincarnate spell. 6 For the next minute, you can teleport up to 20 feet to a point you can see as a bonus action on each of your turns. 7 Creatures have advantage on attack rolls against you for the next minute. 8 You gain a +3 bonus to AC while wearing this armor. 9 You have a –2 penalty to AC while wearing this armor. 10 You gain a +1 bonus to AC while wearing this armor. 11 You have a –1 penalty to AC while wearing this armor. 12 You gain a +2 bonus to AC while wearing this armor. 13 You have a –3 penalty to AC while wearing this armor. 14 Creatures have disadvantage on attack rolls against you for the next minute. 15 The armor casts mirror image on you. 16 The armor sprouts wings and casts fly on you, requiring no concentration. When the spell ends, the wings disappear. 17 You gain resistance to bludgeoning, piercing, and slashing damage, and vulnerability to magical damage for the next minute. 18 You gain immunity to all damage, including damage from the activating attack, until the end of your next turn. 19 A spectral aura coats you for the next minute, granting you a +1 bonus to AC and immunity to magic missile . 20 Roll twice on this table, gaining both effects."
-      ]
+        "Armor (any), legendary (requires attunement) This armor swirls with a multiverse of intoxicating colors. While wearing it, any critical hit against you awakens the armor, you roll a d20 to create a random effect. Each time you roll, the new effect replaces any previous effect. Unless otherwise stated, the armor returns to its normal state when you finish a short or long rest. Chaos Armor Effects d20 Effect 1 Roll on this table at the start of each of your turns for the next minute ignoring this result on subsequent rolls. 2 You have vulnerability to all damage, including damage from the activating attack, until the start of your next turn. 3 You gain resistance to magical damage, and vulnerability to bludgeoning, piercing, and slashing damage for the next minute. 4 For the next minute, you regain 5 hit points at the start of each of your turns. 5 If you die from this attack, you immediately come back to life as if by the reincarnate spell. 6 For the next minute, you can teleport up to 20 feet to a point you can see as a bonus action on each of your turns. 7 Creatures have advantage on attack rolls against you for the next minute. 8 You gain a +3 bonus to AC while wearing this armor. 9 You have a –2 penalty to AC while wearing this armor. 10 You gain a +1 bonus to AC while wearing this armor. 11 You have a –1 penalty to AC while wearing this armor. 12 You gain a +2 bonus to AC while wearing this armor. 13 You have a –3 penalty to AC while wearing this armor. 14 Creatures have disadvantage on attack rolls against you for the next minute. 15 The armor casts mirror image on you. 16 The armor sprouts wings and casts fly on you, requiring no concentration. When the spell ends, the wings disappear. 17 You gain resistance to bludgeoning, piercing, and slashing damage, and vulnerability to magical damage for the next minute. 18 You gain immunity to all damage, including damage from the activating attack, until the end of your next turn. 19 A spectral aura coats you for the next minute, granting you a +1 bonus to AC and immunity to magic missile. 20 Roll twice on this table, gaining both effects."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -5008,8 +5053,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Chaos Weapon Weapon (any), legendary When you roll a 1 or a 20 on a d20, roll another d20 to create a random effect. Each time you roll, the new effect replaces any previous effect. Unless otherwise stated, the weapon returns to its normal state when you finish a short or long rest. Chaos Weapon Effects d20 Effect 1 Roll on this table at the start of each of your turns for the next minute, ignoring this result on subsequent rolls. 2 A spectral aura coats your weapon. Until the end of your next turn, whenever you hit with this weapon, it casts magic missile as a 1st-level spell. 3 Until the end of your next turn, you have advantage on attack rolls with this weapon. 4 You and all creatures within 30 feet of you gain vulnerability to slashing damage for the next minute. 5 Your attacks with this weapon deal an additional 1d8 radiant damage. 6 Your weapon casts entangle on the next creature you hit with it before the end of your next turn. 7 Instead of rolling, treat the result of this weapon’s damage dice as 1 until the end of your next turn. 8 You gain a +3 bonus to attack and damage rolls made with this weapon. 9 You gain a –2 penalty to attack and damage rolls made with this weapon. 10 You gain a +1 bonus to attack and damage rolls made with this weapon. 11 You gain a –1 penalty to attack and damage rolls made with this weapon. 12 You gain a +2 bonus to attack and damage rolls made with this weapon. 13 You gain a –3 penalty to attack and damage rolls made with this weapon. 14 Instead of rolling, treat the result of this weapon’s damage dice as the maximum result until the end of your next turn. 15 You and all creatures within 30 feet of you gain vulnerability to piercing damage for the next minute. 16 Your attacks with this weapon deal an additional 1d8 necrotic damage. 17 You and all creatures within 30 feet of you gain vulnerability to bludgeoning damage for the next minute. 18 You are surrounded by a faint, ethereal music for the next minute. 19 A glorious blaze flashes across your weapon, then vanishes. Immediately after, your weapon casts fireball as a 3rd-level spell, centered on yourself. 20 Roll twice on this table, gaining both effects."
-      ]
+        "Weapon (any), legendary When you roll a 1 or a 20 on a d20, roll another d20 to create a random effect. Each time you roll, the new effect replaces any previous effect. Unless otherwise stated, the weapon returns to its normal state when you finish a short or long rest. Chaos Weapon Effects d20 Effect 1 Roll on this table at the start of each of your turns for the next minute, ignoring this result on subsequent rolls. 2 A spectral aura coats your weapon. Until the end of your next turn, whenever you hit with this weapon, it casts magic missile as a 1st-level spell. 3 Until the end of your next turn, you have advantage on attack rolls with this weapon. 4 You and all creatures within 30 feet of you gain vulnerability to slashing damage for the next minute. 5 Your attacks with this weapon deal an additional 1d8 radiant damage. 6 Your weapon casts entangle on the next creature you hit with it before the end of your next turn. 7 Instead of rolling, treat the result of this weapon’s damage dice as 1 until the end of your next turn. 8 You gain a +3 bonus to attack and damage rolls made with this weapon. 9 You gain a –2 penalty to attack and damage rolls made with this weapon. 10 You gain a +1 bonus to attack and damage rolls made with this weapon. 11 You gain a –1 penalty to attack and damage rolls made with this weapon. 12 You gain a +2 bonus to attack and damage rolls made with this weapon. 13 You gain a –3 penalty to attack and damage rolls made with this weapon. 14 Instead of rolling, treat the result of this weapon’s damage dice as the maximum result until the end of your next turn. 15 You and all creatures within 30 feet of you gain vulnerability to piercing damage for the next minute. 16 Your attacks with this weapon deal an additional 1d8 necrotic damage. 17 You and all creatures within 30 feet of you gain vulnerability to bludgeoning damage for the next minute. 18 You are surrounded by a faint, ethereal music for the next minute. 19 A glorious blaze flashes across your weapon, then vanishes. Immediately after, your weapon casts fireball as a 3rd-level spell, centered on yourself. 20 Roll twice on this table, gaining both effects."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -5874,7 +5920,8 @@
     "data": {
       "desc": [
         "This outfit consists of a heavy fur coat or cloak over layers of wool clothing, as well as a fur-lined hat or hood, goggles, and fur-lined leather boots and gloves. As long as cold weather clothing remains dry, its wearer automatically succeeds on saving throws against the effects of extreme cold (see “Extreme Cold”)."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -5952,7 +5999,8 @@
     "data": {
       "desc": [
         "Roll20 Note: This page is read only and will not function with drag-and-drop as similar pages within this category Clothes : Camouflage pants, T-Shirt, Denim jacket, Hiking boots Vehicle : Pickup Truck, Car stuff Mundane : Pocket stuff/Purse stuff, Survival kit Weapons : Concealed Carry Pistol"
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -5964,7 +6012,8 @@
     "data": {
       "desc": [
         "Roll20 Note: This page is read only and will not function with drag-and-drop as similar pages within this category Clothes : Military fatigues, Combat boots Mundane : Soldier’s kit, Night Vision Goggles, Ginger Snaps Weapons : Assault Carbine Rifle, 2 Fragmentation Grenades, Machete Armor : Ballistic Vest, Medium"
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -6069,7 +6118,8 @@
     "data": {
       "desc": [
         "Centuries ago the Draconian empire had already conquered all the territories of the current Frange, except one small village. The settlement kept resisting mainly thanks to a certain distillate of mistletoe, mint, roots, wildflowers, red wine, salt, pepper, rock oil, beet extract, and dates, or at least that’s what the story says. Now, we add lobster, fresh fish, and strawberries or pomegranate to give a refreshing aftertaste to the drink. Effect : When you take this concoction, you gain advantage on all Strength checks and your base carrying capacity doubles. The concoction's effect ends after 1 hour, or if you fail a Strength check."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -6225,7 +6275,8 @@
     "data": {
       "desc": [
         "A crampon is a metal plate with spikes that is strapped to the sole of a boot. A creature wearing crampons can’t fall prone while moving across slippery ice."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -6303,8 +6354,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Crossbow Silencer Wondrous Item, Common This small magical band can be clamped to or removed from the stirrup of any crossbow as an action. While the silencer is attached to a weapon, Wisdom (Perception) checks to hear the weapon firing are made at disadvantage. In addition, if you are hidden when you make an attack roll using the silencer’s attached weapon, you can activate the silencer (no action required) to remain hidden, and your attack doesn't give away your location. Once this property is used, it can’t be used again for 10 minutes."
-      ]
+        "Wondrous Item, Common This small magical band can be clamped to or removed from the stirrup of any crossbow as an action. While the silencer is attached to a weapon, Wisdom (Perception) checks to hear the weapon firing are made at disadvantage. In addition, if you are hidden when you make an attack roll using the silencer’s attached weapon, you can activate the silencer (no action required) to remain hidden, and your attack doesn't give away your location. Once this property is used, it can’t be used again for 10 minutes."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -6581,8 +6633,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "The blood inside the container is thick and blackish. Any creature that smears a dose of the blood on itself gains resistance to necrotic damage. Any weapon or a natural weapon treated with a dose of the blood deals an extra 1d6 necrotic damage . Any creature that drinks a dose of the blood can see through darkness, even magical darkness, and gains immunity to the frightened condition. All these effects last for 1 minute."
-      ]
+        "The blood inside the container is thick and blackish. Any creature that smears a dose of the blood on itself gains resistance to necrotic damage. Any weapon or a natural weapon treated with a dose of the blood deals an extra 1d6 necrotic damage. Any creature that drinks a dose of the blood can see through darkness, even magical darkness, and gains immunity to the frightened condition. All these effects last for 1 minute."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -6682,7 +6735,8 @@
     "data": {
       "desc": [
         "One of the strongest grappas in the entire Kingdom, it hits you like a stab in the guts but is just as tasty! Effect : When you drink this concoction, you regain 1d4 + 1 hit points, and you must succeed on DC 10 Constitution saving throw or become poisoned for 1 minute."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -7337,7 +7391,8 @@
     "data": {
       "desc": [
         "Weapon (polearm), very rare (requires attunement) You have a +2 bonus to attack and damage rolls made with this magic weapon. In addition, when you’re damaged by a creature in reach, you may use your reaction to make one melee attack against it with this weapon. Curse. You’re unwilling to part with this weapon while attuned to it. While attuned, you have disadvantage on attack rolls with weapons other than this one. Whenever a hostile creature damages you, you must succeed on a DC 15 Wisdom saving throw or go berserk. While berserk, you must use your action on each of your turns to attack the creature nearest to you with the weapon. If you can make extra attacks as part of the Attack action, you use those extra attacks, moving to attack the next nearest creature after you fell your current target. If you have multiple possible targets, you attack one at random. You’re berserk until you start your turn with no creatures within 60 feet of you that you can see or hear. Alternatively, an ally can use an action to make a DC 15 Charisma (Persuasion) check and if successful, you’re no longer berserk. Only the Remove Curse spell allows you to end attunement to this item. Corrupting. This item corrupts. See the “Infernal Item Corruption” section."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -7429,8 +7484,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Dimir Keyrune Wondrous item, very rare This keyrune, carved from black stone accented with steel, resembles a stylized horror. On command, it transforms into an intellect devourer that resembles the Dimir guild symbol, with six bladelike legs. The creature exists for up to 24 hours. During that time, it pursues only a single mission you give it—usually an assignment to take over someone’s body, either to impersonate that person for a brief time or to extract secrets from their mind. When the mission is complete, the creature returns to you, reports its success, and reverts to its keyrune form."
-      ]
+        "Wondrous item, very rare This keyrune, carved from black stone accented with steel, resembles a stylized horror. On command, it transforms into an intellect devourer that resembles the Dimir guild symbol, with six bladelike legs. The creature exists for up to 24 hours. During that time, it pursues only a single mission you give it—usually an assignment to take over someone’s body, either to impersonate that person for a brief time or to extract secrets from their mind. When the mission is complete, the creature returns to you, reports its success, and reverts to its keyrune form."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -8275,8 +8331,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Dragontooth Dagger Weapon, rare A dagger fashioned from the tooth of a dragon. While the blade is obviously a fang or predator’s tooth, the handle is leather wrapped around the root of the tooth, and there is no cross-guard. You gain a +1 bonus to attack rolls and damage rolls you make with this weapon. On a hit with this weapon, the target takes an extra 1d6 acid damage. Draconic Potency. Against enemies of the Cult of the Dragon, the dagger’s bonus to attack rolls and damage rolls increases to +2, and the extra acid damage increases to 2d6."
-      ]
+        "Weapon, rare A dagger fashioned from the tooth of a dragon. While the blade is obviously a fang or predator’s tooth, the handle is leather wrapped around the root of the tooth, and there is no cross-guard. You gain a +1 bonus to attack rolls and damage rolls you make with this weapon. On a hit with this weapon, the target takes an extra 1d6 acid damage. Draconic Potency. Against enemies of the Cult of the Dragon, the dagger’s bonus to attack rolls and damage rolls increases to +2, and the extra acid damage increases to 2d6."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -8313,8 +8370,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Drow Poison Adventuring gear , poison (injury) This poison is typically made only by the drow, and only in a place far removed from sunlight. A creature subjected to this pois on must succeed on a DC 13 Constitution saving throw or be poisoned for 1 hour. If the saving throw fails by 5 or more, the creature is also unconscious while poisoned in this way. The creature wakes up if it takes damage or if another creature takes an action to shake it awake."
-      ]
+        "Drow Poison Adventuring gear, poison (injury) This poison is typically made only by the drow, and only in a place far removed from sunlight. A creature subjected to this pois on must succeed on a DC 13 Constitution saving throw or be poisoned for 1 hour. If the saving throw fails by 5 or more, the creature is also unconscious while poisoned in this way. The creature wakes up if it takes damage or if another creature takes an action to shake it awake."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -8461,8 +8519,10 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Dynamite Explosive As a n action, a creature can light a stick of dynamite and throw it at a point up to 60 feet away. Each creature within 5 feet of that point must make a DC 12 Dexterity saving throw, taki ng 3d6 bludgeoning damage on a failed save, or half as much damage on a successful one. A character can bind sticks of dynamite together so they explode at the same time. Each additional stick increases the damage by 1d6 (to a maximum of 10d6) and the burst radius by 5 feet (to a maximum of 20 feet). Dynamite can be rigged with a longer fuse to explode after a set amount of time, usually 1 to 6 rounds. Roll initiative for the dynamite. After the set number of rounds goes by, the dynamite explodes on that initiative. Weight: 1"
-      ]
+        "Dynamite Explosive As a n action, a creature can light a stick of dynamite and throw it at a point up to 60 feet away. Each creature within 5 feet of that point must make a DC 12 Dexterity saving throw, taki ng 3d6 bludgeoning damage on a failed save, or half as much damage on a successful one. A character can bind sticks of dynamite together so they explode at the same time. Each additional stick increases the damage by 1d6 (to a maximum of 10d6) and the burst radius by 5 feet (to a maximum of 20 feet). Dynamite can be rigged with a longer fuse to explode after a set amount of time, usually 1 to 6 rounds. Roll initiative for the dynamite. After the set number of rounds goes by, the dynamite explodes on that initiative."
+      ],
+      "itemType": "Adventuring Gear",
+      "weight": "1"
     }
   },
   {
@@ -8866,8 +8926,10 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Energy Cell Ammunition Futuristic firearms are powered by a special type of ammunition called energy cells. An energy cell contains enough power for all the shots its firearm can make. Ammunition. You can use a weapon that has the ammunition property to make a ranged attack only if you have ammunition to fire from the weapon. Weight: 0.5 oz"
-      ]
+        "Ammunition Futuristic firearms are powered by a special type of ammunition called energy cells. An energy cell contains enough power for all the shots its firearm can make. Ammunition. You can use a weapon that has the ammunition property to make a ranged attack only if you have ammunition to fire from the weapon. oz"
+      ],
+      "itemType": "Adventuring Gear",
+      "weight": "0.5"
     }
   },
   {
@@ -8959,8 +9021,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Fael , or \" Erethor tea\" as it is known among the Dorns, is a valuable elixir used by the elves in place of bulky and heavy trail rations. The tea is created magically from various herbs and roots native to Erethor. The tea consists of dark, flaky grounds that, when mixed with water, provide sustenance equivalent to actual rations. The resulting broth is thick and slightly sweet. Two small cups per day serve to keep the drinker energized and healthy. The tea can be used as a sole source of nourishment for up to a month at a time. After that its efficacy quickly fades, and the drinker must spend at least two weeks eating actual food before resuming use of the tea. The tea takes getting used to, and for the first few days, drinkers suffer mild hunger pains and occasional stomach cramps. Heating the tea and drinking it warm helps ease this discomfort, but consuming any food while on the tea restarts the period of adjustment. One pound of Erethor tea powder is enough to make fifty servings. The tea is uncommon in these grim times, even in Erethor itself; it is therefore rather valuable."
-      ]
+        "Fael, or \" Erethor tea\" as it is known among the Dorns, is a valuable elixir used by the elves in place of bulky and heavy trail rations. The tea is created magically from various herbs and roots native to Erethor. The tea consists of dark, flaky grounds that, when mixed with water, provide sustenance equivalent to actual rations. The resulting broth is thick and slightly sweet. Two small cups per day serve to keep the drinker energized and healthy. The tea can be used as a sole source of nourishment for up to a month at a time. After that its efficacy quickly fades, and the drinker must spend at least two weeks eating actual food before resuming use of the tea. The tea takes getting used to, and for the first few days, drinkers suffer mild hunger pains and occasional stomach cramps. Heating the tea and drinking it warm helps ease this discomfort, but consuming any food while on the tea restarts the period of adjustment. One pound of Erethor tea powder is enough to make fifty servings. The tea is uncommon in these grim times, even in Erethor itself; it is therefore rather valuable."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -9035,8 +9098,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Essence of Ether Adventuring gear , poison (inhaled) A creature subjected to this poison must succeed on a DC 15 Constitution saving throw or become poisoned for 8 hours. The poisoned creature is unconscious. The creature wakes up if it takes damage or if another creature takes an action to shake it awake."
-      ]
+        "Essence of Ether Adventuring gear, poison (inhaled) A creature subjected to this poison must succeed on a DC 15 Constitution saving throw or become poisoned for 8 hours. The poisoned creature is unconscious. The creature wakes up if it takes damage or if another creature takes an action to shake it awake."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -9283,7 +9347,8 @@
     "data": {
       "desc": [
         "Liquid Extravaganza is a glittering and iridescent substance, said to be produced directly in the Land of Cuccaigne Effect : When you use the Extravaganza Extract concoction, you become subject to the effects of the Fairy Godfather’s respect (mediocrity recedes from Extravaganza, and the Fairy Godfather likes the extremes). If the d20 roll result is 18, 19, or 20, an ability check, attack roll, or saving throw is considered a success (in the case of an attack, a critical hit). If the d20 roll results is 1, 2, or 3, an ability check, an attack roll, or a saving throw is considered a failure. The duration of the effect is variable (1d4 hours). Under the influence of the extract, all colors around you become iridescent, and all sounds become sweeter and more melodic. For this reason, you have disadvantage on Wisdom (Perception) checks, and -5 to your passive Perception."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -9400,8 +9465,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Get some alfalfa, chicory, brimstone, mallow, fennel, then boil them all together. To be taken on an empty stomach: it boils inside of you like it's rinsing a barrel, then a roaring fire comes out of the back... and you are brand new! Effect : When you take this concoction, you can end either one disease or one condition afflicting you. The condition can be blinded, deafened, paralyzed, or poisoned. Unfortunately, the effect of this tonic can strain the body of those who drink it. You must succeed on a DC 12 Constitution saving throw or suffer 1 level of exhaustion."
-      ]
+        "Get some alfalfa, chicory, brimstone, mallow, fennel, then boil them all together. To be taken on an empty stomach: it boils inside of you like it's rinsing a barrel, then a roaring fire comes out of the back. and you are brand new! Effect : When you take this concoction, you can end either one disease or one condition afflicting you. The condition can be blinded, deafened, paralyzed, or poisoned. Unfortunately, the effect of this tonic can strain the body of those who drink it. You must succeed on a DC 12 Constitution saving throw or suffer 1 level of exhaustion."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -9425,8 +9491,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Figurine of Wondrous Power Wondrous item, rarity by figurine A figurine of wondrous power is a statuette of a beast small enough to fit in a pocket. If you use an action to speak the command word and throw the figurine to a point on the ground within 60 feet of you, the figurine becomes a living creature. If the space where the creature would appear is occupied by other creatures or objects, or if there isn't enough space for the creature, the figurine doesn't become a creature. The creature is friendly to you and your companions. It understands your languages and obeys your spoken commands. If you issue no commands, the creature defends itself but takes no other actions. The creature exists for a duration specific to each figurine. At the end of the duration, the creature reverts to its figurine form. It reverts to a figurine early if it drops to 0 hit points or if you use an action to speak the command word again while touching it. When the creature becomes a figurine again, its property can't be used again until a certain amount of time has passed, as specified in the figurine's description. Bronze Griffon (Rare) . This bronze statuette is of a griffon rampant. It can become a griffon for up to 6 hours. Once it has been used, it can't be used again until 5 days have passed. Ebony Fly (Rare) . This ebony statuette is carved in the likeness of a horsefly. It can become a giant fly for up to 12 hours and can be ridden as a mount . Once it has been used, it can't be used again until 2 days have passed. Golden Lions (Rare). These gold statuettes of lions are always created in pairs. You can use one figurine or both simultaneously. Each can become a lion for up to 1 hour. Once a lion has been used, it can’t be used again until 7 days have passed. Ivory Goats. (Rare). These ivory statuettes of goats are always created in sets of three. Each goat looks unique and functions differently from the others. Their properties are as follows: The goat of traveling can become a Large goat with the same statistics as a riding horse . It has 24 charges, and each hour or portion thereof it spends in beast form costs 1 charge. While it has charges, you can use it as often as you wish. When it runs out of charges, it reverts to a figurine and can’t be used again until 7 days have passed, when it regains all its charges. T he goat of travail becomes a giant goat for up to 3 hours. Once it has been used, it can’t be used again until 30 days have passed. The goat of terror becomes a giant goat for up to 3 hours. The goat can’t attack, but you can remove its horns and use them as weapons. One horn becomes a +1 lance , and the other becomes a + 2 longsword . Removing a horn requires an action, and the weapons disappear and the horns return when the goat reverts to figurine form. In addition, the goat radiates a 30-foot-radius aura of terror while you are riding it. Any creature hostile to you that starts its turn in the aura must succeed on a DC 15 Wisdom saving throw or be frightened of the goat for 1 minute, or until the goat reverts to figurine form. The frightened creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success. Once it successfully saves against the effect, a creature is immune to the goat’s aura for the next 24 hours. Once the figurine has been used, it can’t be used again until 15 days have passed. Marble Elephant (Rare). This marble statuette is about 4 inches high and long. It can become an elephant for up to 24 hours. Once it has been used, it can’t be used again until 7 days have passed. Obsidian Steed (Very Rare). This polished obsidian horse can become a nightmare for up to 24 hours. The nightmare fights only to defend itself. Once it has been used, it can’t be used again until 5 days have passed. If you have a good alignment , the figurine has a 10 percent chance each time you use it to ignore your orders, including a command to revert to figurine form. If you mount the nightmare while it is ignoring your orders, you and the nightmare are instantly transported to a random location on the plane of Hades, where the nightmare reverts to figurine form. Onyx Dog (Rare). This onyx statuette of a dog can become a mastiff for up to 6 hours. The mastiff has an Intelligence of 8 and can speak Common . It also has darkvision out to a range of 60 feet and can see invisible creatures and objects within that range. Once it has been used, it can’t be used again until 7 days have passed. Serpentine Owl (Rare). This serpentine statuette of an owl can become a giant owl for up to 8 hours. Once it has been used, it can’t be used again until 2 days have passed. The owl can telepathically communicate with you at any range if you and it are on the same plane of existence . Silver Raven (Uncommon). This silver statuette of a raven can become a raven for up to 12 hours. Once it has been used, it can’t be used again until 2 days have passed. While in raven form, the figurine allows you to cast the animal messenger spell on it at will."
-      ]
+        "Wondrous item, rarity by figurine A figurine of wondrous power is a statuette of a beast small enough to fit in a pocket. If you use an action to speak the command word and throw the figurine to a point on the ground within 60 feet of you, the figurine becomes a living creature. If the space where the creature would appear is occupied by other creatures or objects, or if there isn't enough space for the creature, the figurine doesn't become a creature. The creature is friendly to you and your companions. It understands your languages and obeys your spoken commands. If you issue no commands, the creature defends itself but takes no other actions. The creature exists for a duration specific to each figurine. At the end of the duration, the creature reverts to its figurine form. It reverts to a figurine early if it drops to 0 hit points or if you use an action to speak the command word again while touching it. When the creature becomes a figurine again, its property can't be used again until a certain amount of time has passed, as specified in the figurine's description. Bronze Griffon (Rare). This bronze statuette is of a griffon rampant. It can become a griffon for up to 6 hours. Once it has been used, it can't be used again until 5 days have passed. Ebony Fly (Rare). This ebony statuette is carved in the likeness of a horsefly. It can become a giant fly for up to 12 hours and can be ridden as a mount. Once it has been used, it can't be used again until 2 days have passed. Golden Lions (Rare). These gold statuettes of lions are always created in pairs. You can use one figurine or both simultaneously. Each can become a lion for up to 1 hour. Once a lion has been used, it can’t be used again until 7 days have passed. Ivory Goats. (Rare). These ivory statuettes of goats are always created in sets of three. Each goat looks unique and functions differently from the others. Their properties are as follows: The goat of traveling can become a Large goat with the same statistics as a riding horse. It has 24 charges, and each hour or portion thereof it spends in beast form costs 1 charge. While it has charges, you can use it as often as you wish. When it runs out of charges, it reverts to a figurine and can’t be used again until 7 days have passed, when it regains all its charges. T he goat of travail becomes a giant goat for up to 3 hours. Once it has been used, it can’t be used again until 30 days have passed. The goat of terror becomes a giant goat for up to 3 hours. The goat can’t attack, but you can remove its horns and use them as weapons. One horn becomes a +1 lance, and the other becomes a + 2 longsword. Removing a horn requires an action, and the weapons disappear and the horns return when the goat reverts to figurine form. In addition, the goat radiates a 30-foot-radius aura of terror while you are riding it. Any creature hostile to you that starts its turn in the aura must succeed on a DC 15 Wisdom saving throw or be frightened of the goat for 1 minute, or until the goat reverts to figurine form. The frightened creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success. Once it successfully saves against the effect, a creature is immune to the goat’s aura for the next 24 hours. Once the figurine has been used, it can’t be used again until 15 days have passed. Marble Elephant (Rare). This marble statuette is about 4 inches high and long. It can become an elephant for up to 24 hours. Once it has been used, it can’t be used again until 7 days have passed. Obsidian Steed (Very Rare). This polished obsidian horse can become a nightmare for up to 24 hours. The nightmare fights only to defend itself. Once it has been used, it can’t be used again until 5 days have passed. If you have a good alignment, the figurine has a 10 percent chance each time you use it to ignore your orders, including a command to revert to figurine form. If you mount the nightmare while it is ignoring your orders, you and the nightmare are instantly transported to a random location on the plane of Hades, where the nightmare reverts to figurine form. Onyx Dog (Rare). This onyx statuette of a dog can become a mastiff for up to 6 hours. The mastiff has an Intelligence of 8 and can speak Common. It also has darkvision out to a range of 60 feet and can see invisible creatures and objects within that range. Once it has been used, it can’t be used again until 7 days have passed. Serpentine Owl (Rare). This serpentine statuette of an owl can become a giant owl for up to 8 hours. Once it has been used, it can’t be used again until 2 days have passed. The owl can telepathically communicate with you at any range if you and it are on the same plane of existence. Silver Raven (Uncommon). This silver statuette of a raven can become a raven for up to 12 hours. Once it has been used, it can’t be used again until 2 days have passed. While in raven form, the figurine allows you to cast the animal messenger spell on it at will."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -9490,7 +9557,8 @@
     "data": {
       "desc": [
         "This definitely-out-of-scale alcohol content grappa is made from the distillation of the famous Piccadora's rough peppers. Its extreme potency is said to resurrect the dead. Effect : If you make a dead creature swallow this concoction within 1 minute of its death, that creature can come back to life with 1 hit point and becomes incapacitated for 1 hour. A lesser restoration spell can end the incapacitated condition. This distillate cannot revive a creature dead of old age, and cannot restore any missing body parts."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -9803,7 +9871,8 @@
     "data": {
       "desc": [
         "Roll20 Note: This page is read only and will not function with drag-and-drop as similar pages within this category A first aid kit is useful for treating injuries and the symptoms of illness at home or in the field. Sizes range from tiny survival kits to large EMT kits. The entry assumes a briefcase sized kit. A first aid kit is required for some uses of the First Aid action and some other specific actions from feats, class talents, and professions. It is generally used with an Intelligence (Medicine) or Wisdom (Survival) check."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -11646,8 +11715,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Golgari Keyrune Wondrous item, very rare Made from deep green jade with black veins, this keyrune has an insectile shape. It can transform into a giant scorpion for up to 6 hours. The scorpion has an Intelligence of 4 and can communicate with you telepathically while it is within 60 feet of you, though its messages are largely limited to describing the passage of potential prey."
-      ]
+        "Wondrous item, very rare Made from deep green jade with black veins, this keyrune has an insectile shape. It can transform into a giant scorpion for up to 6 hours. The scorpion has an Intelligence of 4 and can communicate with you telepathically while it is within 60 feet of you, though its messages are largely limited to describing the passage of potential prey."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -11874,9 +11944,13 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Greater Silver Sword Weapon (greatsword), legendary (requires attunement by a creature that has psionic ability) This magic weapon grants a +3 bonus to attack and damage rolls made with it. While you hold the sword, you have advantage on Intelligence, Wisdom, and Charisma saving throws, you are immune to being charmed, and you have resistance to psychic damage. In addition, if you score a critical hit with it against a creature’s astral body, you can cut the silvery cord that tethers the target to its material body, instead of dealing damage. Damage: 2d6+3 Damage Type: Slashing Properties: Heavy, Two Handed Weight: 6"
+        "Weapon (greatsword), legendary (requires attunement by a creature that has psionic ability) This magic weapon grants a +3 bonus to attack and damage rolls made with it. While you hold the sword, you have advantage on Intelligence, Wisdom, and Charisma saving throws, you are immune to being charmed, and you have resistance to psychic damage. In addition, if you score a critical hit with it against a creature’s astral body, you can cut the silvery cord that tethers the target to its material body, instead of dealing damage."
       ],
-      "properties": "Heavy, Two Handed"
+      "properties": "Heavy, Two Handed",
+      "itemType": "Adventuring Gear",
+      "damageType": "Slashing",
+      "damage": "2d6+3",
+      "weight": "6"
     }
   },
   {
@@ -12017,8 +12091,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Green Dragon Mask Wondrous item, legendary (requires attunement) This mottled green mask is surmounted by a frilled crest and has leathery spiked plates along its jaw. Its damage type is poison. While you wear the mask, you gain the following benefit, in addition to those the dragon masks share. Water Breathing. You can breathe underwater. Dragon Masks Each dragon mask is a legendary wondrous item that reshapes to fit the face and head of a wearer attuned to it. While you are wearing any dragon mask and attuned to it, you gain the following benefits. Damage Absorption. You have resistance against the mask’s damage type. If you already have resistance to that damage type from another source, you instead have immunity to that damage type. If you already have immunity to that damage type from another source, whenever you are subjected to damage of that type, you take none of that damage and regain a number of hit points equal to half the damage dealt of that type. Draconic Majesty. While you are wearing no armor, you can add your Charisma bonus to your Armor Class. Dragon Breath. If you have a breath weapon that requires rest to recharge, it gains a recharge of 6. Dragon Sight. You gain darkvision out to 60 feet, or to an additional 60 feet if you already have that sense. Once per day, you can gain blindsight out to 30 feet for 5 minutes. Dragon Tongue. You can speak and understand Draconic. You also have advantage on any Charisma check you make against dragons that share the mask’s color. Legendary Resistance (1/Day). If you fail a saving throw, you can choose to succeed instead."
-      ]
+        "Wondrous item, legendary (requires attunement) This mottled green mask is surmounted by a frilled crest and has leathery spiked plates along its jaw. Its damage type is poison. While you wear the mask, you gain the following benefit, in addition to those the dragon masks share. Water Breathing. You can breathe underwater. Dragon Masks Each dragon mask is a legendary wondrous item that reshapes to fit the face and head of a wearer attuned to it. While you are wearing any dragon mask and attuned to it, you gain the following benefits. Damage Absorption. You have resistance against the mask’s damage type. If you already have resistance to that damage type from another source, you instead have immunity to that damage type. If you already have immunity to that damage type from another source, whenever you are subjected to damage of that type, you take none of that damage and regain a number of hit points equal to half the damage dealt of that type. Draconic Majesty. While you are wearing no armor, you can add your Charisma bonus to your Armor Class. Dragon Breath. If you have a breath weapon that requires rest to recharge, it gains a recharge of 6. Dragon Sight. You gain darkvision out to 60 feet, or to an additional 60 feet if you already have that sense. Once per day, you can gain blindsight out to 30 feet for 5 minutes. Dragon Tongue. You can speak and understand Draconic. You also have advantage on any Charisma check you make against dragons that share the mask’s color. Legendary Resistance (1/Day). If you fail a saving throw, you can choose to succeed instead."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -12043,8 +12118,10 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Grenade Launcher As an action, a character can throw a grenade at a point up to 60 feet away. With a grenade launcher, the character can propel the grenade up to 120 feet away. Weight : 7"
-      ]
+        "As an action, a character can throw a grenade at a point up to 60 feet away. With a grenade launcher, the character can propel the grenade up to 120 feet away."
+      ],
+      "itemType": "Adventuring Gear",
+      "weight": "7"
     }
   },
   {
@@ -12056,7 +12133,8 @@
     "data": {
       "desc": [
         "Roll20 Note: This page is read only and will not function with drag-and-drop as similar pages within this category"
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -12068,7 +12146,8 @@
     "data": {
       "desc": [
         "Roll20 Note: This page is read only and will not function with drag-and-drop as similar pages within this category"
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -12079,8 +12158,10 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Grenade, Fragmentation As an action, a character can throw a grenade at a point up to 60 feet away. With a grenade launcher, the character can propel the grenade up to 120 feet away. Each creature within 20 feet of an exploding fragmentation grenade must make a DC 15 Dexterity saving throw, taking 5d6 piercing damage on a failed save, or half as much damage on a successful one. Weight : 1"
-      ]
+        "As an action, a character can throw a grenade at a point up to 60 feet away. With a grenade launcher, the character can propel the grenade up to 120 feet away. Each creature within 20 feet of an exploding fragmentation grenade must make a DC 15 Dexterity saving throw, taking 5d6 piercing damage on a failed save, or half as much damage on a successful one."
+      ],
+      "itemType": "Adventuring Gear",
+      "weight": "1"
     }
   },
   {
@@ -12092,7 +12173,8 @@
     "data": {
       "desc": [
         "Roll20 Note: This page is read only and will not function with drag-and-drop as similar pages within this category"
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -12103,8 +12185,10 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Grenade, Smoke As an action, a character can throw a grenade at a point up to 60 feet away. With a grenade launcher, the character can propel the grenade up to 120 feet away. One round after a smoke grenade lands, it emits a cloud of smoke that creates a heavily obscured area in a 20-foot radius. A moderate wind (at least 10 miles per hour) disperses the smoke in 4 rounds; a strong wind (20 or more miles per hour) disperses it in 1 round. Weight : 2"
-      ]
+        "As an action, a character can throw a grenade at a point up to 60 feet away. With a grenade launcher, the character can propel the grenade up to 120 feet away. One round after a smoke grenade lands, it emits a cloud of smoke that creates a heavily obscured area in a 20-foot radius. A moderate wind (at least 10 miles per hour) disperses the smoke in 4 rounds; a strong wind (20 or more miles per hour) disperses it in 1 round."
+      ],
+      "itemType": "Adventuring Gear",
+      "weight": "2"
     }
   },
   {
@@ -12115,8 +12199,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Gruul Keyrune Wondrous item, rare This crude keyrune is cobbled together from bits of rubble, broken glass, bone, and animal hair. One end resembles a horned beast. On command, the keyrune transforms into a ceratok, a horned creature much like a rhinoceros (and with the same statistics). It remains in its ceratok form for 1 hour."
-      ]
+        "Wondrous item, rare This crude keyrune is cobbled together from bits of rubble, broken glass, bone, and animal hair. One end resembles a horned beast. On command, the keyrune transforms into a ceratok, a horned creature much like a rhinoceros (and with the same statistics). It remains in its ceratok form for 1 hour."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -12285,7 +12370,8 @@
     "data": {
       "desc": [
         "A famous officinal distillate usually made by monks and religious folks. Some also call it “Cinquerbe\" (five herbs), because in theory it would be a Centerbe (a hundred herbs) but these days, you gotta be parsimonious and save those herbs for even harder times… Effect : When you take this concoction, you can re-roll a saving throw against disease or poison."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -12296,8 +12382,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Halaster Elder Rune of the Mad Mage Bane Effect: The target must make a Constitution saving throw, taking 20d6 force damage on a failed save, or half as much damage on a successful one. Boon Effect: The target recovers its expended spell slots of 6th level and lower. If the target has no spell slots to recover, a magical shield surrounds the target for 1 hour instead. This shield grants the target resistance to all damage and can’t be dispelled, though contact with an antimagic field destroys it."
-      ]
+        "Elder Rune of the Mad Mage Bane Effect: The target must make a Constitution saving throw, taking 20d6 force damage on a failed save, or half as much damage on a successful one. Boon Effect: The target recovers its expended spell slots of 6th level and lower. If the target has no spell slots to recover, a magical shield surrounds the target for 1 hour instead. This shield grants the target resistance to all damage and can’t be dispelled, though contact with an antimagic field destroys it."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -12907,8 +12994,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Healer's Crossbow Weapon (any crossbow), very rare (requires attunement) Made from the wood of yew trees charred by lighting, this crossbow is studded with hearts carved of rose zircon. You gain a +1 bonus to attack and damage rolls made with the crossbow. Before shooting the crossbow you may turn a nonmagical bolt loaded in the weapon into a healing bolt (no action required). If you don't use the bolt by the end of your turn, it reverts back into a normal bolt. When struck with a healing bolt, the target takes damage as normal and then heals a number of hit points equal to 4d10 + 4. You can't shoot another healing bolt from the crossbow until you complete a short or long rest."
-      ]
+        "Weapon (any crossbow), very rare (requires attunement) Made from the wood of yew trees charred by lighting, this crossbow is studded with hearts carved of rose zircon. You gain a +1 bonus to attack and damage rolls made with the crossbow. Before shooting the crossbow you may turn a nonmagical bolt loaded in the weapon into a healing bolt (no action required). If you don't use the bolt by the end of your turn, it reverts back into a normal bolt. When struck with a healing bolt, the target takes damage as normal and then heals a number of hit points equal to 4d10 + 4. You can't shoot another healing bolt from the crossbow until you complete a short or long rest."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -12958,8 +13046,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Hearthstones are a common elven magic that is so old, their origin is long forgotten. Hearthstones are vital to the elven way of life, as they allow elves to heat their dwellings and cook their food without the need for firewood and with less risk of burning down their wooden homes. Hearthstones are flat, palm-size blocks of obsidian dug from the southern Highhorns and enchanted to release the elemental “heat of the earth” trapped within. They are lit and extinguished with the words eailin and eailone , respectively, and they shed heat with no flame. Most stones of any quality last for several days of continual use. Contact with hearthstones ignites dry wood and other flammable materials."
-      ]
+        "Hearthstones are a common elven magic that is so old, their origin is long forgotten. Hearthstones are vital to the elven way of life, as they allow elves to heat their dwellings and cook their food without the need for firewood and with less risk of burning down their wooden homes. Hearthstones are flat, palm-size blocks of obsidian dug from the southern Highhorns and enchanted to release the elemental “heat of the earth” trapped within. They are lit and extinguished with the words eailin and eailone, respectively, and they shed heat with no flame. Most stones of any quality last for several days of continual use. Contact with hearthstones ignites dry wood and other flammable materials."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -14360,8 +14449,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Infernal Tack Wondrous item, legendary (requires attunement by a creature of evil alignment) A narzugon binds a nightmare to its service with infernal tack , which consists of a bridle, bit, reins, saddle, stirrups, and spurs. A nightmare equipped with infernal tack must serve whoever wears the spurs until the wearer dies or the tack is removed. You can use an action to call a nightmare equipped with infernal tack by clashing the spurs together or scraping them through blood. The nightmare appears at the start of your next turn, within 20 feet of you. It acts as your ally and takes its turn on your initiative count. It remains for 1 day, until you or it dies, or until you dismiss it as an action. If the nightmare dies, it reforms in the Nine Hells within 24 hours, after which you can summon it again. The tack doesn’t conjure a nightmare from thin air; one must first be subdued so the tack can be placed on it. No nightmare accepts this forced servitude willingly, but some eventually form strong loyalties to their masters and become true partners in evil."
-      ]
+        "Wondrous item, legendary (requires attunement by a creature of evil alignment) A narzugon binds a nightmare to its service with infernal tack, which consists of a bridle, bit, reins, saddle, stirrups, and spurs. A nightmare equipped with infernal tack must serve whoever wears the spurs until the wearer dies or the tack is removed. You can use an action to call a nightmare equipped with infernal tack by clashing the spurs together or scraping them through blood. The nightmare appears at the start of your next turn, within 20 feet of you. It acts as your ally and takes its turn on your initiative count. It remains for 1 day, until you or it dies, or until you dismiss it as an action. If the nightmare dies, it reforms in the Nine Hells within 24 hours, after which you can summon it again. The tack doesn’t conjure a nightmare from thin air; one must first be subdued so the tack can be placed on it. No nightmare accepts this forced servitude willingly, but some eventually form strong loyalties to their masters and become true partners in evil."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -14373,7 +14463,8 @@
     "data": {
       "desc": [
         "The recipe for this infernal spirit comes from some malebranche distillers from Galaverna, a family that has become rich and famous thanks to this recipe that uses sulfur and bitter salts among the ingredients. Effect : When you drink this concoction, you immediately feel bursts of heat on the inside of your body, your skin flushes, and your facial and body hair all take on a vaguely reddish tint. This effect protects you from low temperatures and imposes disadvantage on any check made to determine your identity. The tonic effects last 48 hours, after which your hair goes back to its usual color."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -14646,8 +14737,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Izzet Keyrune Wondrous item, rare Formed of carved and polished red and blue stone, the keyrune includes bits of cable and wire. One end resembles a humanlike head, suggesting the jagged elemental form of the galvanice weird that it can become for a duration of 3 hours. In this form, it will serve you as a bodyguard, lift and carry things for you, act as a test subject for your experiments, or aid you in any other way that its capabilities allow."
-      ]
+        "Wondrous item, rare Formed of carved and polished red and blue stone, the keyrune includes bits of cable and wire. One end resembles a humanlike head, suggesting the jagged elemental form of the galvanice weird that it can become for a duration of 3 hours. In this form, it will serve you as a bodyguard, lift and carry things for you, act as a test subject for your experiments, or aid you in any other way that its capabilities allow."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -14770,7 +14862,8 @@
     "source": "original",
     "summary": "Adventuring Gear",
     "data": {
-      "desc": []
+      "desc": [],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -14994,8 +15087,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Korombos Elder Rune of Chaos Bane Effect: The target must succeed on a Wisdom saving throw or suffer the effect of a confusion spell with a duration of 1 minute. Boon Effect: When the target rolls damage, it can reroll any of the damage dice once. It must use the new rolls, after which this boon effect ends."
-      ]
+        "Elder Rune of Chaos Bane Effect: The target must succeed on a Wisdom saving throw or suffer the effect of a confusion spell with a duration of 1 minute. Boon Effect: When the target rolls damage, it can reroll any of the damage dice once. It must use the new rolls, after which this boon effect ends."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -15032,8 +15126,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Laebos Elder Rune of Fire Bane Effect: The target must make a Dexterity saving throw, taking 10d10 fire damage on a failed save, or half as much damage on a successful save. Boon Effect: The target gains a pool of ten d6s. Up to two of these dice can be expended at a time and added to any damage roll the target makes when it hits with a weapon attack. The damage added by these dice is fire damage."
-      ]
+        "Elder Rune of Fire Bane Effect: The target must make a Dexterity saving throw, taking 10d10 fire damage on a failed save, or half as much damage on a successful save. Boon Effect: The target gains a pool of ten d6s. Up to two of these dice can be expended at a time and added to any damage roll the target makes when it hits with a weapon attack. The damage added by these dice is fire damage."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -15044,8 +15139,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Lammath Elder Rune of Security Bane Effect: For the next 24 hours, the target can’t gain advantage on attack rolls, ability checks, or saving throws. Boon Effect: Once within the next 24 hours, the target can use its reaction to reduce the damage it takes from one source by 10d6."
-      ]
+        "Elder Rune of Security Bane Effect: For the next 24 hours, the target can’t gain advantage on attack rolls, ability checks, or saving throws. Boon Effect: Once within the next 24 hours, the target can use its reaction to reduce the damage it takes from one source by 10d6."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -15799,8 +15895,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Roll20 Note: This page is read only and will not function with drag-and-drop as similar pages within this category A set of lockpicks includes a number of tools useful for picking locks. The two essentials are a tension bar and a pick which, when used together, can open most locks. Lockpicks are necessary to pick locks, but you can improvise a pick using stiff wire ."
-      ]
+        "Roll20 Note: This page is read only and will not function with drag-and-drop as similar pages within this category A set of lockpicks includes a number of tools useful for picking locks. The two essentials are a tension bar and a pick which, when used together, can open most locks. Lockpicks are necessary to pick locks, but you can improvise a pick using stiff wire."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -16069,8 +16166,14 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Loyal Dagger +0 Melee weapon (simple, dagger), common (+0) (requires attunement) You are considered proficient with this magic weapon, and you have a bonus to the attack and damage rolls made with it. The bonus is determined by the weapon’s rarity. When you make a ranged weapon attack with the weapon, whether you hit or miss, the weapon returns to you as part of the attack. Finesse. When making an attack with a finesse weapon, you use your choice of your Strength or Dexterity modifier for the attack and damage rolls. You must use the same modifier for both rolls. Light. A light weapon is small and easy to handle, making it ideal for use when fighting with two weapons. Range. A weapon that can be used to make a ranged attack has a range in parentheses after the ammunition or thrown property. The range lists two numbers. The first is the weapon's normal range in feet, and the second indicates the weapon's long range. When attacking a target beyond normal range, you have disadvantage on the attack roll. You can't attack a target beyond the weapon's long range. Thrown. If a weapon has the thrown property, you can throw the weapon to make a ranged attack. If the weapon is a melee weapon, you use the same ability modifier for that attack roll and damage roll that you would use for a melee attack with the weapon. For example, if you throw a handaxe, you use your Strength, but if you throw a dagger, you can use either your Strength or your Dexterity, since the dagger has the finesse property. Damage: 1d4 Damage Type: Piercing Properties: Finesse, Light, Range, Thrown Range: 20/60 Weight: 1"
-      ]
+        "Melee weapon (simple, dagger), common (+0) (requires attunement) You are considered proficient with this magic weapon, and you have a bonus to the attack and damage rolls made with it. The bonus is determined by the weapon’s rarity. When you make a ranged weapon attack with the weapon, whether you hit or miss, the weapon returns to you as part of the attack. Finesse. When making an attack with a finesse weapon, you use your choice of your Strength or Dexterity modifier for the attack and damage rolls. You must use the same modifier for both rolls. Light. A light weapon is small and easy to handle, making it ideal for use when fighting with two weapons. Range. A weapon that can be used to make a ranged attack has a range in parentheses after the ammunition or thrown property. The range lists two numbers. The first is the weapon's normal range in feet, and the second indicates the weapon's long range. When attacking a target beyond normal range, you have disadvantage on the attack roll. You can't attack a target beyond the weapon's long range. Thrown. If a weapon has the thrown property, you can throw the weapon to make a ranged attack. If the weapon is a melee weapon, you use the same ability modifier for that attack roll and damage roll that you would use for a melee attack with the weapon. For example, if you throw a handaxe, you use your Strength, but if you throw a dagger, you can use either your Strength or your Dexterity, since the dagger has the finesse property."
+      ],
+      "itemType": "Adventuring Gear",
+      "damageType": "Piercing",
+      "damage": "1d4",
+      "properties": "Finesse, Light, Range, Thrown",
+      "range": "20/60",
+      "weight": "1"
     }
   },
   {
@@ -16081,8 +16184,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Loyal Projectile Weapon (any weapon with the thrown property), common (+0), uncommon (+1), rare (+2), very rare (+3) (requires attunement) You are considered proficient with this magic weapon, and you have a bonus to the attack and damage rolls made with it. The bonus is determined by the weapon’s rarity. When you make a ranged weapon attack with the weapon, whether you hit or miss, the weapon returns to you as part of the attack."
-      ]
+        "Weapon (any weapon with the thrown property), common (+0), uncommon (+1), rare (+2), very rare (+3) (requires attunement) You are considered proficient with this magic weapon, and you have a bonus to the attack and damage rolls made with it. The bonus is determined by the weapon’s rarity. When you make a ranged weapon attack with the weapon, whether you hit or miss, the weapon returns to you as part of the attack."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -16259,7 +16363,8 @@
     "data": {
       "desc": [
         "Roll20 Note: This page is read only and will not function with drag-and-drop as similar pages within this category"
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -16468,7 +16573,8 @@
     "data": {
       "desc": [
         "Malice Adventuring gear (poison, inhaled) A creature subjected to this poison must succeed on a DC 15 Constitution saving throw or become poisoned for 1 hour. The poisoned creature is blinded."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -16651,8 +16757,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Mask of the Dragon Queen Wondrous item, unique, requires attunement Individually, the five dragon masks resemble the dragons they are named for. When two or more of the dragon masks are assembled, however, they transform magically into the Mask of the Dragon Queen . Each mask shrinks to become the modeled head of a chromatic dragon, appearing to roar its devotion to Tiamat where all the masks brought together are arranged crown-like on the wearer’s head. Below the five masks, a new mask shapes itself, granting the wearer a draconic visage that covers the face, neck, and shoulders. Draconic Majesty. While you are wearing no armor, you can add your Charisma bonus to your Armor Class. Dragon Breath. If you have a breath weapon that requires rest to recharge, it gains a recharge of 6. Dragon Sight. You gain darkvision out to 60 feet, or to an additional 60 feet if you already have that sense. Once per day, you can gain blindsight out to 30 feet for 5 minutes. Dragon Tongue. You can speak and understand Draconic. You also have advantage on any Charisma check you make against dragons that share the mask’s color. Legendary Resistance (5/Day). If you fail a saving throw, you can choose to succeed instead. Damage Absorption. You have resistance against acid, cold, fire, lightning, and poison damage. If you already have resistance to any of these damage types from another source, you instead have immunity to the damage type. If you already have immunity to the damage type from another source, whenever you are subjected to that damage type, you take none of that damage and regain a number of hit points equal to half the damage dealt of that type. Additionally, while you are attuned to and wear this mask, you can have any of the properties from any one mask: Water Breathing. (Black, Green) You can breathe underwater. Lingering Shock. (Blue) If you deal lightning damage to a creature, it can’t take reactions until its next turn. Dragon Fire. (Red) If you deal fire damage to a creature or flammable object, it starts burning. At the start of each of its turns, a creature burning in this way takes 1d6 fire damage. A creature that can reach the burning target can use an action to extinguish the fire. Winter’s Fury. (White) While your current hit points are equal to or less than half your hit point maximum, you deal an extra 1d8 cold damage with your melee attacks."
-      ]
+        "Wondrous item, unique, requires attunement Individually, the five dragon masks resemble the dragons they are named for. When two or more of the dragon masks are assembled, however, they transform magically into the Mask of the Dragon Queen. Each mask shrinks to become the modeled head of a chromatic dragon, appearing to roar its devotion to Tiamat where all the masks brought together are arranged crown-like on the wearer’s head. Below the five masks, a new mask shapes itself, granting the wearer a draconic visage that covers the face, neck, and shoulders. Draconic Majesty. While you are wearing no armor, you can add your Charisma bonus to your Armor Class. Dragon Breath. If you have a breath weapon that requires rest to recharge, it gains a recharge of 6. Dragon Sight. You gain darkvision out to 60 feet, or to an additional 60 feet if you already have that sense. Once per day, you can gain blindsight out to 30 feet for 5 minutes. Dragon Tongue. You can speak and understand Draconic. You also have advantage on any Charisma check you make against dragons that share the mask’s color. Legendary Resistance (5/Day). If you fail a saving throw, you can choose to succeed instead. Damage Absorption. You have resistance against acid, cold, fire, lightning, and poison damage. If you already have resistance to any of these damage types from another source, you instead have immunity to the damage type. If you already have immunity to the damage type from another source, whenever you are subjected to that damage type, you take none of that damage and regain a number of hit points equal to half the damage dealt of that type. Additionally, while you are attuned to and wear this mask, you can have any of the properties from any one mask: Water Breathing. (Black, Green) You can breathe underwater. Lingering Shock. (Blue) If you deal lightning damage to a creature, it can’t take reactions until its next turn. Dragon Fire. (Red) If you deal fire damage to a creature or flammable object, it starts burning. At the start of each of its turns, a creature burning in this way takes 1d6 fire damage. A creature that can reach the burning target can use an action to extinguish the fire. Winter’s Fury. (White) While your current hit points are equal to or less than half your hit point maximum, you deal an extra 1d8 cold damage with your melee attacks."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -16689,8 +16796,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Roll20 Note: This page is read only and will not function with drag-and-drop as similar pages within this category Clothes : Designer 3-piece suit or designer business dress, Dress shoes or Sensible heels Vehicle : Luxury Car, Car stuff Mundane : Pocket stuff/Purse stuff, Expensive watch Weapons : Pocket .38 Pistol"
-      ]
+        "Roll20 Note: This page is read only and will not function with drag-and-drop as similar pages within this category Clothes : Designer 3-piece suit or designer business dress, Dress shoes or Sensible heels Vehicle : Luxury Car, Car stuff Mundane : Pocket stuff/Purse stuff, Expensive watch Weapons : Pocket.38 Pistol"
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -16702,7 +16810,8 @@
     "data": {
       "desc": [
         "Roll20 Note: This page is read only and will not function with drag-and-drop as similar pages within this category Clothes : Military fatigues, Combat boots Mundane : Soldier’s kit, Portable Radio, Night Vision Goggles, Fidget Spinner Weapons : 9mm Service Pistol Armor : Ballistic Vest, Medium"
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -17039,7 +17148,8 @@
     "data": {
       "desc": [
         "A creature that ingests this poison suffers no effect until the stroke of midnight. If the poison has not been neutralized before then, the creature must succeed on a DC 17 Constitution saving throw, taking 31 (9d6) poison damage on a failed save, or half as much damage on a successful one."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -17633,8 +17743,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Moonbow Ranged weapon (shortbow or longbow), rare (requires attunement) You can use a bonus action to speak this magic bow’s command word, causing moonlight to glow from the length. This moonlight shed bright light in a 40-foot radius and dim light for an additional 40 feet. While the bow is ablaze, it deals an extra 2d6 fire damage to any target it hits. The flames last until you use a bonus action to speak the command word again or until you drop or sheathe the bow."
-      ]
+        "Ranged weapon (shortbow or longbow), rare (requires attunement) You can use a bonus action to speak this magic bow’s command word, causing moonlight to glow from the length. This moonlight shed bright light in a 40-foot radius and dim light for an additional 40 feet. While the bow is ablaze, it deals an extra 2d6 fire damage to any target it hits. The flames last until you use a bonus action to speak the command word again or until you drop or sheathe the bow."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -17777,9 +17888,14 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Musket Ranged weapon (martial, firearm) Ammunition. The ammunition of a firearm is destroyed upon use. Renaissance firearms use bullets. You can use a weapon that has the ammunition property to make a ranged attack only if you have ammunition to fire from the weapon. Each time you attack with the weapon, you expend one piece of ammunition. Drawing the ammunition from a quiver, case, or other container is part of the attack (you need a free hand to load a one-handed weapon). Loading . Because of the time required to load this weapon, you can fire only one piece of ammunition from it when you use an action, bonus action, or reaction to fire it, regardless of the number of attacks you can normally make. Two-Handed. This weapon requires two hands when you attack with it. Damage: 1d12 Damage Type: Piercing Properties: Ammunition, Loading, Two-Handed Range: 40/120 Weight: 10"
+        "Ranged weapon (martial, firearm) Ammunition. The ammunition of a firearm is destroyed upon use. Renaissance firearms use bullets. You can use a weapon that has the ammunition property to make a ranged attack only if you have ammunition to fire from the weapon. Each time you attack with the weapon, you expend one piece of ammunition. Drawing the ammunition from a quiver, case, or other container is part of the attack (you need a free hand to load a one-handed weapon). Loading. Because of the time required to load this weapon, you can fire only one piece of ammunition from it when you use an action, bonus action, or reaction to fire it, regardless of the number of attacks you can normally make. Two-Handed. This weapon requires two hands when you attack with it."
       ],
-      "properties": "Ammunition, Loading, Two-Handed"
+      "properties": "Ammunition, Loading, Two-Handed",
+      "itemType": "Adventuring Gear",
+      "damageType": "Piercing",
+      "damage": "1d12",
+      "range": "40/120",
+      "weight": "10"
     }
   },
   {
@@ -17941,8 +18057,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Nchasme Elder Rune of Decision Bane Effect: The target must succeed on a Wisdom saving throw or be incapacitated for 1 hour. While incapacitated in this way, the target gains the following personality flaw, which supersedes any opposing flaw: “I fundamentally disagree with everything anyone else says.” Boon Effect: The target can cast the augury spell as an action three times, requiring no components and with no chance of a random reading."
-      ]
+        "Elder Rune of Decision Bane Effect: The target must succeed on a Wisdom saving throw or be incapacitated for 1 hour. While incapacitated in this way, the target gains the following personality flaw, which supersedes any opposing flaw: “I fundamentally disagree with everything anyone else says.” Boon Effect: The target can cast the augury spell as an action three times, requiring no components and with no chance of a random reading."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -18192,7 +18309,8 @@
     "data": {
       "desc": [
         "This strange pistol resembles a flask with a honeycomb of tubes sticking out its front. The weapon is powered by an energy cell stored at the base of the flask. Placing a full energy cell in the pistol gives the pistol 10 charges. As an action while holding this pistol, you can expend 1 of its charges to fire a burst of glowing, needlelike darts from the pistol in a 15-foot cone. Each creature in that area must make a DC 15 Dexterity saving throw, taking 8d4 piercing damage on a failed save or half as much damage on a successful one. Replacing the Energy Cell. While the pistol has charges remaining, its energy cell can’t be removed. Once the pistol has 0 charges, you can replace the energy cell with a new cell by using an action or a bonus action."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -18259,7 +18377,8 @@
     "data": {
       "desc": [
         "Roll20 Note: This page is read only and will not function with drag-and-drop as similar pages within this category These devices date back to WWII and allow the wearer to see reasonably well in low light conditions. Night vision goggles remove all penalties from low light and darkness."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -18514,7 +18633,8 @@
     "data": {
       "desc": [
         "Oil of Taggit Adventuring gear (poison, contact) A creature subjected to this poison must succeed on a DC 13 Constitution saving throw or become poisoned for 24 hours. The poisoned creature is unconscious. The creature wakes up if it takes damage."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -18669,8 +18789,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Orcus Figurine Object Carved from an ogre’s petrified heart, the gray figurine depicts the Demon Prince of Undeath in ghastly detail, clutching his skull-topped wand in one hand and three severed heads by the hair in the other. The figurine smells like decaying flesh, and this scent is detectable out to a range of 5 feet. The figurine is a Tiny object with AC 17, 3 hit points, and immunity to all types of damage except radiant damage. A detect evil and good spell or similar magic reveals that the figurine has been desecrated. As long as it has at least 1 hit point, the figurine has the following magical properties: Undead within 30 feet of the figurine can’t be turned. Dead creatures within 30 feet of the figurine can’t be brought back to life. A creature that holds the figurine while praying to Orcus for at least 1 hour has a 10 percent chance of summoning a smoky avatar of the demon lord. Once this avatar is summoned, it can’t be summoned again for 30 days. Orcus’s avatar has the statistics of a wraith except that it’s chaotic evil. It attacks all non-undead creatures it encounters, and it disappears after 1 hour or when reduced to 0 hit points."
-      ]
+        "Object Carved from an ogre’s petrified heart, the gray figurine depicts the Demon Prince of Undeath in ghastly detail, clutching his skull-topped wand in one hand and three severed heads by the hair in the other. The figurine smells like decaying flesh, and this scent is detectable out to a range of 5 feet. The figurine is a Tiny object with AC 17, 3 hit points, and immunity to all types of damage except radiant damage. A detect evil and good spell or similar magic reveals that the figurine has been desecrated. As long as it has at least 1 hit point, the figurine has the following magical properties: Undead within 30 feet of the figurine can’t be turned. Dead creatures within 30 feet of the figurine can’t be brought back to life. A creature that holds the figurine while praying to Orcus for at least 1 hour has a 10 percent chance of summoning a smoky avatar of the demon lord. Once this avatar is summoned, it can’t be summoned again for 30 days. Orcus’s avatar has the statistics of a wraith except that it’s chaotic evil. It attacks all non-undead creatures it encounters, and it disappears after 1 hour or when reduced to 0 hit points."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -18681,8 +18802,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Orevein This mushroom grows underground in iron rich environments. When ground into a paste, it can serve as a minor healing agent. One cup of mushrooms yields one vial of paste. As an action a vial of the paste can be applied to a creature, which heals 1 hit point after 1 minute."
-      ]
+        "This mushroom grows underground in iron rich environments. When ground into a paste, it can serve as a minor healing agent. One cup of mushrooms yields one vial of paste. As an action a vial of the paste can be applied to a creature, which heals 1 hit point after 1 minute."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -18706,8 +18828,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Orzhov Keyrune Wondrous item, rare This keyrune is carved from white marble with veins of black. The end is shaped like a thrull’s head, with a gold faceplate affixed. On command, the keyrune transforms into a winged thrull for up to 2 hours. If you don’t come from an Orzhov oligarch family, it serves you grudgingly, clownishly aping your movements and mannerisms while carrying out your orders."
-      ]
+        "Wondrous item, rare This keyrune is carved from white marble with veins of black. The end is shaped like a thrull’s head, with a gold faceplate affixed. On command, the keyrune transforms into a winged thrull for up to 2 hours. If you don’t come from an Orzhov oligarch family, it serves you grudgingly, clownishly aping your movements and mannerisms while carrying out your orders."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -19073,8 +19196,11 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Pale Tincture Adventuring gear (poison, ingested) A creature subjected to this poison must succeed on a DC 16 Constitution saving throw or take 3 (1d6) poison damage and become poisoned. The poisoned creature must repeat the saving throw every 24 hours, taking 3 (1d6) poison damage on a failed save. Until this poison ends, the damage the poison deals can’t be healed by any means. After seven successful saving throws, the effect ends and the creature can heal normally. Damage: 1d6 Damage Type: Poison"
-      ]
+        "Pale Tincture Adventuring gear (poison, ingested) A creature subjected to this poison must succeed on a DC 16 Constitution saving throw or take 3 (1d6) poison damage and become poisoned. The poisoned creature must repeat the saving throw every 24 hours, taking 3 (1d6) poison damage on a failed save. Until this poison ends, the damage the poison deals can’t be healed by any means. After seven successful saving throws, the effect ends and the creature can heal normally."
+      ],
+      "itemType": "Adventuring Gear",
+      "damageType": "Poison",
+      "damage": "1d6"
     }
   },
   {
@@ -19112,7 +19238,8 @@
     "data": {
       "desc": [
         "This curious-looking pistol is shaped like a large, glass bulb with a handle on the bottom and brass prongs protruding from its front. The weapon is powered by an energy cell stored in its grip. Placing a full energy cell in the pistol gives the pistol 6 charges. As an action while holding this pistol, you can expend 1 of its charges to fire a ray of crackling energy at a creature you can see within 60 feet of yourself. The target must succeed on a DC 15 Constitution saving throw or have the paralyzed condition for 1 minute. At the end of each of the target’s turns, it can repeat the saving throw, ending the effect on itself on a success. Replacing the Energy Cell. While the pistol has charges remaining, its energy cell can’t be removed. Once the pistol has 0 charges, you can replace the energy cell with a new cell by using an action or a bonus action."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -19500,9 +19627,14 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Pistol Weapon (firearm) Ammunition. The ammunition of a firearm is destroyed upon use. Renaissance firearms use bullets. You can use a weapon that has the ammunition property to make a ranged attack only if you have ammunition to fire from the weapon. Each time you attack with the weapon, you expend one piece of ammunition. Drawing the ammunition from a quiver, case, or other container is part of the attack (you need a free hand to load a one-handed weapon). Loading. Because of the time required to load this weapon, you can fire only one piece of ammunition from it when you use an action, bonus action, or reaction to fire it, regardless of the number of attacks you can normally make. Damage: 1d10 Damage Type: Piercing Properties: Ammunition, Loading Range: 30/90 Weight: 3"
+        "Weapon (firearm) Ammunition. The ammunition of a firearm is destroyed upon use. Renaissance firearms use bullets. You can use a weapon that has the ammunition property to make a ranged attack only if you have ammunition to fire from the weapon. Each time you attack with the weapon, you expend one piece of ammunition. Drawing the ammunition from a quiver, case, or other container is part of the attack (you need a free hand to load a one-handed weapon). Loading. Because of the time required to load this weapon, you can fire only one piece of ammunition from it when you use an action, bonus action, or reaction to fire it, regardless of the number of attacks you can normally make."
       ],
-      "properties": "Ammunition, Loading"
+      "properties": "Ammunition, Loading",
+      "itemType": "Adventuring Gear",
+      "damageType": "Piercing",
+      "damage": "1d10",
+      "range": "30/90",
+      "weight": "3"
     }
   },
   {
@@ -19570,7 +19702,8 @@
     "data": {
       "desc": [
         "Roll20 Note: This page is read only and will not function with drag-and-drop as similar pages within this category"
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -19609,9 +19742,14 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Pistol, Automatic Weapon (firearm) Ammunition . The ammunition of a firearm is destroyed upon use. Modern firearms use bullets. You can use a weapon that has the ammunition property to make a ranged attack only if you have ammunition to fire from the weapon. Each time you attack with the weapon, you expend one piece of ammunition. Drawing the ammunition from a quiver, case, or other container is part of the attack (you need a free hand to load a one-handed weapon). Reload . A limited number of shots can be made with a weapon that has the reload property. A character must then reload it using an action or a bonus action (the character's choice). Damage: 2d6 Damage Type: Piercing Properties: Ammunition, Reload (15 shots) Range: 50/150 Weight: 3"
+        "Weapon (firearm) Ammunition. The ammunition of a firearm is destroyed upon use. Modern firearms use bullets. You can use a weapon that has the ammunition property to make a ranged attack only if you have ammunition to fire from the weapon. Each time you attack with the weapon, you expend one piece of ammunition. Drawing the ammunition from a quiver, case, or other container is part of the attack (you need a free hand to load a one-handed weapon). Reload. A limited number of shots can be made with a weapon that has the reload property. A character must then reload it using an action or a bonus action (the character's choice). Properties: Ammunition, Reload (15 shots)"
       ],
-      "properties": "Ammunition, Reload (15 shots)"
+      "properties": "Ammunition, Reload (15 shots)",
+      "itemType": "Adventuring Gear",
+      "damageType": "Piercing",
+      "damage": "2d6",
+      "range": "50/150",
+      "weight": "3"
     }
   },
   {
@@ -19623,7 +19761,8 @@
     "data": {
       "desc": [
         "Roll20 Note: This page is read only and will not function with drag-and-drop as similar pages within this category"
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -19677,7 +19816,8 @@
     "data": {
       "desc": [
         "Roll20 Note: This page is read only and will not function with drag-and-drop as similar pages within this category"
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -20007,7 +20147,8 @@
     "data": {
       "desc": [
         "Roll20 Note: This page is read only and will not function with drag-and-drop as similar pages within this category Pockets don’t hold a lot, but there are a few things you will likely find in them: A smart phone, wallet, credit cards, cash, id cards, keys, a pocketknife/tool, a watch."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -20357,8 +20498,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Pouch of Sugared Pillows Wondrous items Price: 500 gp This tiny pouch contains one small sweetened and fluffy treat. It is sugary, and probably not very good for you. This pouch actually contains exactly 10 million marshmallows even though it only looks large enough to contain one. When someone looks into the pouch they can see one marshmallow inside, and they can remove the marshmallow from the pouch one at a time by hand. Each time the pouch is turned over, one marshmallow will fall out. An entire room could be filled with it, but it might take several years to do so. The marshmallows have no magical benefit. Nothing else can be put into the pouch because it is too full of marshmallows to fit anything else."
-      ]
+        "Wondrous items Price: 500 gp This tiny pouch contains one small sweetened and fluffy treat. It is sugary, and probably not very good for you. This pouch actually contains exactly 10 million marshmallows even though it only looks large enough to contain one. When someone looks into the pouch they can see one marshmallow inside, and they can remove the marshmallow from the pouch one at a time by hand. Each time the pouch is turned over, one marshmallow will fall out. An entire room could be filled with it, but it might take several years to do so. The marshmallows have no magical benefit. Nothing else can be put into the pouch because it is too full of marshmallows to fit anything else."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -20369,9 +20511,10 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Damage . 10d6 Damage Type . fire Cost . 500 gp Properties . Special* Range . 30-foot-radius sphere. *Powder Kegs . When a barrel takes fire damage, it explodes in a 30-foot-radius sphere. Creatures in the area must succeed on a DC 13 Dexterity saving throw, taking 35 (10d6) fire damage on a failed save, or half as much on a successful one."
+        "Damage. 10d6 Damage Type. fire Cost. 500 gp Properties. Special* Range. 30-foot-radius sphere. *Powder Kegs. When a barrel takes fire damage, it explodes in a 30-foot-radius sphere. Creatures in the area must succeed on a DC 13 Dexterity saving throw, taking 35 (10d6) fire damage on a failed save, or half as much on a successful one."
       ],
-      "properties": "Special"
+      "properties": "Special",
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -20438,7 +20581,8 @@
     "data": {
       "desc": [
         "Also called “the Black Fairy\", it is a distillate that has always been prohibited throughout the Kingdom, due to its disruptive and unnatural potential. It presents a liquorice and salsify aftertaste. The correct way to prepare and consume this concoction is to first dissolve antimony salts in the glass from a special perforated spoon. Effect : When you take this concoction, you mentally contact the spirit of a long-dead sage, or some other mysterious, paranormal entity. Contacting this entity can strain or even break your mind. When you drink this distillate, make a DC 13 Intelligence saving throw. On a failure, you take 4d6 psychic damage and are insane until you finish a long rest. While insane, you can’t take actions, can’t understand what other creatures say, can’t read, and speak only in gibberish. A lesser restoration spell cast on you ends this effect. On a successful save, you can ask the entity up to 3 questions. The Condottiero answers each question with one word, such as “yes,” “no,” “maybe,” “never,” “irrelevant,” or “unclear” (if the entity doesn’t know the answer to the question). If a one-word answer would be misleading, the Condottiero might instead offer a short phrase as an answer (as, for example, \"Go to Hell!\")."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -20542,8 +20686,11 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Purple Worm Poison Adventuring gear (poison, injury) This poison must be harvested from a dead or incapacitated purple worm. A creature subjected to this poison must make a DC 19 Constitution saving throw, taking 42 (12d6) poison damage on a failed save, or half as much damage on a successful one. Damage: 12d6 Damage Type: Poison"
-      ]
+        "Purple Worm Poison Adventuring gear (poison, injury) This poison must be harvested from a dead or incapacitated purple worm. A creature subjected to this poison must make a DC 19 Constitution saving throw, taking 42 (12d6) poison damage on a failed save, or half as much damage on a successful one."
+      ],
+      "itemType": "Adventuring Gear",
+      "damageType": "Poison",
+      "damage": "12d6"
     }
   },
   {
@@ -20555,7 +20702,8 @@
     "data": {
       "desc": [
         "Roll20 Note: This page is read only and will not function with drag-and-drop as similar pages within this category A purse or handbag lets you prepare for more of life’s adventures with stuff like this: A purse, smart phone, wallet, credit cards, cash, id cards, keys, makeup, emergency toiletries, tissues, a pen, hair bands or pins, medication, lotion, lip balm, a watch."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -20720,8 +20868,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Rakdos Keyrune Wondrous item, uncommon This dark granite keyrune is marbled with scarlet veins and carved with the leering visage of a mischievous demon. When activated, it transforms into a cackler for up to 1 hour."
-      ]
+        "Wondrous item, uncommon This dark granite keyrune is marbled with scarlet veins and carved with the leering visage of a mischievous demon. When activated, it transforms into a cackler for up to 1 hour."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -20732,8 +20881,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Ram Large object Armor Class : 15 Hit Points : 100 Damage Immunities : poison, psychic A ram consists of a movable gallery equipped with a heavy log suspended from two roof beams by chains. The log is shod in iron and used to batter through doors and barricades. It takes a minimum of four Medium creatures to operate a ram. Because of the gallery roof, these operators have total cover against attacks from above. Ram. Melee Weapon Attack : +8 to hit, reach 5 ft., one object. Hit : 16 (3d10) bludgeoning damage."
-      ]
+        "Large object Armor Class : 15 Hit Points : 100 Damage Immunities : poison, psychic A ram consists of a movable gallery equipped with a heavy log suspended from two roof beams by chains. The log is shod in iron and used to batter through doors and barricades. It takes a minimum of four Medium creatures to operate a ram. Because of the gallery roof, these operators have total cover against attacks from above. Ram. Melee Weapon Attack : +8 to hit, reach 5 ft., one object. Hit : 16 (3d10) bludgeoning damage."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -20941,8 +21091,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Red Dragon Mask Wondrous item, legendary (requires attunement) This mask of glossy crimson has swept-back horns and spiked cheek ridges. Its damage type is fire. While you wear the mask, you gain the following benefit, in addition to those the dragon masks share. Dragon Fire. If you deal fire damage to a creature or flammable object, it starts burning. At the start of each of its turns, a creature burning in this way takes 1d6 fire damage. A creature that can reach the burning target can use an action to extinguish the fire. Dragon Masks Each dragon mask is a legendary wondrous item that reshapes to fit the face and head of a wearer attuned to it. While you are wearing any dragon mask and attuned to it, you gain the following benefits. Damage Absorption. You have resistance against the mask’s damage type. If you already have resistance to that damage type from another source, you instead have immunity to that damage type. If you already have immunity to that damage type from another source, whenever you are subjected to damage of that type, you take none of that damage and regain a number of hit points equal to half the damage dealt of that type. Draconic Majesty. While you are wearing no armor, you can add your Charisma bonus to your Armor Class. Dragon Breath. If you have a breath weapon that requires rest to recharge, it gains a recharge of 6. Dragon Sight. You gain darkvision out to 60 feet, or to an additional 60 feet if you already have that sense. Once per day, you can gain blindsight out to 30 feet for 5 minutes. Dragon Tongue. You can speak and understand Draconic. You also have advantage on any Charisma check you make against dragons that share the mask’s color. Legendary Resistance (1/Day). If you fail a saving throw, you can choose to succeed instead."
-      ]
+        "Wondrous item, legendary (requires attunement) This mask of glossy crimson has swept-back horns and spiked cheek ridges. Its damage type is fire. While you wear the mask, you gain the following benefit, in addition to those the dragon masks share. Dragon Fire. If you deal fire damage to a creature or flammable object, it starts burning. At the start of each of its turns, a creature burning in this way takes 1d6 fire damage. A creature that can reach the burning target can use an action to extinguish the fire. Dragon Masks Each dragon mask is a legendary wondrous item that reshapes to fit the face and head of a wearer attuned to it. While you are wearing any dragon mask and attuned to it, you gain the following benefits. Damage Absorption. You have resistance against the mask’s damage type. If you already have resistance to that damage type from another source, you instead have immunity to that damage type. If you already have immunity to that damage type from another source, whenever you are subjected to damage of that type, you take none of that damage and regain a number of hit points equal to half the damage dealt of that type. Draconic Majesty. While you are wearing no armor, you can add your Charisma bonus to your Armor Class. Dragon Breath. If you have a breath weapon that requires rest to recharge, it gains a recharge of 6. Dragon Sight. You gain darkvision out to 60 feet, or to an additional 60 feet if you already have that sense. Once per day, you can gain blindsight out to 30 feet for 5 minutes. Dragon Tongue. You can speak and understand Draconic. You also have advantage on any Charisma check you make against dragons that share the mask’s color. Legendary Resistance (1/Day). If you fail a saving throw, you can choose to succeed instead."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -21220,9 +21371,14 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Revolver Ranged weapon (martial, firearm) Ammunition . The ammunition of a firearm is destroyed upon use. Modern firearms use bullets. You can use a weapon that has the ammunition property to make a ranged attack only if you have ammunition to fire from the weapon. Each time you attack with the weapon, you expend one piece of ammunition. Drawing the ammunition from a quiver, case, or other container is part of the attack (you need a free hand to load a one-handed weapon). Reload . A limited number of shots can be made with a weapon that has the reload property. A character must then reload it using an action or a bonus action (the character's choice). Damage: 2d8 Damage Type: Piercing Properties: Ammunition, Reload (6 shots) Range: 40/120 Weight: 3"
+        "Ranged weapon (martial, firearm) Ammunition. The ammunition of a firearm is destroyed upon use. Modern firearms use bullets. You can use a weapon that has the ammunition property to make a ranged attack only if you have ammunition to fire from the weapon. Each time you attack with the weapon, you expend one piece of ammunition. Drawing the ammunition from a quiver, case, or other container is part of the attack (you need a free hand to load a one-handed weapon). Reload. A limited number of shots can be made with a weapon that has the reload property. A character must then reload it using an action or a bonus action (the character's choice). Properties: Ammunition, Reload (6 shots)"
       ],
-      "properties": "Ammunition, Reload (6 shots)"
+      "properties": "Ammunition, Reload (6 shots)",
+      "itemType": "Adventuring Gear",
+      "damageType": "Piercing",
+      "damage": "2d8",
+      "range": "40/120",
+      "weight": "3"
     }
   },
   {
@@ -21233,8 +21389,10 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Riding Saddle Saddle (riding) Weight: 25"
-      ]
+        "Saddle (riding)"
+      ],
+      "itemType": "Adventuring Gear",
+      "weight": "25"
     }
   },
   {
@@ -21260,7 +21418,8 @@
     "data": {
       "desc": [
         "Roll20 Note: This page is read only and will not function with drag-and-drop as similar pages within this category"
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -21285,9 +21444,14 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Rifle, automatic Ranged weapon (martial, firearm) Ammunition . The ammunition of a firearm is destroyed upon use. Modern firearms use bullets. You can use a weapon that has the ammunition property to make a ranged attack only if you have ammunition to fire from the weapon. Each time you attack with the weapon, you expend one piece of ammunition. Drawing the ammunition from a quiver, case, or other container is part of the attack (you need a free hand to load a one-handed weapon). Burst Fire. A weapon that has the burst fire property can make a normal single-target attack, or it can spray a 10-foot-cube area within normal range with shots. Each creature in the area must succeed on a DC 15 Dexterity saving throw or take the weapon's normal damage. This action uses ten pieces of ammunition. Reload . A limited number of shots can be made with a weapon that has the reload property. A character must then reload it using an action or a bonus action (the character's choice). Two-Handed. This weapon requires two hands when you attack with it. Damage: 2d8 Damage Type: Piercing Properties: Ammunition, Burst Fire, Reload (30 shots), Two-Handed Range: 80/240 Weight: 8"
+        "Ranged weapon (martial, firearm) Ammunition. The ammunition of a firearm is destroyed upon use. Modern firearms use bullets. You can use a weapon that has the ammunition property to make a ranged attack only if you have ammunition to fire from the weapon. Each time you attack with the weapon, you expend one piece of ammunition. Drawing the ammunition from a quiver, case, or other container is part of the attack (you need a free hand to load a one-handed weapon). Burst Fire. A weapon that has the burst fire property can make a normal single-target attack, or it can spray a 10-foot-cube area within normal range with shots. Each creature in the area must succeed on a DC 15 Dexterity saving throw or take the weapon's normal damage. This action uses ten pieces of ammunition. Reload. A limited number of shots can be made with a weapon that has the reload property. A character must then reload it using an action or a bonus action (the character's choice). Two-Handed. This weapon requires two hands when you attack with it. Properties: Ammunition, Burst Fire, Reload (30 shots), Two-Handed"
       ],
-      "properties": "Ammunition, Burst Fire, Reload (30 shots), Two-Handed"
+      "properties": "Ammunition, Burst Fire, Reload (30 shots), Two-Handed",
+      "itemType": "Adventuring Gear",
+      "damageType": "Piercing",
+      "damage": "2d8",
+      "range": "80/240",
+      "weight": "8"
     }
   },
   {
@@ -21312,9 +21476,14 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Rifle, hunting Ranged weapon (martial, firearm) Ammunition . The ammunition of a firearm is destroyed upon use. Modern firearms use bullets. You can use a weapon that has the ammunition property to make a ranged attack only if you have ammunition to fire from the weapon. Each time you attack with the weapon, you expend one piece of ammunition. Drawing the ammunition from a quiver, case, or other container is part of the attack (you need a free hand to load a one-handed weapon). Reload . A limited number of shots can be made with a weapon that has the reload property. A character must then reload it using an action or a bonus action (the character's choice). Two-Handed. This weapon requires two hands when you attack with it. Damage: 2d10 Damage Type: Piercing Properties: Ammunition, Reload (5 shots), Two-Handed Range: 80/240 Weight: 8"
+        "Ranged weapon (martial, firearm) Ammunition. The ammunition of a firearm is destroyed upon use. Modern firearms use bullets. You can use a weapon that has the ammunition property to make a ranged attack only if you have ammunition to fire from the weapon. Each time you attack with the weapon, you expend one piece of ammunition. Drawing the ammunition from a quiver, case, or other container is part of the attack (you need a free hand to load a one-handed weapon). Reload. A limited number of shots can be made with a weapon that has the reload property. A character must then reload it using an action or a bonus action (the character's choice). Two-Handed. This weapon requires two hands when you attack with it. Properties: Ammunition, Reload (5 shots), Two-Handed"
       ],
-      "properties": "Ammunition, Reload (5 shots), Two-Handed"
+      "properties": "Ammunition, Reload (5 shots), Two-Handed",
+      "itemType": "Adventuring Gear",
+      "damageType": "Piercing",
+      "damage": "2d10",
+      "range": "80/240",
+      "weight": "8"
     }
   },
   {
@@ -21592,7 +21761,8 @@
     "data": {
       "desc": [
         "These small brass cymbals are worn on the fingers and struck together as part of ritual dances."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -21669,7 +21839,8 @@
     "data": {
       "desc": [
         "This small handheld device features a glass pane with a glowing display that responds to your touch. The controller is powered by an energy cell stored in the device. Placing a full energy cell in the device gives the device 3 charges. As an action while holding this device, you can expend 1 of its charges to cause one of the following effects: Control. One Construct of your choice within 60 feet of you must succeed on a DC 15 Wisdom saving throw or have the charmed condition for 1 minute. While charmed in this way, the Construct obeys your verbal commands, and you and the Construct can communicate remotely with each other through the device. Whenever the charmed Construct takes damage, it can repeat the saving throw, ending the effect on itself on a success. Disrupt. Constructs of your choice within 30 feet of you must succeed on a DC 15 Wisdom saving throw or have the incapacitated condition for 1 minute. An incapacitated Construct can repeat the saving throw at the end of its turns, ending the effect on itself on a success. Replacing the Energy Cell. While the device has charges remaining, its energy cell can’t be removed. Once the device has 0 charges, you can replace the energy cell with a new cell by using an action or a bonus action."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -21934,7 +22105,8 @@
     "data": {
       "desc": [
         "Invented by the brigand Thumpa Otherside to teach the unwary that there’s no such a thing as a damsel in distress in the Kingdom. Through a convenient mechanism hidden in this saddle, it’s possible to make the horse rider fall sideways, pretending to be in apparent distress. The saddle shifts back again through the same marvelous mechanism, allowing the rider to return to sitting normally. Effect : You can use the saddle to pretend to be in difficulty. Doing so gives you advantage on a Charisma (Deception) check."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -21998,8 +22170,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Savaros Elder Rune of Goblinkind Bane Effect: All nonmagical coins and gems on the target’s person vanish. Boon Effect: The rune magically summons a goblin (use the goblin stat block in the Monster Manua l), which appears in an unoccupied space within 20 feet of the target. The goblin is rude to everyone except the target and obeys the target’s commands. The goblin vanishes in a puff of smoke if it drops to 0 hit points."
-      ]
+        "Elder Rune of Goblinkind Bane Effect: All nonmagical coins and gems on the target’s person vanish. Boon Effect: The rune magically summons a goblin (use the goblin stat block in the Monster Manua l), which appears in an unoccupied space within 20 feet of the target. The goblin is rude to everyone except the target and obeys the target’s commands. The goblin vanishes in a puff of smoke if it drops to 0 hit points."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -22460,7 +22633,8 @@
     "data": {
       "desc": [
         "A well-known Alazial specialty, the “Scratchy\" is a heavily fermented grappa, always kept frozen by an arcane contraband component that comes from the depths of Plutonia's ruins: a few drops of the infernal river Cocytus. Unfortunately, this ingredient causes a similar reaction in the drinker's body. Effect : When you drink this concoction, you become pale, bluish, and constant chills start running up and down your spine. The freezing effect protects you against high temperatures and gives you advantage on Charisma (Deception) checks made to pretend to be sick. The effects of the tonic last 48 hours, after which your skin tone goes back to its natural condition."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -22565,8 +22739,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Wondrous item, rare Carved from white and green marble in the shape of a wolf’s head, this keyrune transforms into a dire wolf . The wolf persists for 8 hours. Its Intelligence is 6, and it understands Elvish and Sylvan but can’t speak those languages. While it is within 1 mile of you, you can communicate with each other telepathically."
-      ]
+        "Wondrous item, rare Carved from white and green marble in the shape of a wolf’s head, this keyrune transforms into a dire wolf. The wolf persists for 8 hours. Its Intelligence is 6, and it understands Elvish and Sylvan but can’t speak those languages. While it is within 1 mile of you, you can communicate with each other telepathically."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -22685,8 +22860,11 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Serpent Venom Adventuring gear (poison, injury) This poison must be harvested from a dead or incapacitated giant poisonous snake. A creature subjected to this poison must succeed on a DC 11 Constitution saving throw, taking 10 (3d6) poison damage on a failed save, or half as much damage on a successful one. Damage: 3d6 Damage Type: Poison"
-      ]
+        "Serpent Venom Adventuring gear (poison, injury) This poison must be harvested from a dead or incapacitated giant poisonous snake. A creature subjected to this poison must succeed on a DC 11 Constitution saving throw, taking 10 (3d6) poison damage on a failed save, or half as much damage on a successful one."
+      ],
+      "itemType": "Adventuring Gear",
+      "damageType": "Poison",
+      "damage": "3d6"
     }
   },
   {
@@ -22698,7 +22876,8 @@
     "data": {
       "desc": [
         "Wondrous item, rare (requires attunement) While wearing these glistening, snake-skin sandals, you ignore difficult terrain created by marsh, swamps, or other shallow water, such as a rain-soaked rooftop. In addition, you have advantage on ability checks and saving throws made to escape a grapple or the restrained condition while wearing these sandals."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -22736,7 +22915,8 @@
     "data": {
       "desc": [
         "Scroll, Rare Written on black leather in letters of glowing white, a shadow portal scroll opens a portal as a form of invitation from a fey enchanter, goblin shaman, or other powerful arcanist of the Shadow Realm. All creatures within 10 feet of you when the scroll is read are transported to the Shadow Realm, usually near the scroll maker's residence."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -23218,9 +23398,14 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Shotgun Ranged Weapon (martial, firearm) Ammunition . The ammunition of a firearm is destroyed upon use. Modern firearms use bullets. You can use a weapon that has the ammunition property to make a ranged attack only if you have ammunition to fire from the weapon. Each time you attack with the weapon, you expend one piece of ammunition. Drawing the ammunition from a quiver, case, or other container is part of the attack (you need a free hand to load a one-handed weapon). Reload . A limited number of shots can be made with a weapon that has the reload property. A character must then reload it using an action or a bonus action (the character's choice). Two-Handed. This weapon requires two hands when you attack with it. Damage: 2d8 Damage Type: Piercing Properties: Ammunition, Reload (2 shots), Two-Handed Range: 30/90 Weight: 7"
+        "Ranged Weapon (martial, firearm) Ammunition. The ammunition of a firearm is destroyed upon use. Modern firearms use bullets. You can use a weapon that has the ammunition property to make a ranged attack only if you have ammunition to fire from the weapon. Each time you attack with the weapon, you expend one piece of ammunition. Drawing the ammunition from a quiver, case, or other container is part of the attack (you need a free hand to load a one-handed weapon). Reload. A limited number of shots can be made with a weapon that has the reload property. A character must then reload it using an action or a bonus action (the character's choice). Two-Handed. This weapon requires two hands when you attack with it. Properties: Ammunition, Reload (2 shots), Two-Handed"
       ],
-      "properties": "Ammunition, Reload (2 shots), Two-Handed"
+      "properties": "Ammunition, Reload (2 shots), Two-Handed",
+      "itemType": "Adventuring Gear",
+      "damageType": "Piercing",
+      "damage": "2d8",
+      "range": "30/90",
+      "weight": "7"
     }
   },
   {
@@ -23232,7 +23417,8 @@
     "data": {
       "desc": [
         "Roll20 Note: This page is read only and will not function with drag-and-drop as similar pages within this category"
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -23270,8 +23456,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Shroud strips are alchemically treated strips of cloth or leather used to wrap a corpse. When the body is completely wrapped in shroud strips, it ceases to decay and can’t become undead. The first month a body is wrapped in these strips doesn’t count against the time limit of spells such as raise dead. Some clerics of life or sun deities create enchanted shroud strips that prevent bodies from being turned into undead creatures."
-      ]
+        "are alchemically treated strips of cloth or leather used to wrap a corpse. When the body is completely wrapped in shroud strips, it ceases to decay and can’t become undead. The first month a body is wrapped in these strips doesn’t count against the time limit of spells such as raise dead. Some clerics of life or sun deities create enchanted shroud strips that prevent bodies from being turned into undead creatures."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -23358,8 +23545,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Siege Tower Gargantuan object Armor Class : 15 Hit Points : 200 Damage Immunities : poison, psychic A siege tower is a mobile wooden structure with a beam frame and slats in its walls. Large wooden wheels or rollers allow the tower to be pushed or pulled by soldiers or beasts of burden. Medium or smaller creatures can use the siege tower to reach the top of walls up to 40 feet high. A creature in the tower has total cover from attacks outside the tower."
-      ]
+        "Gargantuan object Armor Class : 15 Hit Points : 200 Damage Immunities : poison, psychic A siege tower is a mobile wooden structure with a beam frame and slats in its walls. Large wooden wheels or rollers allow the tower to be pushed or pulled by soldiers or beasts of burden. Medium or smaller creatures can use the siege tower to reach the top of walls up to 40 feet high. A creature in the tower has total cover from attacks outside the tower."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -24031,8 +24219,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Simic Keyrune Wondrous item, uncommon This keyrune is assembled from coral, mother-of-pearl, and chrome and adorned with the spirals and curves characteristic of Simic ornamentation. The head resembles the shell of a sea creature. On command, the keyrune turns into a category 1 krasis that has the Grabber and Stabilizing Legs adaptations. The transformation lasts for up to 5 hours."
-      ]
+        "Wondrous item, uncommon This keyrune is assembled from coral, mother-of-pearl, and chrome and adorned with the spirals and curves characteristic of Simic ornamentation. The head resembles the shell of a sea creature. On command, the keyrune turns into a category 1 krasis that has the Grabber and Stabilizing Legs adaptations. The transformation lasts for up to 5 hours."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -24086,7 +24275,8 @@
     "data": {
       "desc": [
         "Wondrous item, legendary (requires attunement) This eerie and powerful magic item is the actual skull of A'rvanshy, the ancient archmage hierophant lich of the deep-sea elves. The skull of the archlich has 1 charge, which recharges at dawn. If you fail a saving throw, you can use your reaction to expend the charge to succeed instead."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -24124,7 +24314,8 @@
     "data": {
       "desc": [
         "This grenade releases a cloud of soporific mist that fills a 20-foot-radius sphere, then dissipates. Each creature in that area must succeed on a DC 15 Constitution saving throw or have the unconscious condition for 1 hour. The condition ends on a creature early if the creature takes damage or if another creature uses an action to shake it awake."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -24149,7 +24340,8 @@
     "data": {
       "desc": [
         "Roll20 Note: This page is read only and will not function with drag-and-drop as similar pages within this category Clothes : Everyday Clothes, Athletic Shoes, Sunglasses Vehicle : Common Sedan, Car stuff, Surveillance kit, Digital Camera with Zoom Lens, Disguise kit (in the car), Lockpicks Mundane : Pocket stuff/Purse stuff Weapons : Concealed Carry Pistol"
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -24161,7 +24353,8 @@
     "data": {
       "desc": [
         "Roll20 Note: This page is read only and will not function with drag-and-drop as similar pages within this category Clothes : Military fatigues, Combat boots Mundane : Soldier’s kit, Range-finding Binoculars, Night Vision Goggles, Harmonica Weapons : Assault Carbine Rifle, 2 Flashbang Grenades Armor : Ballistic Vest, Medium"
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -24841,8 +25034,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Snowshoes reduce the likelihood of their wearer getting stuck in the deep snow."
-      ]
+        "reduce the likelihood of their wearer getting stuck in the deep snow."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -24854,7 +25048,8 @@
     "data": {
       "desc": [
         "Roll20 Note: This page is read only and will not function with drag-and-drop as similar pages within this category Soldiers carry a lot of equipment when deployed for combat. Exactly what they carry depends on the mission, their role in their unit, and the environment they are fighting in. Nonetheless, this kit offers some of the essentials most soldiers might carry and includes: a backpack, military ID, chem-light, ear and eye protection, multitool, notebook and pen, a woobie (a blanket/poncho), 7 magazines of ammunition, night vision goggles, batteries, rations for 3 days, water, first aid kit, hygiene supplies, snacks, radio (unit leader only)."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -25085,8 +25280,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Spell Gem Wondrous item, rarity varies (attunement optional) A spell gem can contain one spell from any class’s spell list. You become aware of the spell when you learn the gem’s properties. While holding the gem, you can cast the spell from it as an action if you know the spell or if the spell is on your class’s spell list. Doing so doesn’t require any components and doesn’t require attunement. The spell then disappears from the gem. If the spell is of a higher level than you can normally cast, you must make an ability check using your spellcasting ability to determine whether you cast it successfully. The DC equals 10 + the spell’s level. On a failed check, the spell disappears from the gem with no other effect. Each spell gem has a maximum level for the spell it can store. The spell level determines the gem’s rarity and the stored spell’s saving throw DC and attack bonus, as shown in the Spell Gem table. You can imbue the gem with a spell if you’re attuned to it and it’s empty. To do so, you cast the spell while holding the gem. The spell is stored in the gem instead of having any effect. Casting the spell must require either 1 action or 1 minute or longer, and the spell’s level must be no higher than the gem’s maximum. If the spell belongs to the school of abjuration and requires material components that are consumed, you must provide them, but they can be worth half as much as normal. Once imbued with a spell, the gem can’t be imbued again until the next dawn. Deep gnomes created these magic gemstones and keep the creation process a secret. Spell Gem Max. Spell Level Gemstone Rarity Save DC Attack Bonus Cantrip Obsidian Uncommon 13 +5 1st Lapis lazuli Uncommon 13 +5 2nd Quartz Rare 13 +5 3rd Bloodstone Rare 15 +7 4th Amber Very rare 15 +9 5th Jade Very rare 17 +9 6th Topaz Very rare 17 +10 7th Star ruby Legendary 18 +10 8th Ruby Legendary 18 +10 9th Diamond Legendary 19 +11"
-      ]
+        "Wondrous item, rarity varies (attunement optional) A spell gem can contain one spell from any class’s spell list. You become aware of the spell when you learn the gem’s properties. While holding the gem, you can cast the spell from it as an action if you know the spell or if the spell is on your class’s spell list. Doing so doesn’t require any components and doesn’t require attunement. The spell then disappears from the gem. If the spell is of a higher level than you can normally cast, you must make an ability check using your spellcasting ability to determine whether you cast it successfully. The DC equals 10 + the spell’s level. On a failed check, the spell disappears from the gem with no other effect. Each spell gem has a maximum level for the spell it can store. The spell level determines the gem’s rarity and the stored spell’s saving throw DC and attack bonus, as shown in the Spell Gem table. You can imbue the gem with a spell if you’re attuned to it and it’s empty. To do so, you cast the spell while holding the gem. The spell is stored in the gem instead of having any effect. Casting the spell must require either 1 action or 1 minute or longer, and the spell’s level must be no higher than the gem’s maximum. If the spell belongs to the school of abjuration and requires material components that are consumed, you must provide them, but they can be worth half as much as normal. Once imbued with a spell, the gem can’t be imbued again until the next dawn. Deep gnomes created these magic gemstones and keep the creation process a secret. Spell Gem Max. Spell Level Gemstone Rarity Save DC Attack Bonus Cantrip Obsidian Uncommon 13 +5 1st Lapis lazuli Uncommon 13 +5 2nd Quartz Rare 13 +5 3rd Bloodstone Rare 15 +7 4th Amber Very rare 15 +9 5th Jade Very rare 17 +9 6th Topaz Very rare 17 +10 7th Star ruby Legendary 18 +10 8th Ruby Legendary 18 +10 9th Diamond Legendary 19 +11"
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -25191,7 +25387,8 @@
     "data": {
       "desc": [
         "Icewood bows are a rare and wonderful weapon that legend holds were a gift to the Erunsil from Xione, the Mistress of the Frozen Wood. Icewood is an extremely rare species of small hardwood that grows only in the northern Veradeen. Its bark is shaggy and gray, and though its meat feels and cuts like wood, it has a translucent appearance that makes it look more like milky ice or quartz. Tradition says that icewood can only be harvested in the dead of winter when the spirits that inhabit the trees are dormant. Tradition also says that icewood must be harvested so that the cut does not kill the parent tree, for when the tree dies, the bow will lose its power and shatter when drawn. Because the trees are so hard to find, icewood bows are exceptionally rare and coveted by every Erunsil archer."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -26062,7 +26259,8 @@
     "data": {
       "desc": [
         "Roll20 Note: This page is read only and will not function with drag-and-drop as similar pages within this category As technology has advanced surveillance capabilities have grown with them. Cameras and microphones can be hidden nearly anywhere, and computer hacking can be used to access the ever-growing number of smart surveillance devices found in every business and home. A typical surveillance kit will include: tiny remote cameras, hidden microphones, trackers, batteries, receivers, and transmitters"
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -26073,8 +26271,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Suspended Cauldron Large object Armor Class : 19 Hit Points : 20 Damage Immunities : poison, psychic A cauldron is an iron pot suspended so that it can be tipped easily, spilling its contents. Once emptied, a cauldron must be refilled—and its contents must usually be reheated—before it can be used again. It takes three actions to fill a cauldron and one action to tip it. Cauldrons can be filled with other liquids, such as acid or green slime, with different effects. Boiling Oil. The cauldron pours boiling oil onto a 10-foot-square area directly below it. Any creature in the area must make a DC 15 Dexterity saving throw, taking 10 (3d6) fire damage on a failed save, or half as much damage on a successful one."
-      ]
+        "Large object Armor Class : 19 Hit Points : 20 Damage Immunities : poison, psychic A cauldron is an iron pot suspended so that it can be tipped easily, spilling its contents. Once emptied, a cauldron must be refilled—and its contents must usually be reheated—before it can be used again. It takes three actions to fill a cauldron and one action to tip it. Cauldrons can be filled with other liquids, such as acid or green slime, with different effects. Boiling Oil. The cauldron pours boiling oil onto a 10-foot-square area directly below it. Any creature in the area must make a DC 15 Dexterity saving throw, taking 10 (3d6) fire damage on a failed save, or half as much damage on a successful one."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -26427,7 +26626,8 @@
     "data": {
       "desc": [
         "Backgrounds Acrobat Clown Fortune Teller Tent Master Magic Items A Trip Away Inn Tablet Aboleth Orb Arbiter's Bible Arcane Opal Blood Rubies Conch of Poseidon Ewer of Yult Flip's Codex Horse Teeth Hypnotic Viol Lucky Dusty Rabbit's Foot Lute of the Trickster Ring of Telepathic Bond Seeing Stone Source Powder Sycorax's Opal Necklace Talisman of the Steadfast Root Magic Weapons Acid Arrow Acid Bolt Acid Bullet Ancestral Staff of House Ardelean Atreya the Silent Point Burden Bearer's Dagger Cold Arrow Cold Bolt Cold Bullet Doomguard Flame Arrow Flame Bolt Flame Bullet Grease Arrow Grease Bolt Grease Bullet Helena's Brand Orb of Ith Poison Dart Slow Arrow Slow Bolt Slow Bullet Yult Spear Poisons Calming Cantor Living Death Mark of the Arbiter Spells Diamond Wall Time Reverse Sub-Classes Owlbear Tamer Ranger Ink Devil Warlock Aspect of the Ink Devil"
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -26585,8 +26785,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "The Codicil of White is a tall, thin volume bound in white ermine fur over seasoned boards of white pine and sealed with a clasp and lock of tarnished silver. The book is cold to the touch, and the fur is worn about the edges from use. The twenty-seven pages within are of vellum painted with silver gilt on the outer edges. The whole is sewn to a leather binding with strips of sinews, making it quite durable. A creature with the codicil in its possession has resistance to cold damage. The codicil was written by followers of Auril as a primer on her worship. The first page is a title page with the snowflake symbol of Auril on it. The remaining pages describe various priestly rituals and ceremonies in chilling detail. Nestled among these descriptions is a spell that wizards can learn (frost fingers) and a poem called “Rime of the Frostmaiden”. The poem is an incantation, the power of which can be used to split a glacier (see chapter 6). The poem might have other capabilities, at your discretion."
-      ]
+        "is a tall, thin volume bound in white ermine fur over seasoned boards of white pine and sealed with a clasp and lock of tarnished silver. The book is cold to the touch, and the fur is worn about the edges from use. The twenty-seven pages within are of vellum painted with silver gilt on the outer edges. The whole is sewn to a leather binding with strips of sinews, making it quite durable. A creature with the codicil in its possession has resistance to cold damage. The codicil was written by followers of Auril as a primer on her worship. The first page is a title page with the snowflake symbol of Auril on it. The remaining pages describe various priestly rituals and ceremonies in chilling detail. Nestled among these descriptions is a spell that wizards can learn (frost fingers) and a poem called “Rime of the Frostmaiden”. The poem is an incantation, the power of which can be used to split a glacier (see chapter 6). The poem might have other capabilities, at your discretion."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -26597,8 +26798,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "The Incantations of Iriolarthas is a weighty spellbook. Its black leather covers have dead, toothy worms glued to them, sheathed in glossy varnish. Set into this morbid display on the front cover is a gold rune that resembles a stylized eye with a pupil shaped like a candle flame—the sigil of Iriolarthas, a Netherese lich. The book contains sixty pages of brittle yellow vellum. Written on these pages are the following wizard spells: 1st level: alarm, detect magic, identify, magic missile, shield, Tasha’s hideous laughter, thunderwave 2nd level: arcane lock, continual flame, invisibility, knock, levitate, Melf’s acid arrow, mirror image 3rd level: animate dead, bestow curse, clairvoyance, counterspell, dispel magic, fireball, glyph of warding 4th level: arcane eye, banishment, blight, dimension door, Evard’s black tentacles, phantasmal killer 5th level: Bigby’s hand, cloudkill, dominate person, planar binding, scrying, telekinesis 6th level: create undead, disintegrate, globe of invulnerability, move earth, Otto’s irresistible dance 7th level: create magen,* finger of death, prismatic spray, teleport 8th level: demiplane, dominate monster, mind blank, power word stun 9th level: blade of disaster,* power word kill"
-      ]
+        "is a weighty spellbook. Its black leather covers have dead, toothy worms glued to them, sheathed in glossy varnish. Set into this morbid display on the front cover is a gold rune that resembles a stylized eye with a pupil shaped like a candle flame—the sigil of Iriolarthas, a Netherese lich. The book contains sixty pages of brittle yellow vellum. Written on these pages are the following wizard spells: 1st level: alarm, detect magic, identify, magic missile, shield, Tasha’s hideous laughter, thunderwave 2nd level: arcane lock, continual flame, invisibility, knock, levitate, Melf’s acid arrow, mirror image 3rd level: animate dead, bestow curse, clairvoyance, counterspell, dispel magic, fireball, glyph of warding 4th level: arcane eye, banishment, blight, dimension door, Evard’s black tentacles, phantasmal killer 5th level: Bigby’s hand, cloudkill, dominate person, planar binding, scrying, telekinesis 6th level: create undead, disintegrate, globe of invulnerability, move earth, Otto’s irresistible dance 7th level: create magen,* finger of death, prismatic spray, teleport 8th level: demiplane, dominate monster, mind blank, power word stun 9th level: blade of disaster,* power word kill"
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -26704,7 +26906,8 @@
     "data": {
       "desc": [
         "Roll20 Note: This page is read only and will not function with drag-and-drop as similar pages within this category"
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -26716,7 +26919,8 @@
     "data": {
       "desc": [
         "Roll20 Note: This page is read only and will not function with drag-and-drop as similar pages within this category"
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -26728,7 +26932,8 @@
     "data": {
       "desc": [
         "Roll20 Note: This page is read only and will not function with drag-and-drop as similar pages within this category"
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -26780,7 +26985,8 @@
     "data": {
       "desc": [
         "Roll20 Note: This page is read only and will not function with drag-and-drop as similar pages within this category"
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -26845,8 +27051,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Tome Of Strahd The Tome of Strahd is an ancient work penned by Strahd, a tragic tale of how he came to his fallen state. The book is bound in a thick leather cover with steel hinges and fastenings. The pages are of parchment and very brittle. Most of the book is written in the curious shorthand that only Strahd employs. Stains and age have made most of the work illegible, but several paragraphs remain intact and readable. If the characters acquire the Tome of Strahd and want to read these paragraphs, show the players the \"From the Tome of Strahd\" section. If Strahd sees, or learns from a minion, that the tome has fallen into the party's possession, all of his other objectives (see chapter 1, \"Into the Mists\") are put on hold until the book is recovered. When Strahd attacks, his preferred target is whoever has the tome. From the Tome of Strahd I am the Ancient. I am the Land. My beginnings are lost in the darkness of the past. I was the warrior, I was good and just. I thundered across the land like the wrath of a just god, but the war years and the killing years wore down my soul as the wind wears stone into sand. All goodness slipped from my life. I found my youth and strength gone, and all I had left was death. My army settled in the valley of Barovia and took power over the people in the name of a just god, but with none of a god’s grace or justice. I called for my family, long unseated from their ancient thrones, and brought them here to settle in the castle Ravenloft. They came with a younger brother of mine, Sergei. He was handsome and youthful. I hated him for both. From the families of the valley, one spirit shone above all others. A rare beauty, who was called “perfection,” “joy,” and “treasure.” Her name was Tatyana, and I longed for her to be mine. I loved her with all my heart. I loved her for her youth. I loved her for her joy. But she spurned me! “Old One” was my name to her—“elder” and “brother” also. Her heart went to Sergei. They were betrothed. The date was set. With words she called me “brother,” but when I looked into her eyes they reflected another name: “death.” It was the death of the aged that she saw in me. She loved her youth and enjoyed it. But I had squandered mine. The death she saw in me turned her from me. And so I came to hate death—my death. My hate is very strong. I would not be called “death” so soon. I made a pact with death, a pact of blood. On the day of the wedding, I killed Sergei, my brother. My pact was sealed with his blood. I found Tatyana weeping in the garden east of the chapel. She fled from me. She would not let me explain, and a great anger swelled within me. She had to understand the pact I made for her. I pursued her. Finally, in despair, she flung herself from the walls of Ravenloft, and I watched everything I ever wanted fall from my grasp forever. It was a thousand feet through the mists. No trace of her was ever found. Not even I know her final fate. Arrows from the castle guards pierced me to my soul, but I did not die. Nor did I live. I became undead, forever. I have studied much since then. “Vampyr” is my new name. I still lust for life and youth, and I curse the living that took them from me. Even the sun is against me. It is the sun and its light I fear the most, but little else can harm me now. Even a stake through my heart does not kill me, though it holds me from movement. But the sword, that cursed sword that Sergei brought! I must dispose of that awful tool! I fear and hate it as much as the sun. I have often hunted for Tatyana. I have even felt her within my grasp, but she escapes. She taunts me! She taunts me! What will it take to bend her love to me? I now reside far below Ravenloft. I live among the dead and sleep beneath the very stones of this hollow castle of despair. I shall seal shut the walls of the stairs that none may disturb me."
-      ]
+        "The Tome of Strahd is an ancient work penned by Strahd, a tragic tale of how he came to his fallen state. The book is bound in a thick leather cover with steel hinges and fastenings. The pages are of parchment and very brittle. Most of the book is written in the curious shorthand that only Strahd employs. Stains and age have made most of the work illegible, but several paragraphs remain intact and readable. If the characters acquire the Tome of Strahd and want to read these paragraphs, show the players the \"From the Tome of Strahd\" section. If Strahd sees, or learns from a minion, that the tome has fallen into the party's possession, all of his other objectives (see chapter 1, \"Into the Mists\") are put on hold until the book is recovered. When Strahd attacks, his preferred target is whoever has the tome. From the Tome of Strahd I am the Ancient. I am the Land. My beginnings are lost in the darkness of the past. I was the warrior, I was good and just. I thundered across the land like the wrath of a just god, but the war years and the killing years wore down my soul as the wind wears stone into sand. All goodness slipped from my life. I found my youth and strength gone, and all I had left was death. My army settled in the valley of Barovia and took power over the people in the name of a just god, but with none of a god’s grace or justice. I called for my family, long unseated from their ancient thrones, and brought them here to settle in the castle Ravenloft. They came with a younger brother of mine, Sergei. He was handsome and youthful. I hated him for both. From the families of the valley, one spirit shone above all others. A rare beauty, who was called “perfection,” “joy,” and “treasure.” Her name was Tatyana, and I longed for her to be mine. I loved her with all my heart. I loved her for her youth. I loved her for her joy. But she spurned me! “Old One” was my name to her—“elder” and “brother” also. Her heart went to Sergei. They were betrothed. The date was set. With words she called me “brother,” but when I looked into her eyes they reflected another name: “death.” It was the death of the aged that she saw in me. She loved her youth and enjoyed it. But I had squandered mine. The death she saw in me turned her from me. And so I came to hate death—my death. My hate is very strong. I would not be called “death” so soon. I made a pact with death, a pact of blood. On the day of the wedding, I killed Sergei, my brother. My pact was sealed with his blood. I found Tatyana weeping in the garden east of the chapel. She fled from me. She would not let me explain, and a great anger swelled within me. She had to understand the pact I made for her. I pursued her. Finally, in despair, she flung herself from the walls of Ravenloft, and I watched everything I ever wanted fall from my grasp forever. It was a thousand feet through the mists. No trace of her was ever found. Not even I know her final fate. Arrows from the castle guards pierced me to my soul, but I did not die. Nor did I live. I became undead, forever. I have studied much since then. “Vampyr” is my new name. I still lust for life and youth, and I curse the living that took them from me. Even the sun is against me. It is the sun and its light I fear the most, but little else can harm me now. Even a stake through my heart does not kill me, though it holds me from movement. But the sword, that cursed sword that Sergei brought! I must dispose of that awful tool! I fear and hate it as much as the sun. I have often hunted for Tatyana. I have even felt her within my grasp, but she escapes. She taunts me! She taunts me! What will it take to bend her love to me? I now reside far below Ravenloft. I live among the dead and sleep beneath the very stones of this hollow castle of despair. I shall seal shut the walls of the stairs that none may disturb me."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -26897,7 +27104,8 @@
     "data": {
       "desc": [
         "Torpor Adventuring gear (poison, ingested) A creature subjected to this poison must succeed on a DC 15 Constitution saving throw or become poisoned for 4d6 hours. The poisoned creature is incapacitated."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -26908,8 +27116,11 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Torture Tools Artisan's Tools Cost: 50 gp/Weight: 10 lb This satchel contains various small implements that can bludgeon, cut, and pierce in ways designed to maximize pain. Meant to extract the truth, many use these tools with far more nefarious intentions. Proficiency with these tools grants the following benefits: Exhaustion. Using these tools for 1 hour on a restrained creature causes them to gain 1 level of exhaustion, after which you must make a Dexterity (torture tools) check. The DC is equal to 20 - the creature’s Constitution modifier. On a failure, the creature takes 10 points of your choice of bludgeoning, piercing, or slashing damage. Intimidation. When you make an Intimidation check against a creature whom you used these tools against, you gain a bonus equal to your proficiency bonus + twice the level of exhaustion the creature has."
-      ]
+        "Artisan's Tools / This satchel contains various small implements that can bludgeon, cut, and pierce in ways designed to maximize pain. Meant to extract the truth, many use these tools with far more nefarious intentions. Proficiency with these tools grants the following benefits: Exhaustion. Using these tools for 1 hour on a restrained creature causes them to gain 1 level of exhaustion, after which you must make a Dexterity (torture tools) check. The DC is equal to 20 - the creature’s Constitution modifier. On a failure, the creature takes 10 points of your choice of bludgeoning, piercing, or slashing damage. Intimidation. When you make an Intimidation check against a creature whom you used these tools against, you gain a bonus equal to your proficiency bonus + twice the level of exhaustion the creature has."
+      ],
+      "itemType": "Adventuring Gear",
+      "weight": "10 lb",
+      "cost": "50 gp"
     }
   },
   {
@@ -26959,8 +27170,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Trebuchet Huge object Armor Class : 15 Hit Points : 150 Damage Immunities : poison, psychic A trebuchet is a powerful catapult that throws its payload in a high arc, so it can hit targets behind cover. Before the trebuchet can be fired, it must be loaded and aimed. It takes two actions to load the weapon, two actions to aim it, and one action to fire it. A trebuchet typically hurls a heavy stone. However, it can launch other kinds of projectiles, such as barrels of oil or sewage, with different effects. Trebuchet Stone. Ranged Weapon Attack : +5 to hit, range 300/1,200 ft. (can’t hit targets within 60 feet of it), one target. Hit : 44 (8d10) bludgeoning damage."
-      ]
+        "Huge object Armor Class : 15 Hit Points : 150 Damage Immunities : poison, psychic A trebuchet is a powerful catapult that throws its payload in a high arc, so it can hit targets behind cover. Before the trebuchet can be fired, it must be loaded and aimed. It takes two actions to load the weapon, two actions to aim it, and one action to fire it. A trebuchet typically hurls a heavy stone. However, it can launch other kinds of projectiles, such as barrels of oil or sewage, with different effects. Trebuchet Stone. Ranged Weapon Attack : +5 to hit, range 300/1,200 ft. (can’t hit targets within 60 feet of it), one target. Hit : 44 (8d10) bludgeoning damage."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -27069,8 +27281,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Trillimac A trillimac is a mushroom that grows to a height of four to five feet, and has a broad gray-green cap and a light gray stalk. The cap’s leathery surface can be cut and cleaned for use in making maps, hats, and scrolls (its surface takes on dyes and inks well). The stalk can be cleaned, soaked in water for an hour, then dried to make a palatable food akin to bread. Each trillimac stalk provides 1d6 + 4 pounds of food."
-      ]
+        "A trillimac is a mushroom that grows to a height of four to five feet, and has a broad gray-green cap and a light gray stalk. The cap’s leathery surface can be cut and cleaned for use in making maps, hats, and scrolls (its surface takes on dyes and inks well). The stalk can be cleaned, soaked in water for an hour, then dried to make a palatable food akin to bread. Each trillimac stalk provides 1d6 + 4 pounds of food."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -27146,7 +27359,8 @@
     "source": "original",
     "summary": "Adventuring Gear",
     "data": {
-      "desc": []
+      "desc": [],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -27171,7 +27385,8 @@
     "data": {
       "desc": [
         "Truth Serum Adventuring gear (poison, ingested) A creature subjected to this poison must succeed on a DC 11 Constitution saving throw or become poisoned for 1 hour. The poisoned creature can’t knowingly speak a lie, as if under the effect of a zone of truth spell."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -27207,7 +27422,8 @@
     "source": "original",
     "summary": "Adventuring Gear",
     "data": {
-      "desc": []
+      "desc": [],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -27244,8 +27460,10 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Two-Person Tent Adventuring gear A simple and portable canvas shelter, a tent sleeps two. Weight: 20"
-      ]
+        "Adventuring gear A simple and portable canvas shelter, a tent sleeps two."
+      ],
+      "itemType": "Adventuring Gear",
+      "weight": "20"
     }
   },
   {
@@ -27269,8 +27487,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Ullathar Elder Rune of Passage Bane Effect: The target must succeed on a Wisdom saving throw or be restrained for 24 hours. Boon Effect: For the next 24 hours, the target gains the following benefits: The effects of the freedom of movement spell The ability to cast the knock spell at will, requiring no components"
-      ]
+        "Elder Rune of Passage Bane Effect: The target must succeed on a Wisdom saving throw or be restrained for 24 hours. Boon Effect: For the next 24 hours, the target gains the following benefits: The effects of the freedom of movement spell The ability to cast the knock spell at will, requiring no components"
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -27322,7 +27541,8 @@
     "data": {
       "desc": [
         "Roll20 Note: This page is read only and will not function with drag-and-drop as similar pages within this category"
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -27346,7 +27566,8 @@
     "source": "original",
     "summary": "Adventuring Gear",
     "data": {
-      "desc": []
+      "desc": [],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -27424,7 +27645,8 @@
     "data": {
       "desc": [
         "Roll20 Note: This page is read only and will not function with drag-and-drop as similar pages within this category This is a pocket-sized foldable knife that often includes a range of other handy tools incorporated into the design. They are enough to take care of many simple jobs. They are not intended for fighting but could be used as a weapon in a pinch."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -27472,7 +27694,8 @@
     "source": "original",
     "summary": "Adventuring Gear",
     "data": {
-      "desc": []
+      "desc": [],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -28254,8 +28477,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Volatile Weapon Weapon (any weapon), rare (dangerous), very rare (explosive), legendary (deadly) (requires attunement) Attacks you make with this magic weapon score a critical hit on an increased range of attack roll results depending on the weapon’s rarity (see the Volatile Weapon table below). Additionally, attacks you make with this weapon ignore all sources of advantage and disadvantage. Curse. The weapon is cursed, a fact that is revealed only when an identify spell is cast on the weapon or you attune to it. Attuning to the weapon curses you until you are targeted by the remove curse spell or similar magic; removing the weapon fails to remove the curse. As long as you remain cursed, you have disadvantage on attack rolls with weapons other than this one. Additionally, the weapon has an increased failure range. If the result of an attack roll you make with this weapon is within the failure range, the attack misses regardless of any modifiers or the target’s AC, and you lose 1d8 hit points. Volatile Weapon Volatility Critical Range Failure Range dangerous 19 or 20 1 or 2 explosive 18–20 1–3 deadly 17–20 1–4"
-      ]
+        "Weapon (any weapon), rare (dangerous), very rare (explosive), legendary (deadly) (requires attunement) Attacks you make with this magic weapon score a critical hit on an increased range of attack roll results depending on the weapon’s rarity (see the Volatile Weapon table below). Additionally, attacks you make with this weapon ignore all sources of advantage and disadvantage. Curse. The weapon is cursed, a fact that is revealed only when an identify spell is cast on the weapon or you attune to it. Attuning to the weapon curses you until you are targeted by the remove curse spell or similar magic; removing the weapon fails to remove the curse. As long as you remain cursed, you have disadvantage on attack rolls with weapons other than this one. Additionally, the weapon has an increased failure range. If the result of an attack roll you make with this weapon is within the failure range, the attack misses regardless of any modifiers or the target’s AC, and you lose 1d8 hit points. Volatile Weapon Volatility Critical Range Failure Range dangerous 19 or 20 1 or 2 explosive 18–20 1–3 deadly 17–20 1–4"
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -28966,8 +29190,9 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "White Dragon Mask Wondrous item, legendary (requires attunement) This gleaming mask is white with highlights of pale blue and is topped by a spined crest. Its damage type is cold. While you wear the mask, you gain the following benefit, in addition to those the dragon masks share. Winter’s Fury. While your current hit points are equal to or less than half your hit point maximum, you deal an extra 1d8 cold damage with your melee attacks. Dragon Masks Each dragon mask is a legendary wondrous item that reshapes to fit the face and head of a wearer attuned to it. While you are wearing any dragon mask and attuned to it, you gain the following benefits. Damage Absorption. You have resistance against the mask’s damage type. If you already have resistance to that damage type from another source, you instead have immunity to that damage type. If you already have immunity to that damage type from another source, whenever you are subjected to damage of that type, you take none of that damage and regain a number of hit points equal to half the damage dealt of that type. Draconic Majesty. While you are wearing no armor, you can add your Charisma bonus to your Armor Class. Dragon Breath. If you have a breath weapon that requires rest to recharge, it gains a recharge of 6. Dragon Sight. You gain darkvision out to 60 feet, or to an additional 60 feet if you already have that sense. Once per day, you can gain blindsight out to 30 feet for 5 minutes. Dragon Tongue. You can speak and understand Draconic. You also have advantage on any Charisma check you make against dragons that share the mask’s color. Legendary Resistance (1/Day). If you fail a saving throw, you can choose to succeed instead."
-      ]
+        "Wondrous item, legendary (requires attunement) This gleaming mask is white with highlights of pale blue and is topped by a spined crest. Its damage type is cold. While you wear the mask, you gain the following benefit, in addition to those the dragon masks share. Winter’s Fury. While your current hit points are equal to or less than half your hit point maximum, you deal an extra 1d8 cold damage with your melee attacks. Dragon Masks Each dragon mask is a legendary wondrous item that reshapes to fit the face and head of a wearer attuned to it. While you are wearing any dragon mask and attuned to it, you gain the following benefits. Damage Absorption. You have resistance against the mask’s damage type. If you already have resistance to that damage type from another source, you instead have immunity to that damage type. If you already have immunity to that damage type from another source, whenever you are subjected to damage of that type, you take none of that damage and regain a number of hit points equal to half the damage dealt of that type. Draconic Majesty. While you are wearing no armor, you can add your Charisma bonus to your Armor Class. Dragon Breath. If you have a breath weapon that requires rest to recharge, it gains a recharge of 6. Dragon Sight. You gain darkvision out to 60 feet, or to an additional 60 feet if you already have that sense. Once per day, you can gain blindsight out to 30 feet for 5 minutes. Dragon Tongue. You can speak and understand Draconic. You also have advantage on any Charisma check you make against dragons that share the mask’s color. Legendary Resistance (1/Day). If you fail a saving throw, you can choose to succeed instead."
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -28993,7 +29218,8 @@
     "data": {
       "desc": [
         "Wild-boar hair's mud, undergrowth moss, mouflon scrotum degreasing, and forest's puddle water. Effect : Spreading this prodigious tincture on your skin gives you advantage on all Wisdom (Animal Handling) checks. However, due to the disgusting components of which the mixture is made, you also have disadvantage on all Charisma checks. The effects of the concoction end after 1 hour."
-      ]
+      ],
+      "itemType": "Adventuring Gear"
     }
   },
   {
@@ -29310,8 +29536,11 @@
     "summary": "Adventuring Gear",
     "data": {
       "desc": [
-        "Wyvern Poison Adventuring gear (poison, injury) This poison must be harvested from a dead or incapacitated wyvern. A creature subjected to this poison must make a DC 15 Constitution saving throw, taking 24 (7d6) poison damage on a failed save, or half as much damage on a successful one. Damage: 7d6 Damage Type: Poison"
-      ]
+        "Wyvern Poison Adventuring gear (poison, injury) This poison must be harvested from a dead or incapacitated wyvern. A creature subjected to this poison must make a DC 15 Constitution saving throw, taking 24 (7d6) poison damage on a failed save, or half as much damage on a successful one."
+      ],
+      "itemType": "Adventuring Gear",
+      "damageType": "Poison",
+      "damage": "7d6"
     }
   },
   {

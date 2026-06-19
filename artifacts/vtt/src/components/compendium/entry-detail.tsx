@@ -278,7 +278,7 @@ function BadgeList({ values }: { values: string[] }) {
   );
 }
 
-function GenericDetail({ data }: { data: Data }) {
+function GenericDetail({ data, skip: extra }: { data: Data; skip?: string[] }) {
   const skip = new Set([
     "desc",
     "summary",
@@ -289,6 +289,7 @@ function GenericDetail({ data }: { data: Data }) {
     "monsterType",
     "rarity",
     "imageUrl",
+    ...(extra ?? []),
   ]);
   return (
     <div className="space-y-4">
@@ -359,7 +360,23 @@ export function EntryDetail({
             />
           </Section>
         )}
-        <GenericDetail data={data} />
+        {(str(data.size) || data.speed !== undefined) && (
+          <div className="grid grid-cols-2 gap-x-6">
+            <StatRow label="Size" value={str(data.size)} />
+            <StatRow
+              label="Speed"
+              value={
+                typeof data.speed === "number"
+                  ? `${data.speed} ft.`
+                  : str(data.speed)
+              }
+            />
+          </div>
+        )}
+        <GenericDetail
+          data={data}
+          skip={["size", "speed", "abilityScoreIncreases", "abilityBonuses"]}
+        />
       </div>
     );
   } else body = <GenericDetail data={data} />;
