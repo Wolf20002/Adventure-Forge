@@ -912,6 +912,11 @@ function MagicItemGenerator() {
   const [draft, setDraft] = useState<GeneratedMagicItem | null>(null);
   const [artUrl, setArtUrl] = useState<string | null>(null);
 
+  const { isCollapsed, toggle, setAll } = useCollapseState(
+    "realms:magic-item-forge:collapsed",
+  );
+  const draftIds = draft ? [draft.name] : [];
+
   const runGenerate = (data: {
     description: string;
     rarity?: string;
@@ -1085,15 +1090,18 @@ function MagicItemGenerator() {
       </div>
 
       {draft && (
-        <div className="bg-primary/5 border border-primary/30 rounded-xl p-5 shadow-sm space-y-4">
-          <div className="flex items-start gap-4">
-            <ArtThumb
-              url={artUrl}
-              pending={art.isPending}
-              onGenerate={handleArt}
-              label="art"
-            />
-            <div className="space-y-2 min-w-0 flex-1">
+        <div className="space-y-3">
+          <LibraryHeader
+            title="Forged Item"
+            ids={draftIds}
+            isCollapsed={isCollapsed}
+            setAll={setAll}
+          />
+          <CollapsibleItemCard
+            collapsed={isCollapsed(draft.name)}
+            onToggle={() => toggle(draft.name)}
+            className="bg-primary/5 border border-primary/30 rounded-xl p-5 shadow-sm space-y-4"
+            title={
               <div className="flex items-baseline gap-2 flex-wrap">
                 <h3 className="font-serif font-bold text-lg">{draft.name}</h3>
                 <span className="text-xs font-mono bg-muted px-1.5 py-0.5 rounded capitalize">
@@ -1103,42 +1111,55 @@ function MagicItemGenerator() {
                   {draft.itemType}
                 </span>
               </div>
-              {draft.requiresAttunement && (
-                <p className="text-xs text-muted-foreground">
-                  Requires attunement
-                  {draft.attunement ? ` ${draft.attunement}` : ""}
+            }
+          >
+            <div className="flex items-start gap-4">
+              <ArtThumb
+                url={artUrl}
+                pending={art.isPending}
+                onGenerate={handleArt}
+                label="art"
+              />
+              <div className="space-y-2 min-w-0 flex-1">
+                {draft.requiresAttunement && (
+                  <p className="text-xs text-muted-foreground">
+                    Requires attunement
+                    {draft.attunement ? ` ${draft.attunement}` : ""}
+                  </p>
+                )}
+                {draft.properties.length > 0 && (
+                  <ul className="list-disc list-inside text-sm space-y-0.5">
+                    {draft.properties.map((p, i) => (
+                      <li key={i}>{p}</li>
+                    ))}
+                  </ul>
+                )}
+                <p className="text-sm whitespace-pre-wrap">
+                  {draft.description}
                 </p>
-              )}
-              {draft.properties.length > 0 && (
-                <ul className="list-disc list-inside text-sm space-y-0.5">
-                  {draft.properties.map((p, i) => (
-                    <li key={i}>{p}</li>
-                  ))}
-                </ul>
-              )}
-              <p className="text-sm whitespace-pre-wrap">{draft.description}</p>
+              </div>
             </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              size="sm"
-              onClick={handleSave}
-              disabled={save.isPending}
-              className="gap-1"
-            >
-              <Save className="w-3.5 h-3.5" /> Save to compendium
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => {
-                setDraft(null);
-                setArtUrl(null);
-              }}
-            >
-              Discard
-            </Button>
-          </div>
+            <div className="flex items-center gap-2">
+              <Button
+                size="sm"
+                onClick={handleSave}
+                disabled={save.isPending}
+                className="gap-1"
+              >
+                <Save className="w-3.5 h-3.5" /> Save to compendium
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  setDraft(null);
+                  setArtUrl(null);
+                }}
+              >
+                Discard
+              </Button>
+            </div>
+          </CollapsibleItemCard>
         </div>
       )}
     </div>
