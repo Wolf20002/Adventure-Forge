@@ -133,6 +133,7 @@ import {
   TABLE_DIE_VALUES,
   QUEST_PRESETS,
   PUZZLE_PRESETS,
+  MAGIC_ITEM_PRESETS,
   type NpcPreset,
   type EncounterPreset,
   type HookPreset,
@@ -818,16 +819,13 @@ function MagicItemGenerator() {
   const [draft, setDraft] = useState<GeneratedMagicItem | null>(null);
   const [artUrl, setArtUrl] = useState<string | null>(null);
 
-  const handleGenerate = () => {
-    if (!description.trim()) return;
+  const runGenerate = (data: {
+    description: string;
+    rarity?: string;
+    level?: number;
+  }) => {
     generate.mutate(
-      {
-        data: {
-          description,
-          rarity: rarity === "auto" ? undefined : rarity,
-          level: level ? parseInt(level, 10) || undefined : undefined,
-        },
-      },
+      { data },
       {
         onSuccess: (item) => {
           setDraft(item);
@@ -841,6 +839,20 @@ function MagicItemGenerator() {
           }),
       },
     );
+  };
+
+  const handleGenerate = () => {
+    if (!description.trim()) return;
+    runGenerate({
+      description,
+      rarity: rarity === "auto" ? undefined : rarity,
+      level: level ? parseInt(level, 10) || undefined : undefined,
+    });
+  };
+
+  const handleRandom = () => {
+    const preset = randomItem(MAGIC_ITEM_PRESETS).roll();
+    runGenerate({ description: preset.description, rarity: preset.rarity });
   };
 
   const handleArt = () => {
@@ -950,18 +962,33 @@ function MagicItemGenerator() {
             />
           </div>
         </div>
-        <Button
-          onClick={handleGenerate}
-          disabled={generate.isPending || !description.trim()}
-          className="gap-2"
-        >
-          {generate.isPending ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
-          ) : (
-            <Sparkles className="w-4 h-4" />
-          )}
-          Forge Item
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            onClick={handleGenerate}
+            disabled={generate.isPending || !description.trim()}
+            className="gap-2"
+          >
+            {generate.isPending ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Sparkles className="w-4 h-4" />
+            )}
+            Forge Item
+          </Button>
+          <Button
+            variant="outline"
+            onClick={handleRandom}
+            disabled={generate.isPending}
+            className="gap-2"
+          >
+            {generate.isPending ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Dices className="w-4 h-4" />
+            )}
+            Surprise me
+          </Button>
+        </div>
       </div>
 
       {draft && (

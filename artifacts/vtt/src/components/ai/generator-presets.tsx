@@ -456,6 +456,139 @@ export const ENCOUNTER_PRESETS: Preset<EncounterPreset>[] = ENCOUNTER_THEMES.map
   }),
 );
 
+// --- Magic item presets ---------------------------------------------------
+
+export type MagicItemPreset = { description: string; rarity: string };
+
+const MAGIC_ITEM_THEMES: readonly {
+  label: string;
+  forms: readonly string[];
+  materials: readonly string[];
+  effects: readonly string[];
+  rarities: readonly string[];
+}[] = [
+  {
+    label: "Cursed weapon",
+    forms: ["longsword", "dagger", "warhammer", "greataxe", "glaive"],
+    materials: [
+      "black volcanic glass",
+      "ever-cold iron",
+      "petrified dragonbone",
+      "weeping rust-red steel",
+    ],
+    effects: [
+      "that drinks the light around it",
+      "that whispers the names of those it has slain",
+      "that grows hungrier with every kill",
+      "scarred by a fire that never truly went out",
+    ],
+    rarities: ["rare", "very rare", "legendary"],
+  },
+  {
+    label: "Arcane focus",
+    forms: [
+      "quarterstaff",
+      "crystal orb",
+      "carved horn",
+      "iron-bound tome",
+      "wand of pale wood",
+    ],
+    materials: [
+      "living silver",
+      "starfall meteorite",
+      "woven shadow",
+      "knotted heartwood",
+    ],
+    effects: [
+      "etched with runes that rearrange when unwatched",
+      "that hums faintly when magic is near",
+      "wreathed in a smell of rain and ozone",
+      "that glows brighter as its charges are spent",
+    ],
+    rarities: ["uncommon", "rare", "very rare"],
+  },
+  {
+    label: "Protective ward",
+    forms: [
+      "amulet",
+      "signet ring",
+      "circlet",
+      "hooded cloak",
+      "pair of gauntlets",
+      "kite shield",
+    ],
+    materials: [
+      "moon-pale ivory",
+      "deep-sea coral",
+      "frost-veined steel",
+      "sun-warmed brass",
+    ],
+    effects: [
+      "that turns cold an instant before danger",
+      "that mends its own cracks overnight",
+      "that remembers the last blow it stopped",
+      "warm to the touch when allies are near",
+    ],
+    rarities: ["common", "uncommon", "rare"],
+  },
+  {
+    label: "Curious trinket",
+    forms: [
+      "set of bone dice",
+      "tarnished mirror",
+      "feathered mask",
+      "wax-sealed vial",
+      "music box",
+      "brass key",
+    ],
+    materials: [
+      "weeping amber",
+      "living silver",
+      "moon-pale ivory",
+      "woven shadow",
+    ],
+    effects: [
+      "that casts no reflection at all",
+      "that shows a face that is not yours",
+      "that plays a tune no one recalls teaching it",
+      "that points always toward something lost",
+    ],
+    rarities: ["common", "uncommon", "rare"],
+  },
+  {
+    label: "Relic of the wild",
+    forms: [
+      "antlered circlet",
+      "carved horn",
+      "gnarled staff",
+      "cloak of woven leaves",
+      "ironwood bow",
+    ],
+    materials: [
+      "knotted heartwood",
+      "deep-sea coral",
+      "petrified dragonbone",
+      "moon-pale ivory",
+    ],
+    effects: [
+      "wrapped in vines that bloom only in moonlight",
+      "that smells of deep forest after rain",
+      "that stirs to the call of distant beasts",
+      "warm with the pulse of something living",
+    ],
+    rarities: ["uncommon", "rare", "very rare"],
+  },
+];
+
+export const MAGIC_ITEM_PRESETS: readonly Preset<MagicItemPreset>[] =
+  MAGIC_ITEM_THEMES.map((t) => ({
+    label: t.label,
+    roll: () => ({
+      description: `A ${randomItem(t.materials)} ${randomItem(t.forms)} ${randomItem(t.effects)}`,
+      rarity: randomItem(t.rarities),
+    }),
+  }));
+
 // --- Hook presets ---------------------------------------------------------
 
 export type HookPreset = { theme: string };
