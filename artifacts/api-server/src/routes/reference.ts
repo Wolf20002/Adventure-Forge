@@ -33,6 +33,7 @@ import {
 import { currentUserId } from "../lib/auth";
 import {
   getOfficialEntries,
+  canonicalKey,
   type CompendiumCategory,
   type CompendiumEntry,
 } from "../lib/dnd/srd";
@@ -92,7 +93,9 @@ function userId(req: Request): string {
  * curated hard-coded reference data when available (which carries clean
  * skill-choice/ability fields the raw SRD JSON lacks). De-duplicated by id.
  */
-function buildOfficial<T extends { id: string; source?: ReferenceSource }>(
+function buildOfficial<
+  T extends { id: string; name: string; source?: ReferenceSource },
+>(
   category: CompendiumCategory,
   curated: T[],
   map: (entry: CompendiumEntry) => T,
@@ -100,16 +103,21 @@ function buildOfficial<T extends { id: string; source?: ReferenceSource }>(
   const curatedById = new Map(curated.map((c) => [c.id, c]));
   const out: T[] = [];
   const seen = new Set<string>();
+  // getOfficialEntries is already de-duplicated by canonical key, but we key the
+  // assembled list the same way so curated entries can't reintroduce a dupe.
   for (const entry of getOfficialEntries(category)) {
+    const key = canonicalKey(entry);
+    if (seen.has(key)) continue;
+    seen.add(key);
     const base = curatedById.get(entry.id) ?? map(entry);
     out.push({ ...base, id: entry.id, source: entry.source });
-    seen.add(entry.id);
   }
   // Include any curated entries not represented in the bundled pool.
   for (const c of curated) {
-    if (!seen.has(c.id)) {
+    const key = canonicalKey(c);
+    if (!seen.has(key)) {
       out.push({ ...c, source: c.source ?? "srd" });
-      seen.add(c.id);
+      seen.add(key);
     }
   }
   return out;
@@ -128,10 +136,10 @@ router.get("/reference/races", async (req, res): Promise<void> => {
     );
   }
   if (source !== "official") {
-    const officialIds = new Set(result.map((r) => r.id));
+    const officialKeys = new Set(result.map((r) => canonicalKey(r)));
     for (const r of await loadHomebrew("races")) {
       const ref: RaceRef = { ...toRaceRef(r.name, r.data), source: "homebrew" };
-      if (!officialIds.has(ref.id)) result.push(ref);
+      if (!officialKeys.has(canonicalKey(ref))) result.push(ref);
     }
   }
   res.json(ListRacesResponse.parse(result));
@@ -150,13 +158,13 @@ router.get("/reference/classes", async (req, res): Promise<void> => {
     );
   }
   if (source !== "official") {
-    const officialIds = new Set(list.map((c) => c.id));
+    const officialKeys = new Set(list.map((c) => canonicalKey(c)));
     for (const r of await loadHomebrew("classes")) {
       const ref: ClassReference = {
         ...toClassRef(r.name, r.data),
         source: "homebrew",
       };
-      if (!officialIds.has(ref.id)) list.push(ref);
+      if (!officialKeys.has(canonicalKey(ref))) list.push(ref);
     }
   }
   const enriched = list.map((c) => ({
@@ -181,13 +189,13 @@ router.get("/reference/backgrounds", async (req, res): Promise<void> => {
     );
   }
   if (source !== "official") {
-    const officialIds = new Set(result.map((b) => b.id));
+    const officialKeys = new Set(result.map((b) => canonicalKey(b)));
     for (const r of await loadHomebrew("backgrounds")) {
       const ref: BackgroundRef = {
         ...toBackgroundRef(r.name, r.data),
         source: "homebrew",
       };
-      if (!officialIds.has(ref.id)) result.push(ref);
+      if (!officialKeys.has(canonicalKey(ref))) result.push(ref);
     }
   }
   res.json(ListBackgroundsResponse.parse(result));

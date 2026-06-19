@@ -2,37 +2,23 @@
 // into the app-wide "Original" compendium pool (<category>.generated.json),
 // tagged source: "original", so the entries appear everywhere SRD content does.
 //
-// Dedup policy: reject only exact word-for-word duplicates — same normalized
-// name AND identical content fingerprint (computed with the app's own
-// compendiumFingerprint helper). Duplicates inside a single batch collapse to
-// one. Everything else is imported as-is (only the shape is normalized).
+// Dedup policy: reject any candidate whose canonical key (its slug, falling
+// back to a slugified name) already exists in the SRD baseline or the existing
+// generated file, and collapse same-key duplicates inside a single batch to one
+// (first wins). This matches the read-time de-dup so the importer can never
+// repopulate the same-named duplicates this is designed to prevent. Everything
+// else is imported as-is (only the shape is normalized).
 //
 // Run with: node scripts/import-content.mjs
 
-import { readFileSync, writeFileSync, readdirSync, mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const apiRoot = path.resolve(here, "..");
 const srdDir = path.join(apiRoot, "src/lib/dnd/srd");
 const assetsDir = path.resolve(apiRoot, "../../attached_assets");
-
-// --- 1. Bundle the app's normalize helpers so we reuse the exact fingerprint
-//        and normalization logic instead of re-implementing it. -------------
-const esbuild = await import("esbuild");
-const tmp = mkdtempSync(path.join(tmpdir(), "import-helpers-"));
-const helperOut = path.join(tmp, "helpers.mjs");
-await esbuild.build({
-  entryPoints: [path.join(apiRoot, "src/lib/import/normalize.ts")],
-  outfile: helperOut,
-  bundle: true,
-  platform: "node",
-  format: "esm",
-  logLevel: "silent",
-});
-const { compendiumFingerprint } = await import(pathToFileURL(helperOut).href);
 
 // --- 2. Small mapping helpers ----------------------------------------------
 const clean = (v) => (typeof v === "string" ? v.trim() : "");
@@ -349,9 +335,12 @@ function readSource(prefix, exclude) {
   return JSON.parse(readFileSync(path.join(assetsDir, file), "utf8"));
 }
 
-const norm = (name) => clean(name).toLowerCase();
-const dedupKey = (category, entry) =>
-  `${norm(entry.name)}\u0000${compendiumFingerprint(category, entry.name, entry.data, entry.summary)}`;
+// Canonical key matches the app's read-time de-dup (src/lib/dnd/srd canonicalKey):
+// an explicit slug, falling back to the slugified name.
+const canonicalKey = (entry) => {
+  const slug = typeof entry.slug === "string" ? entry.slug.trim() : "";
+  return slug || slugify(entry.name);
+};
 
 function buildEntry(category, entry, id) {
   const out = { id, category, name: clean(entry.name), source: "original" };
@@ -372,7 +361,7 @@ function processCategory(category, candidates) {
 
   const seenKeys = new Set();
   for (const e of [...srd, ...existingGen]) {
-    seenKeys.add(`${norm(e.name)}\u0000${compendiumFingerprint(category, e.name, e.data ?? {}, e.summary)}`);
+    seenKeys.add(canonicalKey(e));
   }
   const takenIds = new Set([...srd, ...existingGen].map((e) => e.id));
 
@@ -389,7 +378,7 @@ function processCategory(category, candidates) {
   let rejected = 0;
   for (const cand of candidates) {
     if (!cand) continue;
-    const key = dedupKey(category, cand);
+    const key = canonicalKey(cand);
     if (seenKeys.has(key)) {
       rejected++;
       continue;

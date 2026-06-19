@@ -97,6 +97,35 @@ function loadGenerated(category: CompendiumCategory): CompendiumEntry[] {
   return entries;
 }
 
+/**
+ * Slugifies a display name into a canonical token. Kept local (rather than
+ * importing from content.ts) to avoid a circular import: content.ts depends on
+ * this module.
+ */
+function slugFromName(name: string): string {
+  return name
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/**
+ * Canonical de-duplication key for a compendium-style entry within a category.
+ * Entries that share this key are treated as the same logical entry. Prefers an
+ * explicit `slug` (homebrew rows carry one) and falls back to a slugified name,
+ * so same-named entries collapse even when their ids differ (e.g. elf, elf-2,
+ * ... elf-8). Used by the official-pool builder, the reference routes, and
+ * homebrew merging so every surface de-duplicates identically.
+ */
+export function canonicalKey(entry: {
+  slug?: string | null;
+  name: string;
+}): string {
+  const slug = typeof entry.slug === "string" ? entry.slug.trim() : "";
+  return slug || slugFromName(entry.name);
+}
+
 /** True SRD 5.1 entries only (CC-licensed baseline). */
 export function getSrdEntries(category: CompendiumCategory): CompendiumEntry[] {
   return loadCategory(category);
@@ -111,17 +140,25 @@ export function getGeneratedEntries(
 
 /**
  * The full "Official" pool served to players: SRD baseline plus original
- * AI-authored additions. De-duplicated by id (SRD wins on collision).
+ * AI-authored additions. De-duplicated by {@link canonicalKey} (slug, falling
+ * back to a slugified name) so same-named entries with differing ids collapse
+ * to one. Winner rule: SRD baseline wins over a generated entry; within a
+ * source, the first by stable order wins. Enforcing this at read time means the
+ * dropdowns/pickers show each name once even if a data file still has dupes.
  */
 export function getOfficialEntries(
   category: CompendiumCategory,
 ): CompendiumEntry[] {
   const cached = officialCache.get(category);
   if (cached) return cached;
-  const srd = loadCategory(category);
-  const seen = new Set(srd.map((e) => e.id));
-  const generated = loadGenerated(category).filter((e) => !seen.has(e.id));
-  const combined = [...srd, ...generated];
+  const seen = new Set<string>();
+  const combined: CompendiumEntry[] = [];
+  for (const e of [...loadCategory(category), ...loadGenerated(category)]) {
+    const key = canonicalKey(e);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    combined.push(e);
+  }
   officialCache.set(category, combined);
   return combined;
 }
