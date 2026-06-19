@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import {
   useListLibraryNpcs,
   useGenerateLibraryNpc,
@@ -67,8 +67,6 @@ import {
   useCreateCompendiumEntry,
   getListCompendiumQueryKey,
   type GeneratedMagicItem,
-  type Npc,
-  type AdventureHook,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -101,6 +99,8 @@ import {
   Puzzle as PuzzleIcon,
   ChevronDown,
   ChevronRight,
+  ChevronsDownUp,
+  ChevronsUpDown,
   Wand2,
 } from "lucide-react";
 import { ArtThumb } from "@/components/art-thumb";
@@ -212,60 +212,85 @@ export function DmToolsPanel() {
   );
 }
 
-// --- NPC Generator + personal library ------------------------------------
+// --- Shared collapse primitives ------------------------------------------
 
-const NPC_COLLAPSE_STORAGE_KEY = "realms:npc-library:collapsed";
+type CollapseMap = Record<string, boolean>;
 
-function readNpcCollapsed(id: string): boolean {
+function readCollapseMap(storageKey: string): CollapseMap {
   try {
-    const raw = localStorage.getItem(NPC_COLLAPSE_STORAGE_KEY);
-    if (!raw) return false;
-    const map = JSON.parse(raw) as Record<string, boolean>;
-    return !!map[id];
+    const raw = localStorage.getItem(storageKey);
+    if (!raw) return {};
+    return JSON.parse(raw) as CollapseMap;
   } catch {
-    return false;
+    return {};
   }
 }
 
-function writeNpcCollapsed(id: string, collapsed: boolean) {
+function writeCollapseMap(storageKey: string, map: CollapseMap) {
   try {
-    const raw = localStorage.getItem(NPC_COLLAPSE_STORAGE_KEY);
-    const map = raw ? (JSON.parse(raw) as Record<string, boolean>) : {};
-    if (collapsed) {
-      map[id] = true;
-    } else {
-      delete map[id];
-    }
-    localStorage.setItem(NPC_COLLAPSE_STORAGE_KEY, JSON.stringify(map));
+    localStorage.setItem(storageKey, JSON.stringify(map));
   } catch {
     // Ignore storage errors (e.g. disabled localStorage); collapse stays in-memory.
   }
 }
 
-function NpcLibraryCard({
-  npc,
-  portraitPending,
-  onGeneratePortrait,
-  onDelete,
-}: {
-  npc: Npc;
-  portraitPending: boolean;
-  onGeneratePortrait: () => void;
-  onDelete: () => void;
-}) {
-  const [collapsed, setCollapsed] = useState(() => readNpcCollapsed(npc.id));
+// Tracks which library items are collapsed (true = collapsed; missing = expanded
+// by default). State lives at the section level so a single control can collapse
+// or expand every item at once, and it is persisted to localStorage per section.
+function useCollapseState(storageKey: string) {
+  const [map, setMap] = useState<CollapseMap>(() => readCollapseMap(storageKey));
 
   useEffect(() => {
-    writeNpcCollapsed(npc.id, collapsed);
-  }, [npc.id, collapsed]);
+    writeCollapseMap(storageKey, map);
+  }, [storageKey, map]);
 
+  return {
+    isCollapsed: (id: string) => !!map[id],
+    toggle: (id: string) =>
+      setMap((prev) => {
+        const next = { ...prev };
+        if (next[id]) delete next[id];
+        else next[id] = true;
+        return next;
+      }),
+    setAll: (ids: string[], collapsed: boolean) =>
+      setMap((prev) => {
+        const next = { ...prev };
+        for (const id of ids) {
+          if (collapsed) next[id] = true;
+          else delete next[id];
+        }
+        return next;
+      }),
+  };
+}
+
+// Standard collapsible library card: a chevron toggle + title, an always-visible
+// action slot (e.g. delete), and a detail body that hides when collapsed.
+function CollapsibleItemCard({
+  collapsed,
+  onToggle,
+  title,
+  action,
+  children,
+  className = "bg-card border border-border rounded-xl p-5 shadow-sm space-y-4",
+  bodyClassName = "space-y-4",
+}: {
+  collapsed: boolean;
+  onToggle: () => void;
+  title: ReactNode;
+  action?: ReactNode;
+  children: ReactNode;
+  className?: string;
+  bodyClassName?: string;
+}) {
   return (
-    <div className="bg-card border border-border rounded-xl p-4 shadow-sm space-y-3">
+    <div className={className}>
       <div className="flex items-start justify-between gap-2">
         <button
           type="button"
           className="flex items-start gap-2 text-left min-w-0 flex-1 hover:text-foreground"
-          onClick={() => setCollapsed((c) => !c)}
+          onClick={onToggle}
           aria-expanded={!collapsed}
         >
           {collapsed ? (
@@ -273,34 +298,59 @@ function NpcLibraryCard({
           ) : (
             <ChevronDown className="w-5 h-5 mt-0.5 shrink-0 text-muted-foreground" />
           )}
-          <h3 className="font-serif font-bold text-lg truncate">
-            {npc.name}{" "}
-            <span className="text-sm font-normal text-muted-foreground">
-              {npc.race} {npc.role}
-            </span>
-          </h3>
+          <div className="min-w-0 flex-1">{title}</div>
         </button>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="w-8 h-8 text-muted-foreground hover:text-destructive shrink-0"
-          onClick={onDelete}
-        >
-          <Trash className="w-4 h-4" />
-        </Button>
+        {action ? (
+          <div className="flex items-center gap-2 shrink-0">{action}</div>
+        ) : null}
       </div>
-      <div className={collapsed ? "hidden" : "flex items-start gap-3 min-w-0"}>
-        <ArtThumb
-          url={npc.portraitUrl}
-          pending={portraitPending}
-          onGenerate={onGeneratePortrait}
-          label="portrait"
-        />
-        <NpcDetails npc={npc as GeneratedNpc} source={npc.source} />
-      </div>
+      <div className={collapsed ? "hidden" : bodyClassName}>{children}</div>
     </div>
   );
 }
+
+// Header row for a library list with a Collapse all / Expand all control that
+// only appears when the list has items.
+function LibraryHeader({
+  title,
+  ids,
+  isCollapsed,
+  setAll,
+}: {
+  title: string;
+  ids: string[];
+  isCollapsed: (id: string) => boolean;
+  setAll: (ids: string[], collapsed: boolean) => void;
+}) {
+  const allCollapsed = ids.length > 0 && ids.every((id) => isCollapsed(id));
+  return (
+    <div className="flex items-center justify-between gap-2">
+      <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+        {title}
+      </h3>
+      {ids.length > 0 && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="gap-1 text-xs text-muted-foreground hover:text-foreground"
+          onClick={() => setAll(ids, !allCollapsed)}
+        >
+          {allCollapsed ? (
+            <ChevronsUpDown className="w-3.5 h-3.5" />
+          ) : (
+            <ChevronsDownUp className="w-3.5 h-3.5" />
+          )}
+          {allCollapsed ? "Expand all" : "Collapse all"}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+// --- NPC Generator + personal library ------------------------------------
+
+const NPC_COLLAPSE_STORAGE_KEY = "realms:npc-library:collapsed";
 
 function NpcGenerator() {
   const queryClient = useQueryClient();
@@ -321,6 +371,10 @@ function NpcGenerator() {
 
   const invalidate = () =>
     queryClient.invalidateQueries({ queryKey: getListLibraryNpcsQueryKey() });
+  const { isCollapsed, toggle, setAll } = useCollapseState(
+    NPC_COLLAPSE_STORAGE_KEY,
+  );
+  const npcIds = npcs?.map((n) => n.id) ?? [];
 
   const applyPreset = (v: NpcPreset) => {
     setPrompt(v.prompt);
@@ -474,39 +528,68 @@ function NpcGenerator() {
       )}
 
       <div className="space-y-3">
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          NPC Library
-        </h3>
+        <LibraryHeader
+          title="NPC Library"
+          ids={npcIds}
+          isCollapsed={isCollapsed}
+          setAll={setAll}
+        />
         {npcs?.length === 0 && (
           <p className="text-sm text-muted-foreground text-center py-6">
             No saved NPCs yet.
           </p>
         )}
         {npcs?.map((npc) => (
-          <NpcLibraryCard
+          <CollapsibleItemCard
             key={npc.id}
-            npc={npc}
-            portraitPending={
-              portrait.isPending && portrait.variables?.npcId === npc.id
+            collapsed={isCollapsed(npc.id)}
+            onToggle={() => toggle(npc.id)}
+            className="bg-card border border-border rounded-xl p-4 shadow-sm space-y-3"
+            bodyClassName="flex items-start gap-3 min-w-0"
+            title={
+              <h3 className="font-serif font-bold text-lg truncate">
+                {npc.name}{" "}
+                <span className="text-sm font-normal text-muted-foreground">
+                  {npc.race} {npc.role}
+                </span>
+              </h3>
             }
-            onGeneratePortrait={() =>
-              portrait.mutate(
-                { npcId: npc.id },
-                {
-                  onSuccess: invalidate,
-                  onError: (err) =>
-                    toast({
-                      title: "Could not generate portrait",
-                      description: aiErrorMessage(err),
-                      variant: "destructive",
-                    }),
-                },
-              )
+            action={
+              <Button
+                variant="ghost"
+                size="icon"
+                className="w-8 h-8 text-muted-foreground hover:text-destructive"
+                onClick={() =>
+                  remove.mutate({ npcId: npc.id }, { onSuccess: invalidate })
+                }
+              >
+                <Trash className="w-4 h-4" />
+              </Button>
             }
-            onDelete={() =>
-              remove.mutate({ npcId: npc.id }, { onSuccess: invalidate })
-            }
-          />
+          >
+            <ArtThumb
+              url={npc.portraitUrl}
+              pending={
+                portrait.isPending && portrait.variables?.npcId === npc.id
+              }
+              onGenerate={() =>
+                portrait.mutate(
+                  { npcId: npc.id },
+                  {
+                    onSuccess: invalidate,
+                    onError: (err) =>
+                      toast({
+                        title: "Could not generate portrait",
+                        description: aiErrorMessage(err),
+                        variant: "destructive",
+                      }),
+                  },
+                )
+              }
+              label="portrait"
+            />
+            <NpcDetails npc={npc as GeneratedNpc} source={npc.source} />
+          </CollapsibleItemCard>
         ))}
       </div>
     </div>
@@ -540,6 +623,10 @@ function EncounterGenerator() {
     queryClient.invalidateQueries({
       queryKey: getListLibraryEncountersQueryKey(),
     });
+  const { isCollapsed, toggle, setAll } = useCollapseState(
+    "realms:encounter-library:collapsed",
+  );
+  const encounterIds = encounters?.map((e) => e.id) ?? [];
 
   const applyPreset = (v: EncounterPreset) => {
     setTerrain(v.terrain);
@@ -731,22 +818,27 @@ function EncounterGenerator() {
       )}
 
       <div className="space-y-3">
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Encounter Library
-        </h3>
+        <LibraryHeader
+          title="Encounter Library"
+          ids={encounterIds}
+          isCollapsed={isCollapsed}
+          setAll={setAll}
+        />
         {encounters?.length === 0 && (
           <p className="text-sm text-muted-foreground text-center py-6">
             No saved encounters yet.
           </p>
         )}
         {encounters?.map((enc) => (
-          <div
+          <CollapsibleItemCard
             key={enc.id}
+            collapsed={isCollapsed(enc.id)}
+            onToggle={() => toggle(enc.id)}
             className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-3"
-          >
-            <div className="flex items-start justify-between gap-2">
-              <h3 className="font-serif font-bold text-lg">{enc.name}</h3>
-              <div className="flex items-center gap-2 shrink-0">
+            bodyClassName="space-y-3"
+            title={<h3 className="font-serif font-bold text-lg">{enc.name}</h3>}
+            action={
+              <>
                 <span className="text-xs font-mono bg-muted px-2 py-1 rounded">
                   {enc.xpReward} XP
                 </span>
@@ -763,8 +855,9 @@ function EncounterGenerator() {
                 >
                   <Trash className="w-4 h-4" />
                 </Button>
-              </div>
-            </div>
+              </>
+            }
+          >
             <EncounterDetails
               encounter={enc as GeneratedEncounter}
               onMonsterArt={(index) =>
@@ -788,7 +881,7 @@ function EncounterGenerator() {
                   : null
               }
             />
-          </div>
+          </CollapsibleItemCard>
         ))}
       </div>
     </div>
@@ -1056,87 +1149,6 @@ function MagicItemGenerator() {
 
 const HOOK_COLLAPSE_STORAGE_KEY = "realms:hook-library:collapsed";
 
-function readHookCollapsed(id: string): boolean {
-  try {
-    const raw = localStorage.getItem(HOOK_COLLAPSE_STORAGE_KEY);
-    if (!raw) return false;
-    const map = JSON.parse(raw) as Record<string, boolean>;
-    return !!map[id];
-  } catch {
-    return false;
-  }
-}
-
-function writeHookCollapsed(id: string, collapsed: boolean) {
-  try {
-    const raw = localStorage.getItem(HOOK_COLLAPSE_STORAGE_KEY);
-    const map = raw ? (JSON.parse(raw) as Record<string, boolean>) : {};
-    if (collapsed) {
-      map[id] = true;
-    } else {
-      delete map[id];
-    }
-    localStorage.setItem(HOOK_COLLAPSE_STORAGE_KEY, JSON.stringify(map));
-  } catch {
-    // Ignore storage errors (e.g. disabled localStorage); collapse stays in-memory.
-  }
-}
-
-function HookLibraryCard({
-  hook,
-  onDelete,
-}: {
-  hook: AdventureHook;
-  onDelete: () => void;
-}) {
-  const [collapsed, setCollapsed] = useState(() => readHookCollapsed(hook.id));
-
-  useEffect(() => {
-    writeHookCollapsed(hook.id, collapsed);
-  }, [hook.id, collapsed]);
-
-  return (
-    <div className="bg-card border border-border rounded-xl p-4 shadow-sm space-y-2">
-      <div className="flex items-start justify-between gap-2">
-        <button
-          type="button"
-          className="flex items-start gap-2 text-left min-w-0 flex-1 hover:text-foreground"
-          onClick={() => setCollapsed((c) => !c)}
-          aria-expanded={!collapsed}
-        >
-          {collapsed ? (
-            <ChevronRight className="w-5 h-5 mt-0.5 shrink-0 text-muted-foreground" />
-          ) : (
-            <ChevronDown className="w-5 h-5 mt-0.5 shrink-0 text-muted-foreground" />
-          )}
-          <h3 className="font-serif font-bold truncate">{hook.title}</h3>
-        </button>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="w-8 h-8 text-muted-foreground hover:text-destructive shrink-0"
-          onClick={onDelete}
-        >
-          <Trash className="w-4 h-4" />
-        </Button>
-      </div>
-      <div className={collapsed ? "hidden" : "space-y-2"}>
-        <p className="text-sm">{hook.premise}</p>
-        {hook.keyNpcs.length > 0 && (
-          <p className="text-sm">
-            <span className="font-semibold">Key NPCs: </span>
-            {hook.keyNpcs.join(", ")}
-          </p>
-        )}
-        <p className="text-sm text-muted-foreground">
-          <span className="font-semibold">If ignored: </span>
-          {hook.consequence}
-        </p>
-      </div>
-    </div>
-  );
-}
-
 function HookBoard() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -1153,6 +1165,10 @@ function HookBoard() {
 
   const invalidate = () =>
     queryClient.invalidateQueries({ queryKey: getListLibraryHooksQueryKey() });
+  const { isCollapsed, toggle, setAll } = useCollapseState(
+    HOOK_COLLAPSE_STORAGE_KEY,
+  );
+  const hookIds = hooks?.map((h) => h.id) ?? [];
 
   const applyPreset = (v: HookPreset) => setTheme(v.theme);
   const handleRandom = () => applyPreset(randomItem(HOOK_PRESETS).roll());
@@ -1259,22 +1275,52 @@ function HookBoard() {
       )}
 
       <div className="space-y-3">
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Saved Hooks
-        </h3>
+        <LibraryHeader
+          title="Saved Hooks"
+          ids={hookIds}
+          isCollapsed={isCollapsed}
+          setAll={setAll}
+        />
         {hooks?.length === 0 && (
           <p className="text-sm text-muted-foreground text-center py-6">
             No saved hooks yet.
           </p>
         )}
         {hooks?.map((hook) => (
-          <HookLibraryCard
+          <CollapsibleItemCard
             key={hook.id}
-            hook={hook}
-            onDelete={() =>
-              remove.mutate({ hookId: hook.id }, { onSuccess: invalidate })
+            collapsed={isCollapsed(hook.id)}
+            onToggle={() => toggle(hook.id)}
+            className="bg-card border border-border rounded-xl p-4 shadow-sm space-y-2"
+            bodyClassName="space-y-2"
+            title={
+              <h3 className="font-serif font-bold truncate">{hook.title}</h3>
             }
-          />
+            action={
+              <Button
+                variant="ghost"
+                size="icon"
+                className="w-8 h-8 text-muted-foreground hover:text-destructive"
+                onClick={() =>
+                  remove.mutate({ hookId: hook.id }, { onSuccess: invalidate })
+                }
+              >
+                <Trash className="w-4 h-4" />
+              </Button>
+            }
+          >
+            <p className="text-sm">{hook.premise}</p>
+            {hook.keyNpcs.length > 0 && (
+              <p className="text-sm">
+                <span className="font-semibold">Key NPCs: </span>
+                {hook.keyNpcs.join(", ")}
+              </p>
+            )}
+            <p className="text-sm text-muted-foreground">
+              <span className="font-semibold">If ignored: </span>
+              {hook.consequence}
+            </p>
+          </CollapsibleItemCard>
         ))}
       </div>
     </div>
@@ -1301,6 +1347,10 @@ function SettlementGenerator() {
     queryClient.invalidateQueries({
       queryKey: getListLibrarySettlementsQueryKey(),
     });
+  const { isCollapsed, toggle, setAll } = useCollapseState(
+    SETTLEMENT_COLLAPSE_STORAGE_KEY,
+  );
+  const settlementIds = settlements?.map((s) => s.id) ?? [];
 
   const applyPreset = (v: SettlementPreset) => {
     setDescription(v.description);
@@ -1424,25 +1474,52 @@ function SettlementGenerator() {
       )}
 
       <div className="space-y-3">
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Settlement Library
-        </h3>
+        <LibraryHeader
+          title="Settlement Library"
+          ids={settlementIds}
+          isCollapsed={isCollapsed}
+          setAll={setAll}
+        />
         {settlements?.length === 0 && (
           <p className="text-sm text-muted-foreground text-center py-6">
             No saved settlements yet.
           </p>
         )}
         {settlements?.map((settlement) => (
-          <LibrarySettlementCard
+          <CollapsibleItemCard
             key={settlement.id}
-            settlement={settlement}
-            onDelete={() =>
-              remove.mutate(
-                { settlementId: settlement.id },
-                { onSuccess: invalidate },
-              )
+            collapsed={isCollapsed(settlement.id)}
+            onToggle={() => toggle(settlement.id)}
+            title={
+              <h3 className="font-serif font-bold text-lg">
+                {settlement.name}{" "}
+                <span className="text-sm font-normal text-muted-foreground capitalize">
+                  ({settlement.size})
+                </span>
+              </h3>
             }
-          />
+            action={
+              <Button
+                variant="ghost"
+                size="icon"
+                className="w-8 h-8 text-muted-foreground hover:text-destructive"
+                onClick={() =>
+                  remove.mutate(
+                    { settlementId: settlement.id },
+                    { onSuccess: invalidate },
+                  )
+                }
+              >
+                <Trash className="w-4 h-4" />
+              </Button>
+            }
+          >
+            <LibrarySettlementDetails
+              settlement={settlement as GeneratedSettlement}
+              settlementId={settlement.id}
+            />
+            <SettlementArt settlement={settlement} />
+          </CollapsibleItemCard>
         ))}
       </div>
     </div>
@@ -1450,90 +1527,6 @@ function SettlementGenerator() {
 }
 
 const SETTLEMENT_COLLAPSE_STORAGE_KEY = "realms:settlement-library:collapsed";
-
-function readSettlementCollapsed(id: string): boolean {
-  try {
-    const raw = localStorage.getItem(SETTLEMENT_COLLAPSE_STORAGE_KEY);
-    if (!raw) return false;
-    const map = JSON.parse(raw) as Record<string, boolean>;
-    return !!map[id];
-  } catch {
-    return false;
-  }
-}
-
-function writeSettlementCollapsed(id: string, collapsed: boolean) {
-  try {
-    const raw = localStorage.getItem(SETTLEMENT_COLLAPSE_STORAGE_KEY);
-    const map = raw ? (JSON.parse(raw) as Record<string, boolean>) : {};
-    if (collapsed) {
-      map[id] = true;
-    } else {
-      delete map[id];
-    }
-    localStorage.setItem(SETTLEMENT_COLLAPSE_STORAGE_KEY, JSON.stringify(map));
-  } catch {
-    // Ignore storage errors (e.g. disabled localStorage); collapse stays in-memory.
-  }
-}
-
-function LibrarySettlementCard({
-  settlement,
-  onDelete,
-}: {
-  settlement: Settlement;
-  onDelete: () => void;
-}) {
-  const [collapsed, setCollapsed] = useState(() =>
-    readSettlementCollapsed(settlement.id),
-  );
-
-  useEffect(() => {
-    writeSettlementCollapsed(settlement.id, collapsed);
-  }, [settlement.id, collapsed]);
-
-  return (
-    <div className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-4">
-      <div className="flex items-start justify-between gap-2">
-        <button
-          type="button"
-          className="flex items-start gap-2 text-left min-w-0 flex-1 hover:text-foreground"
-          onClick={() => setCollapsed((c) => !c)}
-          aria-expanded={!collapsed}
-        >
-          {collapsed ? (
-            <ChevronRight className="w-5 h-5 mt-0.5 shrink-0 text-muted-foreground" />
-          ) : (
-            <ChevronDown className="w-5 h-5 mt-0.5 shrink-0 text-muted-foreground" />
-          )}
-          <h3 className="font-serif font-bold text-lg">
-            {settlement.name}{" "}
-            <span className="text-sm font-normal text-muted-foreground capitalize">
-              ({settlement.size})
-            </span>
-          </h3>
-        </button>
-        <div className="flex items-center gap-2 shrink-0">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="w-8 h-8 text-muted-foreground hover:text-destructive"
-            onClick={onDelete}
-          >
-            <Trash className="w-4 h-4" />
-          </Button>
-        </div>
-      </div>
-      <div className={collapsed ? "hidden" : "space-y-4"}>
-        <LibrarySettlementDetails
-          settlement={settlement as GeneratedSettlement}
-          settlementId={settlement.id}
-        />
-        <SettlementArt settlement={settlement} />
-      </div>
-    </div>
-  );
-}
 
 function LibrarySettlementDetails({
   settlement,
@@ -1922,6 +1915,10 @@ function MapGenerator() {
 
   const invalidate = () =>
     queryClient.invalidateQueries({ queryKey: getListLibraryMapsQueryKey() });
+  const { isCollapsed, toggle, setAll } = useCollapseState(
+    "realms:map-library:collapsed",
+  );
+  const mapIds = maps?.map((m) => m.id) ?? [];
 
   const applyPreset = (v: MapPreset) => {
     setDescription(v.description);
@@ -2049,48 +2046,67 @@ function MapGenerator() {
       </div>
 
       <div className="space-y-3">
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Map Library
-        </h3>
+        <LibraryHeader
+          title="Map Library"
+          ids={mapIds}
+          isCollapsed={isCollapsed}
+          setAll={setAll}
+        />
         {maps?.length === 0 && (
           <p className="text-sm text-muted-foreground text-center py-6">
             No saved maps yet.
           </p>
         )}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {maps?.map((map) => (
-            <div
-              key={map.id}
-              className="bg-card border border-border rounded-xl overflow-hidden shadow-sm"
-            >
-              {map.backgroundUrl ? (
-                <AssetImage
-                  src={map.backgroundUrl}
-                  alt={map.name}
-                  className="w-full aspect-video object-cover bg-muted"
-                />
-              ) : (
-                <div className="w-full aspect-video bg-muted flex items-center justify-center">
-                  <MapIcon className="w-8 h-8 text-muted-foreground" />
+          {maps?.map((map) => {
+            const collapsed = isCollapsed(map.id);
+            return (
+              <div
+                key={map.id}
+                className="bg-card border border-border rounded-xl overflow-hidden shadow-sm"
+              >
+                {!collapsed &&
+                  (map.backgroundUrl ? (
+                    <AssetImage
+                      src={map.backgroundUrl}
+                      alt={map.name}
+                      className="w-full aspect-video object-cover bg-muted"
+                    />
+                  ) : (
+                    <div className="w-full aspect-video bg-muted flex items-center justify-center">
+                      <MapIcon className="w-8 h-8 text-muted-foreground" />
+                    </div>
+                  ))}
+                <div className="p-3 flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    className="flex items-center gap-2 text-left min-w-0 flex-1 hover:text-foreground"
+                    onClick={() => toggle(map.id)}
+                    aria-expanded={!collapsed}
+                  >
+                    {collapsed ? (
+                      <ChevronRight className="w-5 h-5 shrink-0 text-muted-foreground" />
+                    ) : (
+                      <ChevronDown className="w-5 h-5 shrink-0 text-muted-foreground" />
+                    )}
+                    <span className="font-serif font-semibold truncate">
+                      {map.name}
+                    </span>
+                  </button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="w-8 h-8 text-muted-foreground hover:text-destructive shrink-0"
+                    onClick={() =>
+                      remove.mutate({ mapId: map.id }, { onSuccess: invalidate })
+                    }
+                  >
+                    <Trash className="w-4 h-4" />
+                  </Button>
                 </div>
-              )}
-              <div className="p-3 flex items-center justify-between gap-2">
-                <span className="font-serif font-semibold truncate">
-                  {map.name}
-                </span>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="w-8 h-8 text-muted-foreground hover:text-destructive shrink-0"
-                  onClick={() =>
-                    remove.mutate({ mapId: map.id }, { onSuccess: invalidate })
-                  }
-                >
-                  <Trash className="w-4 h-4" />
-                </Button>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>
@@ -2186,6 +2202,10 @@ function TreasureGenerator() {
     queryClient.invalidateQueries({
       queryKey: getListLibraryTreasuresQueryKey(),
     });
+  const { isCollapsed, toggle, setAll } = useCollapseState(
+    "realms:treasure-library:collapsed",
+  );
+  const treasureIds = treasures?.map((t) => t.id) ?? [];
 
   const applyPreset = (v: TreasurePreset) => {
     setTier(v.tier);
@@ -2332,30 +2352,35 @@ function TreasureGenerator() {
       )}
 
       <div className="space-y-3">
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Treasure Library
-        </h3>
+        <LibraryHeader
+          title="Treasure Library"
+          ids={treasureIds}
+          isCollapsed={isCollapsed}
+          setAll={setAll}
+        />
         {treasures?.length === 0 && (
           <p className="text-sm text-muted-foreground text-center py-6">
             No saved treasure hoards yet.
           </p>
         )}
         {treasures?.map((treasure) => (
-          <div
+          <CollapsibleItemCard
             key={treasure.id}
-            className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-4"
-          >
-            <div className="flex items-start justify-between gap-2">
+            collapsed={isCollapsed(treasure.id)}
+            onToggle={() => toggle(treasure.id)}
+            title={
               <h3 className="font-serif font-bold text-lg">
                 {treasure.name}{" "}
                 <span className="text-sm font-normal text-muted-foreground">
                   (CR {treasure.tier})
                 </span>
               </h3>
+            }
+            action={
               <Button
                 variant="ghost"
                 size="icon"
-                className="w-8 h-8 text-muted-foreground hover:text-destructive shrink-0"
+                className="w-8 h-8 text-muted-foreground hover:text-destructive"
                 onClick={() =>
                   remove.mutate(
                     { treasureId: treasure.id },
@@ -2365,9 +2390,10 @@ function TreasureGenerator() {
               >
                 <Trash className="w-4 h-4" />
               </Button>
-            </div>
+            }
+          >
             <TreasureDetails treasure={treasure as GeneratedTreasure} />
-          </div>
+          </CollapsibleItemCard>
         ))}
       </div>
     </div>
@@ -2421,6 +2447,10 @@ function TrapGenerator() {
 
   const invalidate = () =>
     queryClient.invalidateQueries({ queryKey: getListLibraryTrapsQueryKey() });
+  const { isCollapsed, toggle, setAll } = useCollapseState(
+    "realms:trap-library:collapsed",
+  );
+  const trapIds = traps?.map((t) => t.id) ?? [];
 
   const applyPreset = (v: TrapPreset) => {
     setPrompt(v.prompt);
@@ -2563,34 +2593,38 @@ function TrapGenerator() {
       )}
 
       <div className="space-y-3">
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Trap Library
-        </h3>
+        <LibraryHeader
+          title="Trap Library"
+          ids={trapIds}
+          isCollapsed={isCollapsed}
+          setAll={setAll}
+        />
         {traps?.length === 0 && (
           <p className="text-sm text-muted-foreground text-center py-6">
             No saved traps yet.
           </p>
         )}
         {traps?.map((trap) => (
-          <div
+          <CollapsibleItemCard
             key={trap.id}
-            className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-4"
-          >
-            <div className="flex items-start justify-between gap-2">
-              <h3 className="font-serif font-bold text-lg">{trap.name}</h3>
+            collapsed={isCollapsed(trap.id)}
+            onToggle={() => toggle(trap.id)}
+            title={<h3 className="font-serif font-bold text-lg">{trap.name}</h3>}
+            action={
               <Button
                 variant="ghost"
                 size="icon"
-                className="w-8 h-8 text-muted-foreground hover:text-destructive shrink-0"
+                className="w-8 h-8 text-muted-foreground hover:text-destructive"
                 onClick={() =>
                   remove.mutate({ trapId: trap.id }, { onSuccess: invalidate })
                 }
               >
                 <Trash className="w-4 h-4" />
               </Button>
-            </div>
+            }
+          >
             <TrapDetails trap={trap as GeneratedTrap} />
-          </div>
+          </CollapsibleItemCard>
         ))}
       </div>
     </div>
@@ -2658,6 +2692,10 @@ function TableGenerator() {
 
   const invalidate = () =>
     queryClient.invalidateQueries({ queryKey: getListLibraryTablesQueryKey() });
+  const { isCollapsed, toggle, setAll } = useCollapseState(
+    "realms:table-library:collapsed",
+  );
+  const tableIds = tables?.map((t) => t.id) ?? [];
 
   const applyPreset = (v: TablePreset) => {
     setRegion(v.region);
@@ -2804,25 +2842,28 @@ function TableGenerator() {
       )}
 
       <div className="space-y-3">
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Table Library
-        </h3>
+        <LibraryHeader
+          title="Table Library"
+          ids={tableIds}
+          isCollapsed={isCollapsed}
+          setAll={setAll}
+        />
         {tables?.length === 0 && (
           <p className="text-sm text-muted-foreground text-center py-6">
             No saved tables yet.
           </p>
         )}
         {tables?.map((table) => (
-          <div
+          <CollapsibleItemCard
             key={table.id}
-            className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-4"
-          >
-            <div className="flex items-start justify-between gap-2">
-              <h3 className="font-serif font-bold text-lg">{table.name}</h3>
+            collapsed={isCollapsed(table.id)}
+            onToggle={() => toggle(table.id)}
+            title={<h3 className="font-serif font-bold text-lg">{table.name}</h3>}
+            action={
               <Button
                 variant="ghost"
                 size="icon"
-                className="w-8 h-8 text-muted-foreground hover:text-destructive shrink-0"
+                className="w-8 h-8 text-muted-foreground hover:text-destructive"
                 onClick={() =>
                   remove.mutate(
                     { tableId: table.id },
@@ -2832,9 +2873,10 @@ function TableGenerator() {
               >
                 <Trash className="w-4 h-4" />
               </Button>
-            </div>
+            }
+          >
             <TableDetails table={table as GeneratedTable} />
-          </div>
+          </CollapsibleItemCard>
         ))}
       </div>
     </div>
@@ -2903,6 +2945,10 @@ function QuestGenerator() {
 
   const invalidate = () =>
     queryClient.invalidateQueries({ queryKey: getListLibraryQuestsQueryKey() });
+  const { isCollapsed, toggle, setAll } = useCollapseState(
+    "realms:quest-library:collapsed",
+  );
+  const questIds = quests?.map((q) => q.id) ?? [];
 
   const applyPreset = (v: QuestPreset) => {
     setPremise(v.premise);
@@ -3034,25 +3080,30 @@ function QuestGenerator() {
       )}
 
       <div className="space-y-3">
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Quest Library
-        </h3>
+        <LibraryHeader
+          title="Quest Library"
+          ids={questIds}
+          isCollapsed={isCollapsed}
+          setAll={setAll}
+        />
         {quests?.length === 0 && (
           <p className="text-sm text-muted-foreground text-center py-6">
             No saved quests yet.
           </p>
         )}
         {quests?.map((quest) => (
-          <div
+          <CollapsibleItemCard
             key={quest.id}
-            className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-4"
-          >
-            <div className="flex items-start justify-between gap-2">
+            collapsed={isCollapsed(quest.id)}
+            onToggle={() => toggle(quest.id)}
+            title={
               <h3 className="font-serif font-bold text-lg">{quest.title}</h3>
+            }
+            action={
               <Button
                 variant="ghost"
                 size="icon"
-                className="w-8 h-8 text-muted-foreground hover:text-destructive shrink-0"
+                className="w-8 h-8 text-muted-foreground hover:text-destructive"
                 onClick={() =>
                   remove.mutate(
                     { questId: quest.id },
@@ -3062,9 +3113,10 @@ function QuestGenerator() {
               >
                 <Trash className="w-4 h-4" />
               </Button>
-            </div>
+            }
+          >
             <QuestDetails quest={quest as GeneratedQuest} />
-          </div>
+          </CollapsibleItemCard>
         ))}
       </div>
     </div>
@@ -3159,6 +3211,10 @@ function PuzzleGenerator() {
     queryClient.invalidateQueries({
       queryKey: getListLibraryPuzzlesQueryKey(),
     });
+  const { isCollapsed, toggle, setAll } = useCollapseState(
+    "realms:puzzle-library:collapsed",
+  );
+  const puzzleIds = puzzles?.map((p) => p.id) ?? [];
 
   const applyPreset = (v: PuzzlePreset) => {
     setPrompt(v.prompt);
@@ -3308,25 +3364,30 @@ function PuzzleGenerator() {
       )}
 
       <div className="space-y-3">
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Puzzle Library
-        </h3>
+        <LibraryHeader
+          title="Puzzle Library"
+          ids={puzzleIds}
+          isCollapsed={isCollapsed}
+          setAll={setAll}
+        />
         {puzzles?.length === 0 && (
           <p className="text-sm text-muted-foreground text-center py-6">
             No saved puzzles yet.
           </p>
         )}
         {puzzles?.map((puzzle) => (
-          <div
+          <CollapsibleItemCard
             key={puzzle.id}
-            className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-4"
-          >
-            <div className="flex items-start justify-between gap-2">
+            collapsed={isCollapsed(puzzle.id)}
+            onToggle={() => toggle(puzzle.id)}
+            title={
               <h3 className="font-serif font-bold text-lg">{puzzle.name}</h3>
+            }
+            action={
               <Button
                 variant="ghost"
                 size="icon"
-                className="w-8 h-8 text-muted-foreground hover:text-destructive shrink-0"
+                className="w-8 h-8 text-muted-foreground hover:text-destructive"
                 onClick={() =>
                   remove.mutate(
                     { puzzleId: puzzle.id },
@@ -3336,9 +3397,10 @@ function PuzzleGenerator() {
               >
                 <Trash className="w-4 h-4" />
               </Button>
-            </div>
+            }
+          >
             <PuzzleDetails puzzle={puzzle as GeneratedPuzzle} />
-          </div>
+          </CollapsibleItemCard>
         ))}
       </div>
     </div>
