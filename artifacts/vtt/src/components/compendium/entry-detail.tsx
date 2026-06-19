@@ -1,7 +1,9 @@
+import { useState } from "react";
 import type { CompendiumEntry } from "@workspace/api-client-react";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { ArtThumb } from "@/components/art-thumb";
+import { PortraitLightbox } from "@/components/portrait-lightbox";
 
 type Data = Record<string, unknown>;
 
@@ -341,6 +343,9 @@ export function EntryDetail({
   };
 }) {
   const data = (entry.data ?? {}) as Data;
+  const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(
+    null,
+  );
   let body: React.ReactNode;
   if (entry.category === "spells") body = <SpellDetail data={data} />;
   else if (entry.category === "monsters") body = <MonsterDetail data={data} />;
@@ -386,6 +391,15 @@ export function EntryDetail({
             pending={art.pending}
             onGenerate={art.onGenerate}
             label="art"
+            onView={
+              art.url
+                ? () =>
+                    setLightbox({
+                      src: art.url as string,
+                      alt: `${entry.name} art`,
+                    })
+                : undefined
+            }
           />
           <p className="text-xs text-muted-foreground">
             {entry.source === "homebrew"
@@ -395,6 +409,14 @@ export function EntryDetail({
         </div>
       )}
       {body}
+      <PortraitLightbox
+        open={lightbox !== null}
+        onOpenChange={(o) => {
+          if (!o) setLightbox(null);
+        }}
+        src={lightbox?.src}
+        alt={lightbox?.alt ?? ""}
+      />
     </div>
   );
 }

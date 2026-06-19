@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { useGetSession, useListMessages, useListSessionMembers, useListInitiative, useListSessionCharacters, useCreateMessage, useRollDice, useAddInitiativeEntry, useAdvanceInitiative, useUpdateInitiativeEntry, useDeleteInitiativeEntry, useSaveNpc, getGetSessionQueryKey, getListMessagesQueryKey, getListSessionMembersQueryKey, getListInitiativeQueryKey, getListSessionCharactersQueryKey, getListNpcsQueryKey } from "@workspace/api-client-react";
 import { useSessionSocket, type NpcSuggestion, type SettlementImageReveal } from "@/hooks/use-socket";
 import { AssetImage } from "@/components/asset-image";
+import { PortraitLightbox } from "@/components/portrait-lightbox";
 import { MapBoard } from "@/components/map/map-board";
 import { AiToolsPanel } from "@/components/ai/ai-tools-panel";
 import { DiceTray3D } from "@/components/dice/dice-tray-3d";
@@ -457,22 +458,14 @@ export function SessionRoomPage({ id }: { id: string }) {
         </div>
       )}
 
-      {revealedImage && (
-        <Dialog open onOpenChange={(open) => { if (!open) setRevealedImage(null); }}>
-          <DialogContent className="sm:max-w-2xl p-0 overflow-hidden">
-            <DialogHeader className="p-4 pb-2">
-              <DialogTitle className="font-serif">{revealedImage.name}</DialogTitle>
-            </DialogHeader>
-            <div className="px-4 pb-4">
-              <AssetImage
-                src={revealedImage.imageUrl}
-                alt={revealedImage.name}
-                className="w-full rounded-lg object-cover max-h-[70vh]"
-              />
-            </div>
-          </DialogContent>
-        </Dialog>
-      )}
+      <PortraitLightbox
+        open={revealedImage !== null}
+        onOpenChange={(open) => {
+          if (!open) setRevealedImage(null);
+        }}
+        src={revealedImage?.imageUrl}
+        alt={revealedImage?.name ?? ""}
+      />
     </div>
   );
 }

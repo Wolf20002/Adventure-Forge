@@ -303,6 +303,9 @@ function NpcGenerator() {
   const [tone, setTone] = useState("");
   const [draft, setDraft] = useState<GeneratedNpc | null>(null);
   const [includeHomebrew, setHomebrew] = useHomebrewPref();
+  const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(
+    null,
+  );
 
   const invalidate = () =>
     queryClient.invalidateQueries({ queryKey: getListLibraryNpcsQueryKey() });
@@ -474,6 +477,15 @@ function NpcGenerator() {
                 pending={draftArt.isPending}
                 onGenerate={handleDraftPortrait}
                 label="portrait"
+                onView={
+                  draft.portraitUrl
+                    ? () =>
+                        setLightbox({
+                          src: draft.portraitUrl as string,
+                          alt: `${draft.name} portrait`,
+                        })
+                    : undefined
+                }
               />
               <NpcDetails npc={draft} />
             </div>
@@ -590,11 +602,29 @@ function NpcGenerator() {
                 )
               }
               label="portrait"
+              onView={
+                npc.portraitUrl
+                  ? () =>
+                      setLightbox({
+                        src: npc.portraitUrl as string,
+                        alt: `${npc.name} portrait`,
+                      })
+                  : undefined
+              }
             />
             <NpcDetails npc={npc as GeneratedNpc} source={npc.source} />
           </CollapsibleItemCard>
         ))}
       </div>
+
+      <PortraitLightbox
+        open={lightbox !== null}
+        onOpenChange={(o) => {
+          if (!o) setLightbox(null);
+        }}
+        src={lightbox?.src}
+        alt={lightbox?.alt ?? ""}
+      />
     </div>
   );
 }
@@ -1734,6 +1764,9 @@ function MapGenerator() {
   const [level, setLevel] = useState("3");
   const [size, setSize] = useState<"small" | "medium" | "large">("medium");
   const [environment, setEnvironment] = useState("");
+  const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(
+    null,
+  );
 
   const invalidate = () =>
     queryClient.invalidateQueries({ queryKey: getListLibraryMapsQueryKey() });
@@ -1903,11 +1936,23 @@ function MapGenerator() {
               >
                 {!collapsed &&
                   (map.backgroundUrl ? (
-                    <AssetImage
-                      src={map.backgroundUrl}
-                      alt={map.name}
-                      className="w-full aspect-video object-cover bg-muted"
-                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLightbox({
+                          src: map.backgroundUrl as string,
+                          alt: map.name,
+                        })
+                      }
+                      className="block w-full focus:outline-none focus:ring-2 focus:ring-ring focus:ring-inset"
+                      aria-label={`View ${map.name} full size`}
+                    >
+                      <AssetImage
+                        src={map.backgroundUrl}
+                        alt={map.name}
+                        className="w-full aspect-video object-cover bg-muted transition-transform hover:scale-105"
+                      />
+                    </button>
                   ) : (
                     <div className="w-full aspect-video bg-muted flex items-center justify-center">
                       <MapIcon className="w-8 h-8 text-muted-foreground" />
@@ -1945,6 +1990,15 @@ function MapGenerator() {
           })}
         </div>
       </div>
+
+      <PortraitLightbox
+        open={lightbox !== null}
+        onOpenChange={(o) => {
+          if (!o) setLightbox(null);
+        }}
+        src={lightbox?.src}
+        alt={lightbox?.alt ?? ""}
+      />
     </div>
   );
 }

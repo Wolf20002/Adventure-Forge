@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { Plus, Users, ChevronRight, Trash2 } from "lucide-react";
+import { Plus, Users, ChevronRight, Trash2, Maximize2 } from "lucide-react";
 import { D20Icon } from "@/components/icons/d20-icon";
 import { format } from "date-fns";
 
@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useGetDashboard, useCreateSession, useJoinSession, useDeleteSession, getGetDashboardQueryKey } from "@workspace/api-client-react";
 import { AssetImage } from "@/components/asset-image";
+import { PortraitLightbox } from "@/components/portrait-lightbox";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 
@@ -34,6 +35,7 @@ export function AppPortal() {
   const [isJoinOpen, setIsJoinOpen] = useState(false);
 
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
+  const [viewerPortrait, setViewerPortrait] = useState<{ url: string; name: string } | null>(null);
 
   const handleCreate = async () => {
     if (!createName) return;
@@ -260,15 +262,29 @@ export function AppPortal() {
                 <Link key={char.id} href={`/characters/${char.id}`}>
                   <Card className="hover-elevate cursor-pointer transition-colors hover:border-primary/50 group h-full flex flex-col">
                     <CardHeader className="flex flex-row items-center gap-4 space-y-0">
-                      <div className="w-12 h-12 rounded-full bg-muted overflow-hidden flex-shrink-0 border border-border">
-                        {char.portraitUrl ? (
+                      {char.portraitUrl ? (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            setViewerPortrait({ url: char.portraitUrl!, name: char.name });
+                          }}
+                          title="View portrait"
+                          className="group/portrait w-12 h-12 rounded-full bg-muted overflow-hidden flex-shrink-0 border border-border relative"
+                        >
                           <AssetImage src={char.portraitUrl} alt={char.name} className="w-full h-full object-cover" />
-                        ) : (
+                          <div className="absolute inset-0 bg-black/50 opacity-0 group-hover/portrait:opacity-100 transition-opacity flex items-center justify-center">
+                            <Maximize2 className="w-4 h-4 text-white" />
+                          </div>
+                        </button>
+                      ) : (
+                        <div className="w-12 h-12 rounded-full bg-muted overflow-hidden flex-shrink-0 border border-border">
                           <div className="w-full h-full flex items-center justify-center bg-primary/10 text-primary font-bold">
                             {char.name.charAt(0)}
                           </div>
-                        )}
-                      </div>
+                        </div>
+                      )}
                       <div className="flex-1 min-w-0">
                         <CardTitle className="truncate group-hover:text-primary transition-colors">{char.name}</CardTitle>
                         <CardDescription className="truncate">Lvl {char.level} {char.race} {char.className}</CardDescription>
@@ -317,6 +333,15 @@ export function AppPortal() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <PortraitLightbox
+        open={!!viewerPortrait}
+        onOpenChange={(open) => {
+          if (!open) setViewerPortrait(null);
+        }}
+        src={viewerPortrait?.url}
+        alt={viewerPortrait?.name ?? "Character portrait"}
+      />
     </div>
   );
 }

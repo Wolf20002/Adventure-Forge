@@ -1077,6 +1077,9 @@ function MonsterStatCard({
   artPending?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(
+    null,
+  );
   const sb = monster.statBlock;
   return (
     <div className="bg-muted/30 border border-border rounded-lg overflow-hidden">
@@ -1104,6 +1107,15 @@ function MonsterStatCard({
             pending={!!artPending}
             onGenerate={onGenerateArt}
             label="token"
+            onView={
+              monster.artUrl
+                ? () =>
+                    setLightbox({
+                      src: monster.artUrl as string,
+                      alt: `${monster.name} token art`,
+                    })
+                : undefined
+            }
           />
           <p className="text-xs text-muted-foreground">
             Token art is placed on the map when this monster is dropped onto the
@@ -1215,6 +1227,14 @@ function MonsterStatCard({
           )}
         </div>
       )}
+      <PortraitLightbox
+        open={lightbox !== null}
+        onOpenChange={(o) => {
+          if (!o) setLightbox(null);
+        }}
+        src={lightbox?.src}
+        alt={lightbox?.alt ?? ""}
+      />
     </div>
   );
 }
@@ -1690,6 +1710,9 @@ function LibrarySettlementArtSection({ sessionId }: { sessionId: string }) {
   const { data: librarySettlements } = useListLibrarySettlements();
   const loadMap = useLoadLibraryMapToSession();
   const revealImage = useRevealSettlementImage();
+  const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(
+    null,
+  );
 
   const withArt = (librarySettlements ?? []).filter(
     (s: Settlement) => s.mapId || s.townImageUrl,
@@ -1784,23 +1807,55 @@ function LibrarySettlementArtSection({ sessionId }: { sessionId: string }) {
           {(settlement.mapPreviewUrl || settlement.townImageUrl) && (
             <div className="flex gap-2 flex-wrap">
               {settlement.mapPreviewUrl && (
-                <AssetImage
-                  src={settlement.mapPreviewUrl}
-                  alt="Map preview"
-                  className="w-24 h-16 object-cover rounded-md border border-border"
-                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLightbox({
+                      src: settlement.mapPreviewUrl as string,
+                      alt: `${settlement.name} map preview`,
+                    })
+                  }
+                  className="overflow-hidden rounded-md border border-border focus:outline-none focus:ring-2 focus:ring-ring"
+                  aria-label={`View ${settlement.name} map preview full size`}
+                >
+                  <AssetImage
+                    src={settlement.mapPreviewUrl}
+                    alt="Map preview"
+                    className="w-24 h-16 object-cover transition-transform hover:scale-105"
+                  />
+                </button>
               )}
               {settlement.townImageUrl && (
-                <AssetImage
-                  src={settlement.townImageUrl}
-                  alt="Town illustration"
-                  className="w-24 h-16 object-cover rounded-md border border-border"
-                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLightbox({
+                      src: settlement.townImageUrl as string,
+                      alt: `${settlement.name} town illustration`,
+                    })
+                  }
+                  className="overflow-hidden rounded-md border border-border focus:outline-none focus:ring-2 focus:ring-ring"
+                  aria-label={`View ${settlement.name} town illustration full size`}
+                >
+                  <AssetImage
+                    src={settlement.townImageUrl}
+                    alt="Town illustration"
+                    className="w-24 h-16 object-cover transition-transform hover:scale-105"
+                  />
+                </button>
               )}
             </div>
           )}
         </div>
       ))}
+      <PortraitLightbox
+        open={lightbox !== null}
+        onOpenChange={(o) => {
+          if (!o) setLightbox(null);
+        }}
+        src={lightbox?.src}
+        alt={lightbox?.alt ?? ""}
+      />
     </div>
   );
 }
