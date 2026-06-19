@@ -83,14 +83,18 @@ export function AbilityScoresStep({
     onMethodChange(m);
   };
 
-  // For standard array: which value is assigned to each ability.
-  const usedCounts: Record<number, number> = {};
-  for (const k of ABILITY_KEYS) {
-    const v = baseScores[k];
-    usedCounts[v] = (usedCounts[v] ?? 0) + 1;
-  }
-  const arrayCounts: Record<number, number> = {};
-  for (const v of STANDARD_ARRAY) arrayCounts[v] = (arrayCounts[v] ?? 0) + 1;
+  // For standard array: selecting a value swaps it with whichever ability
+  // currently holds it, so each of 15/14/13/12/10/8 stays used exactly once.
+  const assignStandardArrayValue = (key: AbilityKey, value: number) => {
+    const current = baseScores[key];
+    if (current === value) return;
+    const next = { ...baseScores, [key]: value };
+    const otherKey = ABILITY_KEYS.find(
+      (k) => k !== key && baseScores[k] === value,
+    );
+    if (otherKey) next[otherKey] = current;
+    onScoresChange(next);
+  };
 
   return (
     <div className="space-y-6">
@@ -186,26 +190,19 @@ export function AbilityScoresStep({
               {method === "standard-array" && (
                 <Select
                   value={String(base)}
-                  onValueChange={(v) => setScore(key, parseInt(v))}
+                  onValueChange={(v) =>
+                    assignStandardArrayValue(key, parseInt(v))
+                  }
                 >
                   <SelectTrigger className="w-20">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {Array.from(new Set(STANDARD_ARRAY)).map((v) => {
-                      const available =
-                        (arrayCounts[v] ?? 0) - (usedCounts[v] ?? 0) > 0 ||
-                        base === v;
-                      return (
-                        <SelectItem
-                          key={v}
-                          value={String(v)}
-                          disabled={!available}
-                        >
-                          {v}
-                        </SelectItem>
-                      );
-                    })}
+                    {Array.from(new Set(STANDARD_ARRAY)).map((v) => (
+                      <SelectItem key={v} value={String(v)}>
+                        {v}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               )}
