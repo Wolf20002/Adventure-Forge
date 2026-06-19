@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, and, desc, asc } from "drizzle-orm";
+import { eq, and, desc, asc, isNull } from "drizzle-orm";
 import {
   db,
   npcsTable,
@@ -653,6 +653,16 @@ router.delete(
       res.status(404).json({ error: "Settlement not found" });
       return;
     }
+    // Remove the settlement-only battle map (and, via cascade, its tokens) so
+    // no hidden map can resurface in the Map Library.
+    await db
+      .delete(gameMapsTable)
+      .where(
+        and(
+          eq(gameMapsTable.settlementId, settlement.id),
+          eq(gameMapsTable.ownerUserId, userId),
+        ),
+      );
     await db
       .delete(settlementsTable)
       .where(eq(settlementsTable.id, settlement.id));
@@ -717,6 +727,7 @@ router.post(
           locations: (settlement.locations ?? [])
             .filter((l) => l.name)
             .map((l) => ({ name: l.name, type: l.type })),
+          settlementId: settlement.id,
         },
         req.log,
       );
@@ -811,7 +822,12 @@ router.get("/library/maps", async (req, res): Promise<void> => {
   const maps = await db
     .select()
     .from(gameMapsTable)
-    .where(eq(gameMapsTable.ownerUserId, userId))
+    .where(
+      and(
+        eq(gameMapsTable.ownerUserId, userId),
+        isNull(gameMapsTable.settlementId),
+      ),
+    )
     .orderBy(desc(gameMapsTable.createdAt));
   const result = await Promise.all(
     maps.map(async (map) => {
@@ -834,6 +850,7 @@ async function buildLibraryMap(
     size: string;
     environment?: string;
     locations?: MapPlanLocation[];
+    settlementId?: string;
   },
   log: { error: (obj: unknown, msg?: string) => void },
 ): Promise<{
@@ -944,6 +961,7 @@ async function buildLibraryMap(
     .insert(gameMapsTable)
     .values({
       ownerUserId: userId,
+      settlementId: input.settlementId ?? null,
       name: plan.name || "Generated Map",
       backgroundUrl,
       gridType: "square",

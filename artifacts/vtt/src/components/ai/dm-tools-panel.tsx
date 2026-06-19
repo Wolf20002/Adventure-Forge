@@ -1585,12 +1585,9 @@ function SettlementArt({ settlement }: { settlement: Settlement }) {
         onSuccess: () => {
           toast({
             title: "Battle map generated",
-            description: `Saved to your map library and added to ${settlement.name}.`,
+            description: `Added to ${settlement.name}.`,
           });
           invalidate();
-          queryClient.invalidateQueries({
-            queryKey: getListLibraryMapsQueryKey(),
-          });
         },
         onError: (err) =>
           toast({

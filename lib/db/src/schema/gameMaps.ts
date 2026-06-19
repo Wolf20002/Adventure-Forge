@@ -60,6 +60,9 @@ export const gameMapsTable = pgTable("game_maps", {
   ownerUserId: text("owner_user_id").references(() => usersTable.id, {
     onDelete: "cascade",
   }),
+  // Set when this map was generated for a settlement. Such maps live only under
+  // their settlement and are hidden from the standalone Map Library list.
+  settlementId: text("settlement_id"),
   name: text("name").notNull(),
   backgroundUrl: text("background_url"),
   gridType: text("grid_type").notNull().default("square"),
