@@ -212,7 +212,10 @@ router.get("/compendium/:category", async (req, res): Promise<void> => {
   const result = filterEntries(pool, filters).sort((a, b) =>
     a.name.localeCompare(b.name),
   );
-  res.json(ListCompendiumResponse.parse(result));
+  const offset = q.offset ?? 0;
+  const paged =
+    q.limit !== undefined ? result.slice(offset, offset + q.limit) : result;
+  res.json(ListCompendiumResponse.parse(paged));
 });
 
 router.post("/compendium/:category", async (req, res): Promise<void> => {

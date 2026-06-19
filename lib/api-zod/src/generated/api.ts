@@ -3926,6 +3926,11 @@ export const ListCompendiumParams = zod.object({
   "category": zod.coerce.string()
 })
 
+
+export const listCompendiumQueryOffsetMin = 0;
+
+
+
 export const ListCompendiumQueryParams = zod.object({
   "search": zod.coerce.string().optional(),
   "source": zod.enum(['official', 'srd', 'original', 'homebrew']).optional(),
@@ -3934,7 +3939,9 @@ export const ListCompendiumQueryParams = zod.object({
   "className": zod.coerce.string().optional(),
   "challengeRating": zod.coerce.number().optional(),
   "monsterType": zod.coerce.string().optional(),
-  "rarity": zod.coerce.string().optional()
+  "rarity": zod.coerce.string().optional(),
+  "limit": zod.coerce.number().min(1).optional().describe('Maximum number of entries to return. Omit to return all matching entries.'),
+  "offset": zod.coerce.number().min(listCompendiumQueryOffsetMin).optional().describe('Number of matching entries to skip before returning results.')
 })
 
 export const ListCompendiumResponseItem = zod.object({

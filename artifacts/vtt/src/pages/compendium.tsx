@@ -1,8 +1,8 @@
-import { useMemo, useRef, useState } from "react";
-import { Search, Plus, Upload, Trash2, BookOpen } from "lucide-react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Search, Plus, Upload, Trash2, BookOpen, Loader2 } from "lucide-react";
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  useListCompendium,
+  listCompendium,
   useGetCompendiumFacets,
   useCreateCompendiumEntry,
   useDeleteCompendiumEntry,
@@ -74,6 +74,7 @@ const CATEGORIES: { key: CategoryKey; label: string }[] = [
 ];
 
 const ALL = "__all__";
+const PAGE_SIZE = 60;
 
 function entryKey(e: CompendiumEntry): string {
   return `${e.source}:${e.id}`;
@@ -123,8 +124,43 @@ export function CompendiumPage() {
     return p;
   }, [search, source, category, level, school, className, cr, monsterType, rarity]);
 
-  const { data: entries, isLoading } = useListCompendium(category, params);
+  const {
+    data: pages,
+    isLoading,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteQuery({
+    queryKey: [...getListCompendiumQueryKey(category, params), "infinite"],
+    queryFn: ({ pageParam }) =>
+      listCompendium(category, {
+        ...params,
+        limit: PAGE_SIZE,
+        offset: pageParam,
+      }),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage, allPages) =>
+      lastPage.length < PAGE_SIZE
+        ? undefined
+        : allPages.length * PAGE_SIZE,
+  });
   const { data: facets } = useGetCompendiumFacets(category);
+
+  const loadMoreRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const node = loadMoreRef.current;
+    if (!node || !hasNextPage) return;
+    const observer = new IntersectionObserver(
+      (observed) => {
+        if (observed[0]?.isIntersecting && !isFetchingNextPage) {
+          fetchNextPage();
+        }
+      },
+      { rootMargin: "400px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   const importMutation = useImportCompendium();
   const deleteMutation = useDeleteCompendiumEntry();
@@ -203,7 +239,7 @@ export function CompendiumPage() {
     );
   }
 
-  const list = entries ?? [];
+  const list = useMemo(() => pages?.pages.flat() ?? [], [pages]);
 
   return (
     <div className="p-8 max-w-7xl mx-auto space-y-6 animate-in fade-in duration-500">
@@ -391,7 +427,10 @@ export function CompendiumPage() {
         </div>
       ) : (
         <>
-          <p className="text-sm text-muted-foreground">{list.length} entries</p>
+          <p className="text-sm text-muted-foreground">
+            {list.length}
+            {hasNextPage ? "+" : ""} entries
+          </p>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {list.map((entry) => (
               <Card
@@ -443,6 +482,16 @@ export function CompendiumPage() {
               </Card>
             ))}
           </div>
+          {hasNextPage && (
+            <div
+              ref={loadMoreRef}
+              className="flex justify-center py-8 text-muted-foreground"
+            >
+              {isFetchingNextPage && (
+                <Loader2 className="w-5 h-5 animate-spin" />
+              )}
+            </div>
+          )}
         </>
       )}
 

@@ -1803,6 +1803,16 @@ className?: string;
 challengeRating?: number;
 monsterType?: string;
 rarity?: string;
+/**
+ * Maximum number of entries to return. Omit to return all matching entries.
+ * @minimum 1
+ */
+limit?: number;
+/**
+ * Number of matching entries to skip before returning results.
+ * @minimum 0
+ */
+offset?: number;
 };
 
 export type ListCompendiumSource = typeof ListCompendiumSource[keyof typeof ListCompendiumSource];
