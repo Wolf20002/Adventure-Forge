@@ -10,7 +10,6 @@ import {
   useAddMapToken,
   useUpdateMapToken,
   useDeleteMapToken,
-  useListCompendium,
   useGetCompendiumFacets,
   getListMapsQueryKey,
   getGetMapQueryKey,
@@ -84,6 +83,10 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { useHtmlImage } from "./use-html-image";
+import {
+  useInfiniteCompendium,
+  useInfiniteScrollSentinel,
+} from "@/components/compendium/use-infinite-compendium";
 import { AssetImage } from "@/components/asset-image";
 import { MapTokenShape } from "./map-token";
 import { cn } from "@/lib/utils";
@@ -1077,9 +1080,16 @@ function MonsterPicker({ onPick, disabled }: { onPick: (entry: CompendiumEntry) 
     return p;
   }, [search, cr, type]);
 
-  const { data: entries, isLoading } = useListCompendium("monsters", params);
+  const { list, isLoading, hasNextPage, isFetchingNextPage, fetchNextPage } =
+    useInfiniteCompendium("monsters", params);
   const { data: facets } = useGetCompendiumFacets("monsters");
-  const list = entries ?? [];
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const sentinelRef = useInfiniteScrollSentinel({
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+    rootRef: scrollRef,
+  });
 
   return (
     <div className="space-y-3">
@@ -1112,7 +1122,7 @@ function MonsterPicker({ onPick, disabled }: { onPick: (entry: CompendiumEntry) 
           </SelectContent>
         </Select>
       </div>
-      <div className="space-y-1.5 max-h-72 overflow-y-auto">
+      <div ref={scrollRef} className="space-y-1.5 max-h-72 overflow-y-auto">
         {isLoading ? (
           <p className="text-sm text-muted-foreground py-4 text-center">Loading...</p>
         ) : list.length === 0 ? (
@@ -1147,6 +1157,11 @@ function MonsterPicker({ onPick, disabled }: { onPick: (entry: CompendiumEntry) 
             </button>
           );
         })}
+        {hasNextPage && (
+          <div ref={sentinelRef} className="flex justify-center py-3 text-muted-foreground">
+            {isFetchingNextPage && <span className="text-xs">Loading more...</span>}
+          </div>
+        )}
       </div>
     </div>
   );

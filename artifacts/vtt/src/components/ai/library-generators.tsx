@@ -33,11 +33,14 @@ import {
   useGenerateArt,
   useGenerateMagicItem,
   useCreateCompendiumEntry,
-  useListCompendium,
   useDeleteCompendiumEntry,
   getListCompendiumQueryKey,
   type GeneratedMagicItem,
 } from "@workspace/api-client-react";
+import {
+  useInfiniteCompendium,
+  useInfiniteScrollSentinel,
+} from "@/components/compendium/use-infinite-compendium";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -157,8 +160,16 @@ export function MagicItemGenerator() {
   const generate = useGenerateMagicItem();
   const art = useGenerateArt();
   const save = useCreateCompendiumEntry();
-  const { data: savedItems } = useListCompendium("magic-items", {
-    source: "homebrew",
+  const {
+    list: savedItems,
+    hasNextPage: itemsHasNextPage,
+    isFetchingNextPage: itemsFetchingNextPage,
+    fetchNextPage: itemsFetchNextPage,
+  } = useInfiniteCompendium("magic-items", { source: "homebrew" });
+  const itemsSentinelRef = useInfiniteScrollSentinel({
+    hasNextPage: itemsHasNextPage,
+    isFetchingNextPage: itemsFetchingNextPage,
+    fetchNextPage: itemsFetchNextPage,
   });
   const removeItem = useDeleteCompendiumEntry();
 
@@ -184,7 +195,7 @@ export function MagicItemGenerator() {
     "realms:magic-item-library:sort",
     "date",
   );
-  type SavedMagicItem = NonNullable<typeof savedItems>[number];
+  type SavedMagicItem = (typeof savedItems)[number];
   const sortedItems = sortLibrary<SavedMagicItem>(savedItems, itemSort, {
     date: (a, b) => cmpDateDesc(a, b) || cmpText(a.name, b.name),
     name: (a, b) => cmpText(a.name, b.name),
@@ -461,7 +472,7 @@ export function MagicItemGenerator() {
             options: MAGIC_ITEM_SORT_OPTIONS,
           }}
         />
-        {savedItems?.length === 0 && (
+        {savedItems.length === 0 && (
           <p className="text-sm text-muted-foreground text-center py-6">
             No saved magic items yet. Forge one above to start your homebrew
             compendium.
@@ -520,6 +531,11 @@ export function MagicItemGenerator() {
             )}
           </CollapsibleItemCard>
         ))}
+        {itemsHasNextPage && (
+          <div ref={itemsSentinelRef} className="flex justify-center py-4 text-muted-foreground">
+            {itemsFetchingNextPage && <Loader2 className="w-5 h-5 animate-spin" />}
+          </div>
+        )}
       </div>
 
       <PortraitLightbox
