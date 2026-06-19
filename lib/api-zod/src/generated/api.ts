@@ -1651,6 +1651,7 @@ export const ListNpcsResponseItem = zod.object({
   "source": zod.enum(['manual', 'chat', 'homebrew']),
   "locationKeyword": zod.string().nullish(),
   "portraitUrl": zod.string().nullish(),
+  "disposition": zod.enum(['ally', 'enemy', 'neutral']),
   "createdAt": zod.string()
 })
 export const ListNpcsResponse = zod.array(ListNpcsResponseItem)
@@ -1692,7 +1693,8 @@ export const SaveNpcBody = zod.object({
 })).optional(),
   "source": zod.enum(['manual', 'chat', 'homebrew']).optional(),
   "locationKeyword": zod.string().optional(),
-  "portraitUrl": zod.string().nullish()
+  "portraitUrl": zod.string().nullish(),
+  "disposition": zod.enum(['ally', 'enemy', 'neutral']).optional()
 })
 
 
@@ -1736,7 +1738,8 @@ export const GenerateNpcResponse = zod.object({
   "services": zod.array(zod.object({
   "service": zod.string(),
   "cost": zod.string()
-}))
+})),
+  "disposition": zod.enum(['ally', 'enemy', 'neutral'])
 })
 
 
@@ -2301,6 +2304,7 @@ export const ListLibraryNpcsResponseItem = zod.object({
   "source": zod.enum(['manual', 'chat', 'homebrew']),
   "locationKeyword": zod.string().nullish(),
   "portraitUrl": zod.string().nullish(),
+  "disposition": zod.enum(['ally', 'enemy', 'neutral']),
   "createdAt": zod.string()
 })
 export const ListLibraryNpcsResponse = zod.array(ListLibraryNpcsResponseItem)
@@ -2338,7 +2342,8 @@ export const SaveLibraryNpcBody = zod.object({
 })).optional(),
   "source": zod.enum(['manual', 'chat', 'homebrew']).optional(),
   "locationKeyword": zod.string().optional(),
-  "portraitUrl": zod.string().nullish()
+  "portraitUrl": zod.string().nullish(),
+  "disposition": zod.enum(['ally', 'enemy', 'neutral']).optional()
 })
 
 
@@ -2378,7 +2383,53 @@ export const GenerateLibraryNpcResponse = zod.object({
   "services": zod.array(zod.object({
   "service": zod.string(),
   "cost": zod.string()
-}))
+})),
+  "disposition": zod.enum(['ally', 'enemy', 'neutral'])
+})
+
+
+/**
+ * @summary Update a saved library NPC (e.g. its disposition)
+ */
+export const UpdateLibraryNpcParams = zod.object({
+  "npcId": zod.coerce.string()
+})
+
+export const UpdateLibraryNpcBody = zod.object({
+  "disposition": zod.enum(['ally', 'enemy', 'neutral'])
+})
+
+export const UpdateLibraryNpcResponse = zod.object({
+  "id": zod.string(),
+  "sessionId": zod.string().nullable(),
+  "name": zod.string(),
+  "race": zod.string(),
+  "role": zod.string(),
+  "challengeRating": zod.string(),
+  "abilityScores": zod.object({
+  "strength": zod.number(),
+  "dexterity": zod.number(),
+  "constitution": zod.number(),
+  "intelligence": zod.number(),
+  "wisdom": zod.number(),
+  "charisma": zod.number()
+}),
+  "inventory": zod.array(zod.string()),
+  "personality": zod.string(),
+  "background": zod.string(),
+  "wares": zod.array(zod.object({
+  "item": zod.string(),
+  "price": zod.string()
+})),
+  "services": zod.array(zod.object({
+  "service": zod.string(),
+  "cost": zod.string()
+})),
+  "source": zod.enum(['manual', 'chat', 'homebrew']),
+  "locationKeyword": zod.string().nullish(),
+  "portraitUrl": zod.string().nullish(),
+  "disposition": zod.enum(['ally', 'enemy', 'neutral']),
+  "createdAt": zod.string()
 })
 
 
@@ -2430,6 +2481,7 @@ export const GenerateLibraryNpcPortraitResponse = zod.object({
   "source": zod.enum(['manual', 'chat', 'homebrew']),
   "locationKeyword": zod.string().nullish(),
   "portraitUrl": zod.string().nullish(),
+  "disposition": zod.enum(['ally', 'enemy', 'neutral']),
   "createdAt": zod.string()
 })
 
@@ -3741,6 +3793,7 @@ export const ListCompendiumResponseItem = zod.object({
   "category": zod.string(),
   "name": zod.string(),
   "source": zod.enum(['srd', 'homebrew']),
+  "createdAt": zod.string().nullish(),
   "level": zod.number().nullish(),
   "school": zod.string().nullish(),
   "classes": zod.array(zod.string()).optional(),
@@ -3807,6 +3860,7 @@ export const GetCompendiumEntryResponse = zod.object({
   "category": zod.string(),
   "name": zod.string(),
   "source": zod.enum(['srd', 'homebrew']),
+  "createdAt": zod.string().nullish(),
   "level": zod.number().nullish(),
   "school": zod.string().nullish(),
   "classes": zod.array(zod.string()).optional(),
@@ -3846,6 +3900,7 @@ export const UpdateCompendiumEntryResponse = zod.object({
   "category": zod.string(),
   "name": zod.string(),
   "source": zod.enum(['srd', 'homebrew']),
+  "createdAt": zod.string().nullish(),
   "level": zod.number().nullish(),
   "school": zod.string().nullish(),
   "classes": zod.array(zod.string()).optional(),
@@ -3883,6 +3938,7 @@ export const GenerateCompendiumEntryImageResponse = zod.object({
   "category": zod.string(),
   "name": zod.string(),
   "source": zod.enum(['srd', 'homebrew']),
+  "createdAt": zod.string().nullish(),
   "level": zod.number().nullish(),
   "school": zod.string().nullish(),
   "classes": zod.array(zod.string()).optional(),

@@ -198,6 +198,7 @@ export function toApiNpc(row: NpcRow) {
     background: row.background,
     wares: row.wares ?? [],
     services: row.services ?? [],
+    disposition: row.disposition,
     source: row.source as "manual" | "chat" | "homebrew",
     locationKeyword: row.locationKeyword,
     portraitUrl: row.portraitUrl ?? null,

@@ -10,6 +10,8 @@ export interface CompendiumEntry {
   name: string;
   source: CompendiumEntrySource;
   /** @nullable */
+  createdAt?: string | null;
+  /** @nullable */
   level?: number | null;
   /** @nullable */
   school?: string | null;

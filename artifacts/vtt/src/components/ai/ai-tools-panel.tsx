@@ -341,6 +341,7 @@ export type GeneratedNpc = {
   background: string;
   wares: { item: string; price: string }[];
   services: { service: string; cost: string }[];
+  disposition?: "ally" | "enemy" | "neutral";
   portraitUrl?: string | null;
 };
 

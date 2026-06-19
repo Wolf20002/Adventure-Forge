@@ -1429,6 +1429,29 @@ paths:
           $ref: "#/components/responses/Unauthorized"
 
   /library/npcs/{npcId}:
+    patch:
+      operationId: updateLibraryNpc
+      tags: [library]
+      summary: Update a saved library NPC (e.g. its disposition)
+      parameters:
+        - $ref: "#/components/parameters/NpcId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NpcUpdateInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Npc"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
     delete:
       operationId: deleteLibraryNpc
       tags: [library]
@@ -4057,9 +4080,12 @@ components:
           type: string
         cost:
           type: string
+    NpcDisposition:
+      type: string
+      enum: [ally, enemy, neutral]
     GeneratedNpc:
       type: object
-      required: [name, race, role, challengeRating, abilityScores, inventory, personality, background, wares, services]
+      required: [name, race, role, challengeRating, abilityScores, inventory, personality, background, wares, services, disposition]
       properties:
         name:
           type: string
@@ -4087,9 +4113,11 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/NpcService"
+        disposition:
+          $ref: "#/components/schemas/NpcDisposition"
     Npc:
       type: object
-      required: [id, sessionId, name, race, role, challengeRating, abilityScores, inventory, personality, background, wares, services, source, createdAt]
+      required: [id, sessionId, name, race, role, challengeRating, abilityScores, inventory, personality, background, wares, services, disposition, source, createdAt]
       properties:
         id:
           type: string
@@ -4128,6 +4156,8 @@ components:
           type: ["string", "null"]
         portraitUrl:
           type: ["string", "null"]
+        disposition:
+          $ref: "#/components/schemas/NpcDisposition"
         createdAt:
           type: string
     NpcGenerateInput:
@@ -4181,6 +4211,14 @@ components:
           type: string
         portraitUrl:
           type: ["string", "null"]
+        disposition:
+          $ref: "#/components/schemas/NpcDisposition"
+    NpcUpdateInput:
+      type: object
+      required: [disposition]
+      properties:
+        disposition:
+          $ref: "#/components/schemas/NpcDisposition"
     RecapContent:
       type: object
       required: [events, decisions, npcs, loot, cliffhangers]
@@ -5205,6 +5243,8 @@ components:
         source:
           type: string
           enum: [srd, homebrew]
+        createdAt:
+          type: ["string", "null"]
         level:
           type: ["integer", "null"]
         school:

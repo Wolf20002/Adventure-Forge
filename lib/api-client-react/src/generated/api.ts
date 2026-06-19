@@ -83,6 +83,7 @@ import type {
   Npc,
   NpcGenerateInput,
   NpcSaveInput,
+  NpcUpdateInput,
   PortraitGenerateInput,
   PortraitResult,
   Puzzle,
@@ -5284,6 +5285,78 @@ export const useGenerateLibraryNpc = <TError = ErrorType<BadRequestResponse | Un
         TContext
       > => {
       return useMutation(getGenerateLibraryNpcMutationOptions(options));
+    }
+
+export const getUpdateLibraryNpcUrl = (npcId: string,) => {
+
+
+
+
+  return `/api/library/npcs/${npcId}`
+}
+
+/**
+ * @summary Update a saved library NPC (e.g. its disposition)
+ */
+export const updateLibraryNpc = async (npcId: string,
+    npcUpdateInput: NpcUpdateInput, options?: RequestInit): Promise<Npc> => {
+
+  return customFetch<Npc>(getUpdateLibraryNpcUrl(npcId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      npcUpdateInput,)
+  }
+);}
+
+
+
+
+export const getUpdateLibraryNpcMutationOptions = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateLibraryNpc>>, TError,{npcId: string;data: BodyType<NpcUpdateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateLibraryNpc>>, TError,{npcId: string;data: BodyType<NpcUpdateInput>}, TContext> => {
+
+const mutationKey = ['updateLibraryNpc'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateLibraryNpc>>, {npcId: string;data: BodyType<NpcUpdateInput>}> = (props) => {
+          const {npcId,data} = props ?? {};
+
+          return  updateLibraryNpc(npcId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateLibraryNpcMutationResult = NonNullable<Awaited<ReturnType<typeof updateLibraryNpc>>>
+    export type UpdateLibraryNpcMutationBody = BodyType<NpcUpdateInput>
+    export type UpdateLibraryNpcMutationError = ErrorType<UnauthorizedResponse | NotFoundResponse>
+
+    /**
+ * @summary Update a saved library NPC (e.g. its disposition)
+ */
+export const useUpdateLibraryNpc = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateLibraryNpc>>, TError,{npcId: string;data: BodyType<NpcUpdateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateLibraryNpc>>,
+        TError,
+        {npcId: string;data: BodyType<NpcUpdateInput>},
+        TContext
+      > => {
+      return useMutation(getUpdateLibraryNpcMutationOptions(options));
     }
 
 export const getDeleteLibraryNpcUrl = (npcId: string,) => {

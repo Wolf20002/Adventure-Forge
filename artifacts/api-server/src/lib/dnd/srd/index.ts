@@ -35,6 +35,7 @@ export type CompendiumEntry = {
   category: CompendiumCategory;
   name: string;
   source: "srd" | "homebrew";
+  createdAt?: string | null;
   level?: number;
   school?: string;
   classes?: string[];

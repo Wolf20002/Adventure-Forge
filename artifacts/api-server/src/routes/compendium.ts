@@ -86,6 +86,7 @@ function toApiEntry(row: CompendiumEntryRow): CompendiumEntry {
     category: row.category as CompendiumCategory,
     name: row.name,
     source: "homebrew",
+    createdAt: row.createdAt.toISOString(),
     level: num(data.level),
     school: str(data.school),
     classes: Array.isArray(data.classes)

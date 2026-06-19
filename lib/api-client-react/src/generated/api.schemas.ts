@@ -746,6 +746,15 @@ export interface NpcService {
   cost: string;
 }
 
+export type NpcDisposition = typeof NpcDisposition[keyof typeof NpcDisposition];
+
+
+export const NpcDisposition = {
+  ally: 'ally',
+  enemy: 'enemy',
+  neutral: 'neutral',
+} as const;
+
 export interface GeneratedNpc {
   name: string;
   race: string;
@@ -757,6 +766,7 @@ export interface GeneratedNpc {
   background: string;
   wares: NpcWare[];
   services: NpcService[];
+  disposition: NpcDisposition;
 }
 
 export type NpcSource = typeof NpcSource[keyof typeof NpcSource];
@@ -787,6 +797,7 @@ export interface Npc {
   locationKeyword?: string | null;
   /** @nullable */
   portraitUrl?: string | null;
+  disposition: NpcDisposition;
   createdAt: string;
 }
 
@@ -823,6 +834,11 @@ export interface NpcSaveInput {
   locationKeyword?: string;
   /** @nullable */
   portraitUrl?: string | null;
+  disposition?: NpcDisposition;
+}
+
+export interface NpcUpdateInput {
+  disposition: NpcDisposition;
 }
 
 export interface RecapContent {
@@ -1464,6 +1480,8 @@ export interface CompendiumEntry {
   category: string;
   name: string;
   source: CompendiumEntrySource;
+  /** @nullable */
+  createdAt?: string | null;
   /** @nullable */
   level?: number | null;
   /** @nullable */

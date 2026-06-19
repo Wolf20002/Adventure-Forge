@@ -21,6 +21,9 @@ import {
   SaveLibraryNpcBody,
   GenerateLibraryNpcBody,
   GenerateLibraryNpcResponse,
+  UpdateLibraryNpcParams,
+  UpdateLibraryNpcBody,
+  UpdateLibraryNpcResponse,
   DeleteLibraryNpcParams,
   GenerateLibraryNpcPortraitParams,
   GenerateLibraryNpcPortraitBody,
@@ -193,12 +196,41 @@ router.post("/library/npcs", async (req, res): Promise<void> => {
       background: d.background,
       wares: d.wares ?? [],
       services: d.services ?? [],
+      disposition: d.disposition ?? "neutral",
       source: d.source ?? "manual",
       locationKeyword: d.locationKeyword ?? null,
       portraitUrl: d.portraitUrl ?? null,
     })
     .returning();
   res.status(201).json(ListLibraryNpcsResponseItem.parse(toApiNpc(row)));
+});
+
+router.patch("/library/npcs/:npcId", async (req, res): Promise<void> => {
+  const userId = currentUserId(req);
+  const params = UpdateLibraryNpcParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const parsed = UpdateLibraryNpcBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  const [npc] = await db
+    .select()
+    .from(npcsTable)
+    .where(eq(npcsTable.id, params.data.npcId));
+  if (!npc || npc.ownerUserId !== userId) {
+    res.status(404).json({ error: "NPC not found" });
+    return;
+  }
+  const [updated] = await db
+    .update(npcsTable)
+    .set({ disposition: parsed.data.disposition })
+    .where(eq(npcsTable.id, npc.id))
+    .returning();
+  res.json(UpdateLibraryNpcResponse.parse(toApiNpc(updated)));
 });
 
 router.post(

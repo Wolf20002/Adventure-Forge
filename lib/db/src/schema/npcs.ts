@@ -21,6 +21,9 @@ export type NpcService = {
   cost: string;
 };
 
+export const NPC_DISPOSITIONS = ["ally", "enemy", "neutral"] as const;
+export type NpcDisposition = (typeof NPC_DISPOSITIONS)[number];
+
 export const npcsTable = pgTable("npcs", {
   id: text("id")
     .primaryKey()
@@ -41,6 +44,10 @@ export const npcsTable = pgTable("npcs", {
   background: text("background").notNull(),
   wares: jsonb("wares").$type<NpcWare[]>().notNull().default([]),
   services: jsonb("services").$type<NpcService[]>().notNull().default([]),
+  disposition: text("disposition")
+    .$type<NpcDisposition>()
+    .notNull()
+    .default("neutral"),
   source: text("source").notNull().default("manual"),
   locationKeyword: text("location_keyword"),
   portraitUrl: text("portrait_url"),

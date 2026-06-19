@@ -4,6 +4,7 @@ import {
   useGenerateLibraryNpc,
   useSaveLibraryNpc,
   useDeleteLibraryNpc,
+  useUpdateLibraryNpc,
   useListLibraryEncounters,
   useGenerateLibraryEncounter,
   useSaveLibraryEncounter,
@@ -65,6 +66,8 @@ import {
   useGenerateSettlementNpcDetails,
   useGenerateEncounterMonsterArt,
   useCreateCompendiumEntry,
+  useListCompendium,
+  useDeleteCompendiumEntry,
   getListCompendiumQueryKey,
   type GeneratedMagicItem,
 } from "@workspace/api-client-react";
@@ -101,6 +104,8 @@ import {
   ChevronRight,
   ChevronsDownUp,
   ChevronsUpDown,
+  ArrowUpDown,
+  Filter,
   Wand2,
 } from "lucide-react";
 import { ArtThumb } from "@/components/art-thumb";
@@ -265,6 +270,223 @@ function useCollapseState(storageKey: string) {
   };
 }
 
+// --- Shared sort + filter primitives -------------------------------------
+
+// A single persisted string preference (the chosen sort or filter for a tab),
+// mirrored to localStorage like the collapse map so it survives reloads.
+function usePersistedPref(storageKey: string, fallback: string) {
+  const [value, setValue] = useState<string>(() => {
+    try {
+      return localStorage.getItem(storageKey) ?? fallback;
+    } catch {
+      return fallback;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem(storageKey, value);
+    } catch {
+      // Ignore storage errors; the preference stays in-memory.
+    }
+  }, [storageKey, value]);
+  return [value, setValue] as const;
+}
+
+type SortOption = { value: string; label: string };
+
+// Newest-saved first. Items missing a timestamp sort last.
+function cmpDateDesc(
+  a: { createdAt?: string | null },
+  b: { createdAt?: string | null },
+): number {
+  const ta = a.createdAt ? Date.parse(a.createdAt) : 0;
+  const tb = b.createdAt ? Date.parse(b.createdAt) : 0;
+  return tb - ta;
+}
+
+function cmpText(a: string, b: string): number {
+  return a.localeCompare(b, undefined, { sensitivity: "base" });
+}
+
+// Parse a 5E challenge rating string, including fractions (e.g. "1/8" -> 0.125).
+function parseChallengeRating(cr: string): number {
+  const s = (cr ?? "").trim();
+  if (!s) return 0;
+  if (s.includes("/")) {
+    const [num, den] = s.split("/");
+    const n = Number(num);
+    const d = Number(den);
+    if (d) return n / d;
+  }
+  const v = Number(s);
+  return Number.isNaN(v) ? 0 : v;
+}
+
+// Position of a value within an ordered list; unknown values sort last.
+function ordinalIndex(
+  order: readonly string[],
+  value: string | null | undefined,
+): number {
+  if (!value) return Number.MAX_SAFE_INTEGER;
+  const idx = order.findIndex((o) => o.toLowerCase() === value.toLowerCase());
+  return idx === -1 ? Number.MAX_SAFE_INTEGER : idx;
+}
+
+// Compare two ordinal values highest-first while always keeping unknowns last.
+function cmpOrdinalDesc(
+  order: readonly string[],
+  a: string | null | undefined,
+  b: string | null | undefined,
+): number {
+  const ia = ordinalIndex(order, a);
+  const ib = ordinalIndex(order, b);
+  const aKnown = ia !== Number.MAX_SAFE_INTEGER;
+  const bKnown = ib !== Number.MAX_SAFE_INTEGER;
+  if (aKnown !== bKnown) return aKnown ? -1 : 1;
+  return ib - ia;
+}
+
+// Sort a COPY of the fetched list (never mutate the React Query cache) using the
+// comparator for the active sort value, falling back to date-saved order.
+function sortLibrary<T>(
+  list: T[] | undefined,
+  sortValue: string,
+  comparators: Record<string, (a: T, b: T) => number>,
+): T[] {
+  if (!list) return [];
+  const compare = comparators[sortValue] ?? comparators.date;
+  return [...list].sort(compare);
+}
+
+// Ordinal orders for tab-specific magnitude sorts (highest/most-significant
+// first). Kept local to the panel so sorting never depends on server enums.
+const TREASURE_TIER_ORDER = ["0-4", "5-10", "11-16", "17+"] as const;
+const TRAP_SEVERITY_ORDER = ["setback", "dangerous", "deadly"] as const;
+const PUZZLE_DIFFICULTY_ORDER = ["easy", "medium", "hard"] as const;
+const MAGIC_ITEM_RARITY_ORDER = [
+  "common",
+  "uncommon",
+  "rare",
+  "very rare",
+  "legendary",
+  "artifact",
+] as const;
+
+const DATE_SORT: SortOption = { value: "date", label: "Date saved (newest)" };
+const NAME_SORT: SortOption = { value: "name", label: "Name A-Z" };
+const TITLE_SORT: SortOption = { value: "name", label: "Title A-Z" };
+
+const NPC_SORT_OPTIONS: SortOption[] = [
+  DATE_SORT,
+  NAME_SORT,
+  { value: "cr", label: "Challenge Rating" },
+  { value: "disposition", label: "Disposition" },
+];
+const ENCOUNTER_SORT_OPTIONS: SortOption[] = [
+  DATE_SORT,
+  NAME_SORT,
+  { value: "xp", label: "XP" },
+];
+const HOOK_SORT_OPTIONS: SortOption[] = [DATE_SORT, TITLE_SORT];
+const SETTLEMENT_SORT_OPTIONS: SortOption[] = [
+  DATE_SORT,
+  NAME_SORT,
+  { value: "size", label: "Size" },
+];
+const MAP_SORT_OPTIONS: SortOption[] = [DATE_SORT, NAME_SORT];
+const TREASURE_SORT_OPTIONS: SortOption[] = [
+  DATE_SORT,
+  NAME_SORT,
+  { value: "tier", label: "Tier" },
+];
+const TRAP_SORT_OPTIONS: SortOption[] = [
+  DATE_SORT,
+  NAME_SORT,
+  { value: "severity", label: "Severity" },
+];
+const TABLE_SORT_OPTIONS: SortOption[] = [
+  DATE_SORT,
+  NAME_SORT,
+  { value: "type", label: "Type" },
+];
+const QUEST_SORT_OPTIONS: SortOption[] = [DATE_SORT, TITLE_SORT];
+const PUZZLE_SORT_OPTIONS: SortOption[] = [
+  DATE_SORT,
+  NAME_SORT,
+  { value: "difficulty", label: "Difficulty" },
+];
+const MAGIC_ITEM_SORT_OPTIONS: SortOption[] = [
+  DATE_SORT,
+  NAME_SORT,
+  { value: "rarity", label: "Rarity" },
+];
+
+// --- NPC disposition -----------------------------------------------------
+
+const NPC_DISPOSITIONS = ["ally", "enemy", "neutral"] as const;
+type NpcDisposition = (typeof NPC_DISPOSITIONS)[number];
+
+const DISPOSITION_META: Record<
+  NpcDisposition,
+  { label: string; className: string }
+> = {
+  ally: {
+    label: "Ally",
+    className:
+      "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+  },
+  enemy: {
+    label: "Enemy",
+    className: "border-red-500/40 bg-red-500/10 text-red-600 dark:text-red-400",
+  },
+  neutral: {
+    label: "Neutral",
+    className:
+      "border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400",
+  },
+};
+
+const NPC_FILTER_OPTIONS: SortOption[] = [
+  { value: "all", label: "All" },
+  { value: "ally", label: "Ally" },
+  { value: "enemy", label: "Enemy" },
+  { value: "neutral", label: "Neutral" },
+];
+
+// Inline, editable disposition tag shown on NPC cards and drafts.
+function DispositionBadge({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: NpcDisposition;
+  onChange: (value: NpcDisposition) => void;
+  disabled?: boolean;
+}) {
+  const meta = DISPOSITION_META[value];
+  return (
+    <Select
+      value={value}
+      onValueChange={(v) => onChange(v as NpcDisposition)}
+      disabled={disabled}
+    >
+      <SelectTrigger
+        className={`h-7 w-auto gap-1 border px-2 text-xs font-medium ${meta.className}`}
+        aria-label="NPC disposition"
+      >
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {NPC_DISPOSITIONS.map((d) => (
+          <SelectItem key={d} value={d} className="text-xs">
+            {DISPOSITION_META[d].label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
 // Standard collapsible library card: a chevron toggle + title, an always-visible
 // action slot (e.g. delete), and a detail body that hides when collapsed.
 function CollapsibleItemCard({
@@ -316,33 +538,84 @@ function LibraryHeader({
   ids,
   isCollapsed,
   setAll,
+  sort,
+  filter,
+  hasItems,
 }: {
   title: string;
   ids: string[];
   isCollapsed: (id: string) => boolean;
   setAll: (ids: string[], collapsed: boolean) => void;
+  sort?: {
+    value: string;
+    onChange: (value: string) => void;
+    options: SortOption[];
+  };
+  filter?: {
+    value: string;
+    onChange: (value: string) => void;
+    options: SortOption[];
+  };
+  hasItems?: boolean;
 }) {
   const allCollapsed = ids.length > 0 && ids.every((id) => isCollapsed(id));
+  // Sort/filter controls stay visible whenever the tab has any items, even when
+  // the active filter currently hides them all (so the user can clear it).
+  const showControls = hasItems ?? ids.length > 0;
   return (
     <div className="flex items-center justify-between gap-2">
       <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
         {title}
       </h3>
-      {ids.length > 0 && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="gap-1 text-xs text-muted-foreground hover:text-foreground"
-          onClick={() => setAll(ids, !allCollapsed)}
-        >
-          {allCollapsed ? (
-            <ChevronsUpDown className="w-3.5 h-3.5" />
-          ) : (
-            <ChevronsDownUp className="w-3.5 h-3.5" />
+      {showControls && (
+        <div className="flex items-center gap-2">
+          {filter && (
+            <Select value={filter.value} onValueChange={filter.onChange}>
+              <SelectTrigger className="h-8 w-auto gap-1 text-xs">
+                <Filter className="w-3.5 h-3.5 text-muted-foreground" />
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {filter.options.map((o) => (
+                  <SelectItem key={o.value} value={o.value} className="text-xs">
+                    {o.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           )}
-          {allCollapsed ? "Expand all" : "Collapse all"}
-        </Button>
+          {sort && (
+            <Select value={sort.value} onValueChange={sort.onChange}>
+              <SelectTrigger className="h-8 w-auto gap-1 text-xs">
+                <ArrowUpDown className="w-3.5 h-3.5 text-muted-foreground" />
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {sort.options.map((o) => (
+                  <SelectItem key={o.value} value={o.value} className="text-xs">
+                    {o.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+          {ids.length > 0 && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="gap-1 text-xs text-muted-foreground hover:text-foreground"
+              onClick={() => setAll(ids, !allCollapsed)}
+            >
+              {allCollapsed ? (
+                <ChevronsUpDown className="w-3.5 h-3.5" />
+              ) : (
+                <ChevronsDownUp className="w-3.5 h-3.5" />
+              )}
+              {allCollapsed ? "Expand all" : "Collapse all"}
+            </Button>
+          )}
+        </div>
       )}
     </div>
   );
@@ -361,6 +634,7 @@ function NpcGenerator() {
   const generate = useGenerateLibraryNpc();
   const save = useSaveLibraryNpc();
   const remove = useDeleteLibraryNpc();
+  const update = useUpdateLibraryNpc();
   const draftArt = useGenerateArt();
   const portrait = useGenerateLibraryNpcPortrait();
 
@@ -374,7 +648,30 @@ function NpcGenerator() {
   const { isCollapsed, toggle, setAll } = useCollapseState(
     NPC_COLLAPSE_STORAGE_KEY,
   );
-  const npcIds = npcs?.map((n) => n.id) ?? [];
+  const [npcSort, setNpcSort] = usePersistedPref(
+    "realms:npc-library:sort",
+    "date",
+  );
+  const [npcFilter, setNpcFilter] = usePersistedPref(
+    "realms:npc-library:filter",
+    "all",
+  );
+  type NpcItem = NonNullable<typeof npcs>[number];
+  const filteredNpcs =
+    npcFilter === "all"
+      ? npcs
+      : npcs?.filter((n) => n.disposition === npcFilter);
+  const sortedNpcs = sortLibrary<NpcItem>(filteredNpcs, npcSort, {
+    date: (a, b) => cmpDateDesc(a, b) || cmpText(a.name, b.name),
+    name: (a, b) => cmpText(a.name, b.name),
+    cr: (a, b) =>
+      parseChallengeRating(b.challengeRating) -
+        parseChallengeRating(a.challengeRating) || cmpText(a.name, b.name),
+    disposition: (a, b) =>
+      ordinalIndex(NPC_DISPOSITIONS, a.disposition) -
+        ordinalIndex(NPC_DISPOSITIONS, b.disposition) || cmpText(a.name, b.name),
+  });
+  const npcIds = sortedNpcs.map((n) => n.id);
 
   const applyPreset = (v: NpcPreset) => {
     setPrompt(v.prompt);
@@ -511,6 +808,12 @@ function NpcGenerator() {
               <NpcDetails npc={draft} />
             </div>
             <div className="flex flex-col gap-2 shrink-0">
+              <DispositionBadge
+                value={draft.disposition ?? "neutral"}
+                onChange={(disposition) =>
+                  setDraft((prev) => (prev ? { ...prev, disposition } : prev))
+                }
+              />
               <Button
                 size="sm"
                 onClick={handleSaveDraft}
@@ -533,13 +836,29 @@ function NpcGenerator() {
           ids={npcIds}
           isCollapsed={isCollapsed}
           setAll={setAll}
+          hasItems={(npcs?.length ?? 0) > 0}
+          filter={{
+            value: npcFilter,
+            onChange: setNpcFilter,
+            options: NPC_FILTER_OPTIONS,
+          }}
+          sort={{
+            value: npcSort,
+            onChange: setNpcSort,
+            options: NPC_SORT_OPTIONS,
+          }}
         />
         {npcs?.length === 0 && (
           <p className="text-sm text-muted-foreground text-center py-6">
             No saved NPCs yet.
           </p>
         )}
-        {npcs?.map((npc) => (
+        {npcs && npcs.length > 0 && sortedNpcs.length === 0 && (
+          <p className="text-sm text-muted-foreground text-center py-6">
+            No NPCs match this filter.
+          </p>
+        )}
+        {sortedNpcs.map((npc) => (
           <CollapsibleItemCard
             key={npc.id}
             collapsed={isCollapsed(npc.id)}
@@ -555,16 +874,30 @@ function NpcGenerator() {
               </h3>
             }
             action={
-              <Button
-                variant="ghost"
-                size="icon"
-                className="w-8 h-8 text-muted-foreground hover:text-destructive"
-                onClick={() =>
-                  remove.mutate({ npcId: npc.id }, { onSuccess: invalidate })
-                }
-              >
-                <Trash className="w-4 h-4" />
-              </Button>
+              <div className="flex items-center gap-1">
+                <DispositionBadge
+                  value={npc.disposition as NpcDisposition}
+                  disabled={
+                    update.isPending && update.variables?.npcId === npc.id
+                  }
+                  onChange={(disposition) =>
+                    update.mutate(
+                      { npcId: npc.id, data: { disposition } },
+                      { onSuccess: invalidate },
+                    )
+                  }
+                />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="w-8 h-8 text-muted-foreground hover:text-destructive"
+                  onClick={() =>
+                    remove.mutate({ npcId: npc.id }, { onSuccess: invalidate })
+                  }
+                >
+                  <Trash className="w-4 h-4" />
+                </Button>
+              </div>
             }
           >
             <ArtThumb
@@ -626,7 +959,21 @@ function EncounterGenerator() {
   const { isCollapsed, toggle, setAll } = useCollapseState(
     "realms:encounter-library:collapsed",
   );
-  const encounterIds = encounters?.map((e) => e.id) ?? [];
+  const [encounterSort, setEncounterSort] = usePersistedPref(
+    "realms:encounter-library:sort",
+    "date",
+  );
+  type EncounterItem = NonNullable<typeof encounters>[number];
+  const sortedEncounters = sortLibrary<EncounterItem>(
+    encounters,
+    encounterSort,
+    {
+      date: (a, b) => cmpDateDesc(a, b) || cmpText(a.name, b.name),
+      name: (a, b) => cmpText(a.name, b.name),
+      xp: (a, b) => b.xpReward - a.xpReward || cmpText(a.name, b.name),
+    },
+  );
+  const encounterIds = sortedEncounters.map((e) => e.id);
 
   const applyPreset = (v: EncounterPreset) => {
     setTerrain(v.terrain);
@@ -823,13 +1170,18 @@ function EncounterGenerator() {
           ids={encounterIds}
           isCollapsed={isCollapsed}
           setAll={setAll}
+          sort={{
+            value: encounterSort,
+            onChange: setEncounterSort,
+            options: ENCOUNTER_SORT_OPTIONS,
+          }}
         />
         {encounters?.length === 0 && (
           <p className="text-sm text-muted-foreground text-center py-6">
             No saved encounters yet.
           </p>
         )}
-        {encounters?.map((enc) => (
+        {sortedEncounters.map((enc) => (
           <CollapsibleItemCard
             key={enc.id}
             collapsed={isCollapsed(enc.id)}
@@ -905,6 +1257,10 @@ function MagicItemGenerator() {
   const generate = useGenerateMagicItem();
   const art = useGenerateArt();
   const save = useCreateCompendiumEntry();
+  const { data: savedItems } = useListCompendium("magic-items", {
+    source: "homebrew",
+  });
+  const removeItem = useDeleteCompendiumEntry();
 
   const [description, setDescription] = useState("");
   const [rarity, setRarity] = useState("auto");
@@ -916,6 +1272,24 @@ function MagicItemGenerator() {
     "realms:magic-item-forge:collapsed",
   );
   const draftIds = draft ? [draft.name] : [];
+  const {
+    isCollapsed: itemCollapsed,
+    toggle: toggleItem,
+    setAll: setAllItems,
+  } = useCollapseState("realms:magic-item-library:collapsed");
+  const [itemSort, setItemSort] = usePersistedPref(
+    "realms:magic-item-library:sort",
+    "date",
+  );
+  type SavedMagicItem = NonNullable<typeof savedItems>[number];
+  const sortedItems = sortLibrary<SavedMagicItem>(savedItems, itemSort, {
+    date: (a, b) => cmpDateDesc(a, b) || cmpText(a.name, b.name),
+    name: (a, b) => cmpText(a.name, b.name),
+    rarity: (a, b) =>
+      cmpOrdinalDesc(MAGIC_ITEM_RARITY_ORDER, a.rarity, b.rarity) ||
+      cmpText(a.name, b.name),
+  });
+  const itemIds = sortedItems.map((e) => e.id);
 
   const runGenerate = (data: {
     description: string;
@@ -1162,6 +1536,71 @@ function MagicItemGenerator() {
           </CollapsibleItemCard>
         </div>
       )}
+
+      <div className="space-y-3">
+        <LibraryHeader
+          title="Magic Item Library"
+          ids={itemIds}
+          isCollapsed={itemCollapsed}
+          setAll={setAllItems}
+          sort={{
+            value: itemSort,
+            onChange: setItemSort,
+            options: MAGIC_ITEM_SORT_OPTIONS,
+          }}
+        />
+        {savedItems?.length === 0 && (
+          <p className="text-sm text-muted-foreground text-center py-6">
+            No saved magic items yet. Forge one above to start your homebrew
+            compendium.
+          </p>
+        )}
+        {sortedItems.map((item) => (
+          <CollapsibleItemCard
+            key={item.id}
+            collapsed={itemCollapsed(item.id)}
+            onToggle={() => toggleItem(item.id)}
+            className="bg-card border border-border rounded-xl p-4 shadow-sm space-y-2"
+            bodyClassName="space-y-2"
+            title={
+              <div className="flex items-baseline gap-2 flex-wrap">
+                <h3 className="font-serif font-bold text-lg">{item.name}</h3>
+                {item.rarity && (
+                  <span className="text-xs font-mono bg-muted px-1.5 py-0.5 rounded capitalize">
+                    {item.rarity}
+                  </span>
+                )}
+              </div>
+            }
+            action={
+              <Button
+                variant="ghost"
+                size="icon"
+                className="w-8 h-8 text-muted-foreground hover:text-destructive"
+                onClick={() =>
+                  removeItem.mutate(
+                    { category: "magic-items", entryId: item.id },
+                    {
+                      onSuccess: () =>
+                        queryClient.invalidateQueries({
+                          queryKey: getListCompendiumQueryKey("magic-items"),
+                        }),
+                    },
+                  )
+                }
+              >
+                <Trash className="w-4 h-4" />
+              </Button>
+            }
+          >
+            {item.summary && (
+              <p className="text-sm capitalize text-muted-foreground">
+                {item.summary}
+              </p>
+            )}
+          </CollapsibleItemCard>
+        ))}
+      </div>
     </div>
   );
 }
@@ -1189,7 +1628,16 @@ function HookBoard() {
   const { isCollapsed, toggle, setAll } = useCollapseState(
     HOOK_COLLAPSE_STORAGE_KEY,
   );
-  const hookIds = hooks?.map((h) => h.id) ?? [];
+  const [hookSort, setHookSort] = usePersistedPref(
+    "realms:hook-library:sort",
+    "date",
+  );
+  type HookItem = NonNullable<typeof hooks>[number];
+  const sortedHooks = sortLibrary<HookItem>(hooks, hookSort, {
+    date: (a, b) => cmpDateDesc(a, b) || cmpText(a.title, b.title),
+    name: (a, b) => cmpText(a.title, b.title),
+  });
+  const hookIds = sortedHooks.map((h) => h.id);
 
   const applyPreset = (v: HookPreset) => setTheme(v.theme);
   const handleRandom = () => applyPreset(randomItem(HOOK_PRESETS).roll());
@@ -1301,13 +1749,18 @@ function HookBoard() {
           ids={hookIds}
           isCollapsed={isCollapsed}
           setAll={setAll}
+          sort={{
+            value: hookSort,
+            onChange: setHookSort,
+            options: HOOK_SORT_OPTIONS,
+          }}
         />
         {hooks?.length === 0 && (
           <p className="text-sm text-muted-foreground text-center py-6">
             No saved hooks yet.
           </p>
         )}
-        {hooks?.map((hook) => (
+        {sortedHooks.map((hook) => (
           <CollapsibleItemCard
             key={hook.id}
             collapsed={isCollapsed(hook.id)}
@@ -1371,7 +1824,23 @@ function SettlementGenerator() {
   const { isCollapsed, toggle, setAll } = useCollapseState(
     SETTLEMENT_COLLAPSE_STORAGE_KEY,
   );
-  const settlementIds = settlements?.map((s) => s.id) ?? [];
+  const [settlementSort, setSettlementSort] = usePersistedPref(
+    "realms:settlement-library:sort",
+    "date",
+  );
+  type SettlementItem = NonNullable<typeof settlements>[number];
+  const sortedSettlements = sortLibrary<SettlementItem>(
+    settlements,
+    settlementSort,
+    {
+      date: (a, b) => cmpDateDesc(a, b) || cmpText(a.name, b.name),
+      name: (a, b) => cmpText(a.name, b.name),
+      size: (a, b) =>
+        cmpOrdinalDesc(SETTLEMENT_SIZES, a.size, b.size) ||
+        cmpText(a.name, b.name),
+    },
+  );
+  const settlementIds = sortedSettlements.map((s) => s.id);
 
   const applyPreset = (v: SettlementPreset) => {
     setDescription(v.description);
@@ -1500,13 +1969,18 @@ function SettlementGenerator() {
           ids={settlementIds}
           isCollapsed={isCollapsed}
           setAll={setAll}
+          sort={{
+            value: settlementSort,
+            onChange: setSettlementSort,
+            options: SETTLEMENT_SORT_OPTIONS,
+          }}
         />
         {settlements?.length === 0 && (
           <p className="text-sm text-muted-foreground text-center py-6">
             No saved settlements yet.
           </p>
         )}
-        {settlements?.map((settlement) => (
+        {sortedSettlements.map((settlement) => (
           <CollapsibleItemCard
             key={settlement.id}
             collapsed={isCollapsed(settlement.id)}
@@ -1939,7 +2413,16 @@ function MapGenerator() {
   const { isCollapsed, toggle, setAll } = useCollapseState(
     "realms:map-library:collapsed",
   );
-  const mapIds = maps?.map((m) => m.id) ?? [];
+  const [mapSort, setMapSort] = usePersistedPref(
+    "realms:map-library:sort",
+    "date",
+  );
+  type MapItem = NonNullable<typeof maps>[number];
+  const sortedMaps = sortLibrary<MapItem>(maps, mapSort, {
+    date: (a, b) => cmpDateDesc(a, b) || cmpText(a.name, b.name),
+    name: (a, b) => cmpText(a.name, b.name),
+  });
+  const mapIds = sortedMaps.map((m) => m.id);
 
   const applyPreset = (v: MapPreset) => {
     setDescription(v.description);
@@ -2072,6 +2555,11 @@ function MapGenerator() {
           ids={mapIds}
           isCollapsed={isCollapsed}
           setAll={setAll}
+          sort={{
+            value: mapSort,
+            onChange: setMapSort,
+            options: MAP_SORT_OPTIONS,
+          }}
         />
         {maps?.length === 0 && (
           <p className="text-sm text-muted-foreground text-center py-6">
@@ -2079,7 +2567,7 @@ function MapGenerator() {
           </p>
         )}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {maps?.map((map) => {
+          {sortedMaps.map((map) => {
             const collapsed = isCollapsed(map.id);
             return (
               <div
@@ -2226,7 +2714,19 @@ function TreasureGenerator() {
   const { isCollapsed, toggle, setAll } = useCollapseState(
     "realms:treasure-library:collapsed",
   );
-  const treasureIds = treasures?.map((t) => t.id) ?? [];
+  const [treasureSort, setTreasureSort] = usePersistedPref(
+    "realms:treasure-library:sort",
+    "date",
+  );
+  type TreasureItem = NonNullable<typeof treasures>[number];
+  const sortedTreasures = sortLibrary<TreasureItem>(treasures, treasureSort, {
+    date: (a, b) => cmpDateDesc(a, b) || cmpText(a.name, b.name),
+    name: (a, b) => cmpText(a.name, b.name),
+    tier: (a, b) =>
+      cmpOrdinalDesc(TREASURE_TIER_ORDER, a.tier, b.tier) ||
+      cmpText(a.name, b.name),
+  });
+  const treasureIds = sortedTreasures.map((t) => t.id);
 
   const applyPreset = (v: TreasurePreset) => {
     setTier(v.tier);
@@ -2378,13 +2878,18 @@ function TreasureGenerator() {
           ids={treasureIds}
           isCollapsed={isCollapsed}
           setAll={setAll}
+          sort={{
+            value: treasureSort,
+            onChange: setTreasureSort,
+            options: TREASURE_SORT_OPTIONS,
+          }}
         />
         {treasures?.length === 0 && (
           <p className="text-sm text-muted-foreground text-center py-6">
             No saved treasure hoards yet.
           </p>
         )}
-        {treasures?.map((treasure) => (
+        {sortedTreasures.map((treasure) => (
           <CollapsibleItemCard
             key={treasure.id}
             collapsed={isCollapsed(treasure.id)}
@@ -2471,7 +2976,19 @@ function TrapGenerator() {
   const { isCollapsed, toggle, setAll } = useCollapseState(
     "realms:trap-library:collapsed",
   );
-  const trapIds = traps?.map((t) => t.id) ?? [];
+  const [trapSort, setTrapSort] = usePersistedPref(
+    "realms:trap-library:sort",
+    "date",
+  );
+  type TrapItem = NonNullable<typeof traps>[number];
+  const sortedTraps = sortLibrary<TrapItem>(traps, trapSort, {
+    date: (a, b) => cmpDateDesc(a, b) || cmpText(a.name, b.name),
+    name: (a, b) => cmpText(a.name, b.name),
+    severity: (a, b) =>
+      cmpOrdinalDesc(TRAP_SEVERITY_ORDER, a.severity, b.severity) ||
+      cmpText(a.name, b.name),
+  });
+  const trapIds = sortedTraps.map((t) => t.id);
 
   const applyPreset = (v: TrapPreset) => {
     setPrompt(v.prompt);
@@ -2619,13 +3136,18 @@ function TrapGenerator() {
           ids={trapIds}
           isCollapsed={isCollapsed}
           setAll={setAll}
+          sort={{
+            value: trapSort,
+            onChange: setTrapSort,
+            options: TRAP_SORT_OPTIONS,
+          }}
         />
         {traps?.length === 0 && (
           <p className="text-sm text-muted-foreground text-center py-6">
             No saved traps yet.
           </p>
         )}
-        {traps?.map((trap) => (
+        {sortedTraps.map((trap) => (
           <CollapsibleItemCard
             key={trap.id}
             collapsed={isCollapsed(trap.id)}
@@ -2716,7 +3238,18 @@ function TableGenerator() {
   const { isCollapsed, toggle, setAll } = useCollapseState(
     "realms:table-library:collapsed",
   );
-  const tableIds = tables?.map((t) => t.id) ?? [];
+  const [tableSort, setTableSort] = usePersistedPref(
+    "realms:table-library:sort",
+    "date",
+  );
+  type TableItem = NonNullable<typeof tables>[number];
+  const sortedTables = sortLibrary<TableItem>(tables, tableSort, {
+    date: (a, b) => cmpDateDesc(a, b) || cmpText(a.name, b.name),
+    name: (a, b) => cmpText(a.name, b.name),
+    type: (a, b) =>
+      cmpText(a.tableType, b.tableType) || cmpText(a.name, b.name),
+  });
+  const tableIds = sortedTables.map((t) => t.id);
 
   const applyPreset = (v: TablePreset) => {
     setRegion(v.region);
@@ -2868,13 +3401,18 @@ function TableGenerator() {
           ids={tableIds}
           isCollapsed={isCollapsed}
           setAll={setAll}
+          sort={{
+            value: tableSort,
+            onChange: setTableSort,
+            options: TABLE_SORT_OPTIONS,
+          }}
         />
         {tables?.length === 0 && (
           <p className="text-sm text-muted-foreground text-center py-6">
             No saved tables yet.
           </p>
         )}
-        {tables?.map((table) => (
+        {sortedTables.map((table) => (
           <CollapsibleItemCard
             key={table.id}
             collapsed={isCollapsed(table.id)}
@@ -2969,7 +3507,16 @@ function QuestGenerator() {
   const { isCollapsed, toggle, setAll } = useCollapseState(
     "realms:quest-library:collapsed",
   );
-  const questIds = quests?.map((q) => q.id) ?? [];
+  const [questSort, setQuestSort] = usePersistedPref(
+    "realms:quest-library:sort",
+    "date",
+  );
+  type QuestItem = NonNullable<typeof quests>[number];
+  const sortedQuests = sortLibrary<QuestItem>(quests, questSort, {
+    date: (a, b) => cmpDateDesc(a, b) || cmpText(a.title, b.title),
+    name: (a, b) => cmpText(a.title, b.title),
+  });
+  const questIds = sortedQuests.map((q) => q.id);
 
   const applyPreset = (v: QuestPreset) => {
     setPremise(v.premise);
@@ -3106,13 +3653,18 @@ function QuestGenerator() {
           ids={questIds}
           isCollapsed={isCollapsed}
           setAll={setAll}
+          sort={{
+            value: questSort,
+            onChange: setQuestSort,
+            options: QUEST_SORT_OPTIONS,
+          }}
         />
         {quests?.length === 0 && (
           <p className="text-sm text-muted-foreground text-center py-6">
             No saved quests yet.
           </p>
         )}
-        {quests?.map((quest) => (
+        {sortedQuests.map((quest) => (
           <CollapsibleItemCard
             key={quest.id}
             collapsed={isCollapsed(quest.id)}
@@ -3235,7 +3787,19 @@ function PuzzleGenerator() {
   const { isCollapsed, toggle, setAll } = useCollapseState(
     "realms:puzzle-library:collapsed",
   );
-  const puzzleIds = puzzles?.map((p) => p.id) ?? [];
+  const [puzzleSort, setPuzzleSort] = usePersistedPref(
+    "realms:puzzle-library:sort",
+    "date",
+  );
+  type PuzzleItem = NonNullable<typeof puzzles>[number];
+  const sortedPuzzles = sortLibrary<PuzzleItem>(puzzles, puzzleSort, {
+    date: (a, b) => cmpDateDesc(a, b) || cmpText(a.name, b.name),
+    name: (a, b) => cmpText(a.name, b.name),
+    difficulty: (a, b) =>
+      cmpOrdinalDesc(PUZZLE_DIFFICULTY_ORDER, a.difficulty, b.difficulty) ||
+      cmpText(a.name, b.name),
+  });
+  const puzzleIds = sortedPuzzles.map((p) => p.id);
 
   const applyPreset = (v: PuzzlePreset) => {
     setPrompt(v.prompt);
@@ -3390,13 +3954,18 @@ function PuzzleGenerator() {
           ids={puzzleIds}
           isCollapsed={isCollapsed}
           setAll={setAll}
+          sort={{
+            value: puzzleSort,
+            onChange: setPuzzleSort,
+            options: PUZZLE_SORT_OPTIONS,
+          }}
         />
         {puzzles?.length === 0 && (
           <p className="text-sm text-muted-foreground text-center py-6">
             No saved puzzles yet.
           </p>
         )}
-        {puzzles?.map((puzzle) => (
+        {sortedPuzzles.map((puzzle) => (
           <CollapsibleItemCard
             key={puzzle.id}
             collapsed={isCollapsed(puzzle.id)}
