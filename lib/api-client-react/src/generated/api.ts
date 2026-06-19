@@ -55,6 +55,8 @@ import type {
   GeneratedTable,
   GeneratedTrap,
   GeneratedTreasure,
+  GetCompendiumCount200,
+  GetCompendiumCountParams,
   HealthStatus,
   HookGenerateInput,
   HookSaveInput,
@@ -8928,6 +8930,95 @@ export const useCreateCompendiumEntry = <TError = ErrorType<BadRequestResponse |
       > => {
       return useMutation(getCreateCompendiumEntryMutationOptions(options));
     }
+
+export const getGetCompendiumCountUrl = (category: string,
+    params?: GetCompendiumCountParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/compendium/${category}/count?${stringifiedParams}` : `/api/compendium/${category}/count`
+}
+
+/**
+ * @summary Total count of matching compendium entries (SRD + homebrew) in a category
+ */
+export const getCompendiumCount = async (category: string,
+    params?: GetCompendiumCountParams, options?: RequestInit): Promise<GetCompendiumCount200> => {
+
+  return customFetch<GetCompendiumCount200>(getGetCompendiumCountUrl(category,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCompendiumCountQueryKey = (category: string,
+    params?: GetCompendiumCountParams,) => {
+    return [
+    `/api/compendium/${category}/count`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetCompendiumCountQueryOptions = <TData = Awaited<ReturnType<typeof getCompendiumCount>>, TError = ErrorType<BadRequestResponse | UnauthorizedResponse>>(category: string,
+    params?: GetCompendiumCountParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCompendiumCount>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCompendiumCountQueryKey(category,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCompendiumCount>>> = ({ signal }) => getCompendiumCount(category,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(category), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCompendiumCount>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCompendiumCountQueryResult = NonNullable<Awaited<ReturnType<typeof getCompendiumCount>>>
+export type GetCompendiumCountQueryError = ErrorType<BadRequestResponse | UnauthorizedResponse>
+
+
+/**
+ * @summary Total count of matching compendium entries (SRD + homebrew) in a category
+ */
+
+export function useGetCompendiumCount<TData = Awaited<ReturnType<typeof getCompendiumCount>>, TError = ErrorType<BadRequestResponse | UnauthorizedResponse>>(
+ category: string,
+    params?: GetCompendiumCountParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCompendiumCount>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCompendiumCountQueryOptions(category,params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
 
 export const getGetCompendiumFacetsUrl = (category: string,) => {
 

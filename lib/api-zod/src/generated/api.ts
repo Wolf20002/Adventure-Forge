@@ -3999,6 +3999,33 @@ export const CreateCompendiumEntryBody = zod.object({
 
 
 /**
+ * @summary Total count of matching compendium entries (SRD + homebrew) in a category
+ */
+export const GetCompendiumCountParams = zod.object({
+  "category": zod.coerce.string()
+})
+
+export const GetCompendiumCountQueryParams = zod.object({
+  "search": zod.coerce.string().optional(),
+  "source": zod.enum(['official', 'srd', 'original', 'homebrew']).optional(),
+  "level": zod.coerce.number().optional(),
+  "school": zod.coerce.string().optional(),
+  "className": zod.coerce.string().optional(),
+  "challengeRating": zod.coerce.number().optional(),
+  "monsterType": zod.coerce.string().optional(),
+  "rarity": zod.coerce.string().optional()
+})
+
+export const getCompendiumCountResponseTotalMin = 0;
+
+
+
+export const GetCompendiumCountResponse = zod.object({
+  "total": zod.number().min(getCompendiumCountResponseTotalMin)
+})
+
+
+/**
  * @summary Distinct filter facet values for a category
  */
 export const GetCompendiumFacetsParams = zod.object({

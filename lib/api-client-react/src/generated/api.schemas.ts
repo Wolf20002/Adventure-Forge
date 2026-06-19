@@ -1832,6 +1832,32 @@ export const ListCompendiumSource = {
   homebrew: 'homebrew',
 } as const;
 
+export type GetCompendiumCountParams = {
+search?: string;
+source?: GetCompendiumCountSource;
+level?: number;
+school?: string;
+className?: string;
+challengeRating?: number;
+monsterType?: string;
+rarity?: string;
+};
+
+export type GetCompendiumCountSource = typeof GetCompendiumCountSource[keyof typeof GetCompendiumCountSource];
+
+
+export const GetCompendiumCountSource = {
+  official: 'official',
+  srd: 'srd',
+  original: 'original',
+  homebrew: 'homebrew',
+} as const;
+
+export type GetCompendiumCount200 = {
+  /** @minimum 0 */
+  total: number;
+};
+
 export type ListImportCandidatesParams = {
 status?: ListImportCandidatesStatus;
 type?: string;

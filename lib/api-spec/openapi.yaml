@@ -2508,6 +2508,75 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
 
+  /compendium/{category}/count:
+    get:
+      operationId: getCompendiumCount
+      tags: [compendium]
+      summary: Total count of matching compendium entries (SRD + homebrew) in a category
+      parameters:
+        - name: category
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: source
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [official, srd, original, homebrew]
+        - name: level
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: school
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: className
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: challengeRating
+          in: query
+          required: false
+          schema:
+            type: number
+        - name: monsterType
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: rarity
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Total matching entries
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [total]
+                properties:
+                  total:
+                    type: integer
+                    minimum: 0
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
   /compendium/{category}/facets:
     get:
       operationId: getCompendiumFacets

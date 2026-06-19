@@ -8,6 +8,8 @@ import {
 import {
   ListCompendiumQueryParams,
   ListCompendiumResponse,
+  GetCompendiumCountQueryParams,
+  GetCompendiumCountResponse,
   CreateCompendiumEntryBody,
   GetCompendiumEntryResponse,
   GetCompendiumFacetsResponse,
@@ -216,6 +218,45 @@ router.get("/compendium/:category", async (req, res): Promise<void> => {
   const paged =
     q.limit !== undefined ? result.slice(offset, offset + q.limit) : result;
   res.json(ListCompendiumResponse.parse(paged));
+});
+
+router.get("/compendium/:category/count", async (req, res): Promise<void> => {
+  const userId = currentUserId(req);
+  const category = req.params.category;
+  if (!isCompendiumCategory(category)) {
+    res.status(400).json({ error: `Unknown category "${category}"` });
+    return;
+  }
+  const query = GetCompendiumCountQueryParams.safeParse(req.query);
+  if (!query.success) {
+    res.status(400).json({ error: query.error.message });
+    return;
+  }
+  const q = query.data;
+  const filters: CompendiumFilters = {
+    search: q.search,
+    level: q.level,
+    school: q.school,
+    className: q.className,
+    challengeRating: q.challengeRating,
+    monsterType: q.monsterType,
+    rarity: q.rarity,
+  };
+
+  const s = q.source;
+  let pool: CompendiumEntry[] = [];
+  if (s === undefined || s === "official" || s === "srd" || s === "original") {
+    let official = getOfficialEntries(category);
+    if (s === "srd") official = official.filter((e) => e.source === "srd");
+    else if (s === "original")
+      official = official.filter((e) => e.source === "original");
+    pool = pool.concat(official);
+  }
+  if (s === undefined || s === "homebrew") {
+    pool = pool.concat(await loadHomebrew(category, userId));
+  }
+  const total = filterEntries(pool, filters).length;
+  res.json(GetCompendiumCountResponse.parse({ total }));
 });
 
 router.post("/compendium/:category", async (req, res): Promise<void> => {

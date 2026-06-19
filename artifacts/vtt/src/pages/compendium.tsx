@@ -4,11 +4,13 @@ import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import {
   listCompendium,
   useGetCompendiumFacets,
+  useGetCompendiumCount,
   useCreateCompendiumEntry,
   useDeleteCompendiumEntry,
   useGenerateCompendiumEntryImage,
   useImportCompendium,
   getListCompendiumQueryKey,
+  getGetCompendiumCountQueryKey,
   getGetCompendiumFacetsQueryKey,
   type CompendiumEntry,
   type ListCompendiumParams,
@@ -145,6 +147,7 @@ export function CompendiumPage() {
         : allPages.length * PAGE_SIZE,
   });
   const { data: facets } = useGetCompendiumFacets(category);
+  const { data: countData } = useGetCompendiumCount(category, params);
 
   const loadMoreRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -169,6 +172,9 @@ export function CompendiumPage() {
   function invalidateCategory() {
     queryClient.invalidateQueries({
       queryKey: getListCompendiumQueryKey(category),
+    });
+    queryClient.invalidateQueries({
+      queryKey: getGetCompendiumCountQueryKey(category),
     });
     queryClient.invalidateQueries({
       queryKey: getGetCompendiumFacetsQueryKey(category),
@@ -428,8 +434,12 @@ export function CompendiumPage() {
       ) : (
         <>
           <p className="text-sm text-muted-foreground">
-            {list.length}
-            {hasNextPage ? "+" : ""} entries
+            {countData === undefined
+              ? `${list.length}${hasNextPage ? "+" : ""}`
+              : countData.total < 10
+                ? `${countData.total}`
+                : `${Math.floor(countData.total / 10) * 10}+`}{" "}
+            entries
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {list.map((entry) => (

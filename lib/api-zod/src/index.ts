@@ -7,3 +7,5 @@ export * from "./generated/types";
 export { ListCompendiumParams } from "./generated/api";
 // `listImportCandidates` has the same path-param + query-param collision.
 export { ListImportCandidatesParams } from "./generated/api";
+// `getCompendiumCount` has the same path-param + query-param collision.
+export { GetCompendiumCountParams } from "./generated/api";
