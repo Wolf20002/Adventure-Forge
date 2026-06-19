@@ -1293,6 +1293,32 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
 
+  /settlements/{settlementId}/npcs/{npcIndex}/details:
+    post:
+      operationId: generateSettlementNpcDetails
+      tags: [ai]
+      summary: Generate and persist a settlement NPC's full stat block, or return the saved one (DM only)
+      parameters:
+        - $ref: "#/components/parameters/SettlementId"
+        - name: npcIndex
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated settlement
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settlement"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
   /sessions/{sessionId}/load-library-map:
     post:
       operationId: loadLibraryMapToSession
@@ -4395,6 +4421,30 @@ components:
           type: string
         dangers:
           type: string
+    SettlementNpcDetails:
+      type: object
+      required: [challengeRating, abilityScores, inventory, personality, background, wares, services]
+      properties:
+        challengeRating:
+          type: string
+        abilityScores:
+          $ref: "#/components/schemas/NpcAbilityScores"
+        inventory:
+          type: array
+          items:
+            type: string
+        personality:
+          type: string
+        background:
+          type: string
+        wares:
+          type: array
+          items:
+            $ref: "#/components/schemas/NpcWare"
+        services:
+          type: array
+          items:
+            $ref: "#/components/schemas/NpcService"
     SettlementNpc:
       type: object
       required: [name, race, role, description]
@@ -4409,6 +4459,10 @@ components:
           type: string
         portraitUrl:
           type: ["string", "null"]
+        details:
+          oneOf:
+            - $ref: "#/components/schemas/SettlementNpcDetails"
+            - type: "null"
     SettlementLocation:
       type: object
       required: [name, type, description]

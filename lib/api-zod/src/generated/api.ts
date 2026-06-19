@@ -1941,7 +1941,29 @@ export const ListSettlementsResponseItem = zod.object({
   "race": zod.string(),
   "role": zod.string(),
   "description": zod.string(),
-  "portraitUrl": zod.string().nullish()
+  "portraitUrl": zod.string().nullish(),
+  "details": zod.union([zod.object({
+  "challengeRating": zod.string(),
+  "abilityScores": zod.object({
+  "strength": zod.number(),
+  "dexterity": zod.number(),
+  "constitution": zod.number(),
+  "intelligence": zod.number(),
+  "wisdom": zod.number(),
+  "charisma": zod.number()
+}),
+  "inventory": zod.array(zod.string()),
+  "personality": zod.string(),
+  "background": zod.string(),
+  "wares": zod.array(zod.object({
+  "item": zod.string(),
+  "price": zod.string()
+})),
+  "services": zod.array(zod.object({
+  "service": zod.string(),
+  "cost": zod.string()
+}))
+}),zod.null()]).optional()
 })),
   "locations": zod.array(zod.object({
   "name": zod.string(),
@@ -1984,7 +2006,29 @@ export const SaveSettlementBody = zod.object({
   "race": zod.string(),
   "role": zod.string(),
   "description": zod.string(),
-  "portraitUrl": zod.string().nullish()
+  "portraitUrl": zod.string().nullish(),
+  "details": zod.union([zod.object({
+  "challengeRating": zod.string(),
+  "abilityScores": zod.object({
+  "strength": zod.number(),
+  "dexterity": zod.number(),
+  "constitution": zod.number(),
+  "intelligence": zod.number(),
+  "wisdom": zod.number(),
+  "charisma": zod.number()
+}),
+  "inventory": zod.array(zod.string()),
+  "personality": zod.string(),
+  "background": zod.string(),
+  "wares": zod.array(zod.object({
+  "item": zod.string(),
+  "price": zod.string()
+})),
+  "services": zod.array(zod.object({
+  "service": zod.string(),
+  "cost": zod.string()
+}))
+}),zod.null()]).optional()
 })),
   "locations": zod.array(zod.object({
   "name": zod.string(),
@@ -2027,7 +2071,29 @@ export const GenerateSettlementResponse = zod.object({
   "race": zod.string(),
   "role": zod.string(),
   "description": zod.string(),
-  "portraitUrl": zod.string().nullish()
+  "portraitUrl": zod.string().nullish(),
+  "details": zod.union([zod.object({
+  "challengeRating": zod.string(),
+  "abilityScores": zod.object({
+  "strength": zod.number(),
+  "dexterity": zod.number(),
+  "constitution": zod.number(),
+  "intelligence": zod.number(),
+  "wisdom": zod.number(),
+  "charisma": zod.number()
+}),
+  "inventory": zod.array(zod.string()),
+  "personality": zod.string(),
+  "background": zod.string(),
+  "wares": zod.array(zod.object({
+  "item": zod.string(),
+  "price": zod.string()
+})),
+  "services": zod.array(zod.object({
+  "service": zod.string(),
+  "cost": zod.string()
+}))
+}),zod.null()]).optional()
 })),
   "locations": zod.array(zod.object({
   "name": zod.string(),
@@ -2077,7 +2143,93 @@ export const GenerateSettlementNpcPortraitResponse = zod.object({
   "race": zod.string(),
   "role": zod.string(),
   "description": zod.string(),
-  "portraitUrl": zod.string().nullish()
+  "portraitUrl": zod.string().nullish(),
+  "details": zod.union([zod.object({
+  "challengeRating": zod.string(),
+  "abilityScores": zod.object({
+  "strength": zod.number(),
+  "dexterity": zod.number(),
+  "constitution": zod.number(),
+  "intelligence": zod.number(),
+  "wisdom": zod.number(),
+  "charisma": zod.number()
+}),
+  "inventory": zod.array(zod.string()),
+  "personality": zod.string(),
+  "background": zod.string(),
+  "wares": zod.array(zod.object({
+  "item": zod.string(),
+  "price": zod.string()
+})),
+  "services": zod.array(zod.object({
+  "service": zod.string(),
+  "cost": zod.string()
+}))
+}),zod.null()]).optional()
+})),
+  "locations": zod.array(zod.object({
+  "name": zod.string(),
+  "type": zod.string(),
+  "description": zod.string()
+})),
+  "hooks": zod.array(zod.string()),
+  "mapId": zod.string().nullable(),
+  "mapPreviewUrl": zod.string().nullable(),
+  "townImageUrl": zod.string().nullable(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Generate and persist a settlement NPC's full stat block, or return the saved one (DM only)
+ */
+export const GenerateSettlementNpcDetailsParams = zod.object({
+  "settlementId": zod.coerce.string(),
+  "npcIndex": zod.coerce.number()
+})
+
+export const GenerateSettlementNpcDetailsResponse = zod.object({
+  "id": zod.string(),
+  "sessionId": zod.string().nullable(),
+  "name": zod.string(),
+  "size": zod.string(),
+  "statistics": zod.object({
+  "population": zod.string(),
+  "government": zod.string(),
+  "economy": zod.string(),
+  "defenses": zod.string(),
+  "demographics": zod.string(),
+  "notableFeature": zod.string(),
+  "dangers": zod.string()
+}),
+  "npcs": zod.array(zod.object({
+  "name": zod.string(),
+  "race": zod.string(),
+  "role": zod.string(),
+  "description": zod.string(),
+  "portraitUrl": zod.string().nullish(),
+  "details": zod.union([zod.object({
+  "challengeRating": zod.string(),
+  "abilityScores": zod.object({
+  "strength": zod.number(),
+  "dexterity": zod.number(),
+  "constitution": zod.number(),
+  "intelligence": zod.number(),
+  "wisdom": zod.number(),
+  "charisma": zod.number()
+}),
+  "inventory": zod.array(zod.string()),
+  "personality": zod.string(),
+  "background": zod.string(),
+  "wares": zod.array(zod.object({
+  "item": zod.string(),
+  "price": zod.string()
+})),
+  "services": zod.array(zod.object({
+  "service": zod.string(),
+  "cost": zod.string()
+}))
+}),zod.null()]).optional()
 })),
   "locations": zod.array(zod.object({
   "name": zod.string(),
@@ -2629,7 +2781,29 @@ export const ListLibrarySettlementsResponseItem = zod.object({
   "race": zod.string(),
   "role": zod.string(),
   "description": zod.string(),
-  "portraitUrl": zod.string().nullish()
+  "portraitUrl": zod.string().nullish(),
+  "details": zod.union([zod.object({
+  "challengeRating": zod.string(),
+  "abilityScores": zod.object({
+  "strength": zod.number(),
+  "dexterity": zod.number(),
+  "constitution": zod.number(),
+  "intelligence": zod.number(),
+  "wisdom": zod.number(),
+  "charisma": zod.number()
+}),
+  "inventory": zod.array(zod.string()),
+  "personality": zod.string(),
+  "background": zod.string(),
+  "wares": zod.array(zod.object({
+  "item": zod.string(),
+  "price": zod.string()
+})),
+  "services": zod.array(zod.object({
+  "service": zod.string(),
+  "cost": zod.string()
+}))
+}),zod.null()]).optional()
 })),
   "locations": zod.array(zod.object({
   "name": zod.string(),
@@ -2668,7 +2842,29 @@ export const SaveLibrarySettlementBody = zod.object({
   "race": zod.string(),
   "role": zod.string(),
   "description": zod.string(),
-  "portraitUrl": zod.string().nullish()
+  "portraitUrl": zod.string().nullish(),
+  "details": zod.union([zod.object({
+  "challengeRating": zod.string(),
+  "abilityScores": zod.object({
+  "strength": zod.number(),
+  "dexterity": zod.number(),
+  "constitution": zod.number(),
+  "intelligence": zod.number(),
+  "wisdom": zod.number(),
+  "charisma": zod.number()
+}),
+  "inventory": zod.array(zod.string()),
+  "personality": zod.string(),
+  "background": zod.string(),
+  "wares": zod.array(zod.object({
+  "item": zod.string(),
+  "price": zod.string()
+})),
+  "services": zod.array(zod.object({
+  "service": zod.string(),
+  "cost": zod.string()
+}))
+}),zod.null()]).optional()
 })),
   "locations": zod.array(zod.object({
   "name": zod.string(),
@@ -2707,7 +2903,29 @@ export const GenerateLibrarySettlementResponse = zod.object({
   "race": zod.string(),
   "role": zod.string(),
   "description": zod.string(),
-  "portraitUrl": zod.string().nullish()
+  "portraitUrl": zod.string().nullish(),
+  "details": zod.union([zod.object({
+  "challengeRating": zod.string(),
+  "abilityScores": zod.object({
+  "strength": zod.number(),
+  "dexterity": zod.number(),
+  "constitution": zod.number(),
+  "intelligence": zod.number(),
+  "wisdom": zod.number(),
+  "charisma": zod.number()
+}),
+  "inventory": zod.array(zod.string()),
+  "personality": zod.string(),
+  "background": zod.string(),
+  "wares": zod.array(zod.object({
+  "item": zod.string(),
+  "price": zod.string()
+})),
+  "services": zod.array(zod.object({
+  "service": zod.string(),
+  "cost": zod.string()
+}))
+}),zod.null()]).optional()
 })),
   "locations": zod.array(zod.object({
   "name": zod.string(),
@@ -2773,7 +2991,29 @@ export const GenerateSettlementMapResponse = zod.object({
   "race": zod.string(),
   "role": zod.string(),
   "description": zod.string(),
-  "portraitUrl": zod.string().nullish()
+  "portraitUrl": zod.string().nullish(),
+  "details": zod.union([zod.object({
+  "challengeRating": zod.string(),
+  "abilityScores": zod.object({
+  "strength": zod.number(),
+  "dexterity": zod.number(),
+  "constitution": zod.number(),
+  "intelligence": zod.number(),
+  "wisdom": zod.number(),
+  "charisma": zod.number()
+}),
+  "inventory": zod.array(zod.string()),
+  "personality": zod.string(),
+  "background": zod.string(),
+  "wares": zod.array(zod.object({
+  "item": zod.string(),
+  "price": zod.string()
+})),
+  "services": zod.array(zod.object({
+  "service": zod.string(),
+  "cost": zod.string()
+}))
+}),zod.null()]).optional()
 })),
   "locations": zod.array(zod.object({
   "name": zod.string(),
@@ -2814,7 +3054,29 @@ export const GenerateSettlementTownImageResponse = zod.object({
   "race": zod.string(),
   "role": zod.string(),
   "description": zod.string(),
-  "portraitUrl": zod.string().nullish()
+  "portraitUrl": zod.string().nullish(),
+  "details": zod.union([zod.object({
+  "challengeRating": zod.string(),
+  "abilityScores": zod.object({
+  "strength": zod.number(),
+  "dexterity": zod.number(),
+  "constitution": zod.number(),
+  "intelligence": zod.number(),
+  "wisdom": zod.number(),
+  "charisma": zod.number()
+}),
+  "inventory": zod.array(zod.string()),
+  "personality": zod.string(),
+  "background": zod.string(),
+  "wares": zod.array(zod.object({
+  "item": zod.string(),
+  "price": zod.string()
+})),
+  "services": zod.array(zod.object({
+  "service": zod.string(),
+  "cost": zod.string()
+}))
+}),zod.null()]).optional()
 })),
   "locations": zod.array(zod.object({
   "name": zod.string(),

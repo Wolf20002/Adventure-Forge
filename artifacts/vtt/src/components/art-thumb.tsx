@@ -4,7 +4,9 @@ import { Button } from "@/components/ui/button";
 
 /**
  * Compact AI-art control: shows a stored asset thumbnail (resolved with auth via
- * AssetImage) plus a generate/regenerate button with a pending spinner.
+ * AssetImage) plus a generate/regenerate button with a pending spinner. When
+ * `onView` is provided and art exists, the thumbnail becomes a button that opens
+ * a full-size view.
  */
 export function ArtThumb({
   url,
@@ -12,6 +14,7 @@ export function ArtThumb({
   onGenerate,
   label,
   className,
+  onView,
 }: {
   /** Stored-asset path or absolute URL of the current art, if any. */
   url?: string | null;
@@ -20,20 +23,39 @@ export function ArtThumb({
   /** Lowercase noun used in the button, e.g. "portrait", "token", "art". */
   label: string;
   className?: string;
+  /** When provided and art exists, clicking the thumbnail opens a full-size view. */
+  onView?: () => void;
 }) {
+  const box =
+    "w-20 h-20 rounded-md border border-border bg-muted/40 overflow-hidden flex items-center justify-center";
   return (
     <div className={`flex flex-col items-center gap-1.5 shrink-0 ${className ?? ""}`}>
-      <div className="w-20 h-20 rounded-md border border-border bg-muted/40 overflow-hidden flex items-center justify-center">
-        {url ? (
+      {url && onView ? (
+        <button
+          type="button"
+          onClick={onView}
+          className={`${box} focus:outline-none focus:ring-2 focus:ring-ring`}
+          aria-label={`View ${label} full size`}
+        >
           <AssetImage
             src={url}
             alt={label}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover transition-transform hover:scale-105"
           />
-        ) : (
-          <ImagePlus className="w-6 h-6 text-muted-foreground/50" />
-        )}
-      </div>
+        </button>
+      ) : (
+        <div className={box}>
+          {url ? (
+            <AssetImage
+              src={url}
+              alt={label}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <ImagePlus className="w-6 h-6 text-muted-foreground/50" />
+          )}
+        </div>
+      )}
       <Button
         size="sm"
         variant="outline"

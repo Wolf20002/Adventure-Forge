@@ -962,6 +962,16 @@ export interface SettlementStatistics {
   dangers: string;
 }
 
+export interface SettlementNpcDetails {
+  challengeRating: string;
+  abilityScores: NpcAbilityScores;
+  inventory: string[];
+  personality: string;
+  background: string;
+  wares: NpcWare[];
+  services: NpcService[];
+}
+
 export interface SettlementNpc {
   name: string;
   race: string;
@@ -969,6 +979,7 @@ export interface SettlementNpc {
   description: string;
   /** @nullable */
   portraitUrl?: string | null;
+  details?: SettlementNpcDetails | null;
 }
 
 export interface SettlementLocation {

@@ -148,6 +148,7 @@ export * from './settlementGenerateInput';
 export * from './settlementGenerateInputSize';
 export * from './settlementLocation';
 export * from './settlementNpc';
+export * from './settlementNpcDetails';
 export * from './settlementSaveInput';
 export * from './settlementSaveInputSize';
 export * from './settlementStatistics';

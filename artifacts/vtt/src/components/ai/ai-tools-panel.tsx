@@ -17,6 +17,7 @@ import {
   useGenerateSettlement,
   useSaveSettlement,
   useDeleteSettlement,
+  useGenerateSettlementNpcDetails,
   useGenerateLocationDetail,
   useAddInitiativeEntry,
   useGenerateMap,
@@ -33,6 +34,7 @@ import {
 } from "@workspace/api-client-react";
 import { AssetImage } from "@/components/asset-image";
 import { ArtThumb } from "@/components/art-thumb";
+import { PortraitLightbox } from "@/components/portrait-lightbox";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -628,6 +630,7 @@ export function SettlementNpcList({
   npcs: GeneratedSettlement["npcs"];
   generateDetails: (
     npc: GeneratedSettlement["npcs"][number],
+    index: number,
   ) => Promise<GeneratedNpc>;
   saveNpc: (
     npc: GeneratedSettlement["npcs"][number],
@@ -644,6 +647,9 @@ export function SettlementNpcList({
   const [cache, setCache] = useState<Record<number, GeneratedNpc>>({});
   const [loadingIndex, setLoadingIndex] = useState<number | null>(null);
   const [savingIndex, setSavingIndex] = useState<number | null>(null);
+  const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(
+    null,
+  );
 
   const toggle = async (
     npc: GeneratedSettlement["npcs"][number],
@@ -654,10 +660,12 @@ export function SettlementNpcList({
       return;
     }
     setExpanded((p) => ({ ...p, [i]: true }));
-    if (cache[i]) return;
+    // Saved details (persisted on the record) or an in-session cache hit mean we
+    // already have the full stat block — never trigger another generation.
+    if (npc.details || cache[i]) return;
     setLoadingIndex(i);
     try {
-      const generated = await generateDetails(npc);
+      const generated = await generateDetails(npc, i);
       setCache((p) => ({ ...p, [i]: generated }));
     } catch (err) {
       toast({
@@ -679,7 +687,24 @@ export function SettlementNpcList({
       <ul className="space-y-2">
         {npcs.map((npc, i) => {
           const isOpen = !!expanded[i];
-          const details = cache[i];
+          // Prefer details persisted on the record (no AI call), then any
+          // in-session cache from a first expand.
+          const persisted: GeneratedNpc | undefined = npc.details
+            ? {
+                name: npc.name,
+                race: npc.race,
+                role: npc.role,
+                challengeRating: npc.details.challengeRating,
+                abilityScores: npc.details.abilityScores,
+                inventory: npc.details.inventory,
+                personality: npc.details.personality,
+                background: npc.details.background,
+                wares: npc.details.wares,
+                services: npc.details.services,
+                portraitUrl: npc.portraitUrl,
+              }
+            : undefined;
+          const details = persisted ?? cache[i];
           return (
             <li key={`${npc.name}-${i}`} className="text-sm">
               <div className="flex items-start justify-between gap-2">
@@ -732,6 +757,15 @@ export function SettlementNpcList({
                             url={npc.portraitUrl}
                             pending={portraitPendingIndex === i}
                             onGenerate={() => onGeneratePortrait(i)}
+                            onView={
+                              npc.portraitUrl
+                                ? () =>
+                                    setLightbox({
+                                      src: npc.portraitUrl as string,
+                                      alt: `${npc.name} portrait`,
+                                    })
+                                : undefined
+                            }
                             label="portrait"
                           />
                         )}
@@ -766,6 +800,14 @@ export function SettlementNpcList({
           );
         })}
       </ul>
+      <PortraitLightbox
+        open={lightbox !== null}
+        onOpenChange={(o) => {
+          if (!o) setLightbox(null);
+        }}
+        src={lightbox?.src}
+        alt={lightbox?.alt ?? ""}
+      />
     </div>
   );
 }
@@ -1538,6 +1580,15 @@ export type GeneratedSettlement = {
     role: string;
     description: string;
     portraitUrl?: string | null;
+    details?: {
+      challengeRating: string;
+      abilityScores: Record<(typeof ABILITY_KEYS)[number], number>;
+      inventory: string[];
+      personality: string;
+      background: string;
+      wares: { item: string; price: string }[];
+      services: { service: string; cost: string }[];
+    } | null;
   }[];
   locations: { name: string; type: string; description: string }[];
   hooks: string[];
@@ -1862,6 +1913,7 @@ function SettlementDetails({
   const generateForView = useGenerateNpc();
   const generateLocation = useGenerateLocationDetail();
   const save = useSaveNpc();
+  const npcDetails = useGenerateSettlementNpcDetails();
   const [promotingIndex, setPromotingIndex] = useState<number | null>(null);
 
   const settlementContext = `${settlement.name} (${settlement.size})`;
@@ -1870,7 +1922,24 @@ function SettlementDetails({
 
   const generateNpcDetails = async (
     npc: GeneratedSettlement["npcs"][number],
+    index: number,
   ): Promise<GeneratedNpc> => {
+    // Saved session settlements have an id: persist details on the record so
+    // re-expanding never regenerates. Unsaved drafts fall back to in-memory.
+    const settlementId = (settlement as Partial<Settlement>).id;
+    if (settlementId) {
+      const updated = await npcDetails.mutateAsync({
+        settlementId,
+        npcIndex: index,
+      });
+      queryClient.invalidateQueries({
+        queryKey: getListSettlementsQueryKey(sessionId),
+      });
+      const saved = updated.npcs[index]?.details;
+      if (saved) {
+        return { name: npc.name, race: npc.race, role: npc.role, ...saved };
+      }
+    }
     const generated = await generateForView.mutateAsync({
       sessionId,
       data: { prompt: npcPrompt(npc), locationType: settlementContext },

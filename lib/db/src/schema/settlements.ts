@@ -2,6 +2,7 @@ import { pgTable, text, jsonb, timestamp } from "drizzle-orm/pg-core";
 import { sessionsTable } from "./sessions";
 import { usersTable } from "./users";
 import { gameMapsTable } from "./gameMaps";
+import type { NpcAbilityScores, NpcWare, NpcService } from "./npcs";
 
 export type SettlementStatistics = {
   population: string;
@@ -13,12 +14,24 @@ export type SettlementStatistics = {
   dangers: string;
 };
 
+export type SettlementNpcDetails = {
+  challengeRating: string;
+  abilityScores: NpcAbilityScores;
+  inventory: string[];
+  personality: string;
+  background: string;
+  wares: NpcWare[];
+  services: NpcService[];
+};
+
 export type SettlementNpc = {
   name: string;
   race: string;
   role: string;
   description: string;
   portraitUrl?: string | null;
+  /** Full generated stat block, persisted on first expand so re-viewing never regenerates. */
+  details?: SettlementNpcDetails | null;
 };
 
 export type SettlementLocation = {

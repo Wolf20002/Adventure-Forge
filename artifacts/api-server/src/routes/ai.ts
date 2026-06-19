@@ -69,6 +69,8 @@ import {
   GenerateSettlementNpcPortraitParams,
   GenerateSettlementNpcPortraitBody,
   GenerateSettlementNpcPortraitResponse,
+  GenerateSettlementNpcDetailsParams,
+  GenerateSettlementNpcDetailsResponse,
 } from "@workspace/api-zod";
 import { generateImageBuffer } from "@workspace/integrations-openai-ai-server";
 import { currentUserId } from "../lib/auth";
@@ -813,6 +815,82 @@ router.post(
       .returning();
     res.json(
       GenerateSettlementNpcPortraitResponse.parse(toApiSettlement(updated)),
+    );
+  },
+);
+
+// Generate and persist a settlement NPC's full stat block on first expand. If the
+// NPC already has saved details, return the settlement unchanged so re-viewing
+// never triggers a regeneration.
+router.post(
+  "/settlements/:settlementId/npcs/:npcIndex/details",
+  async (req, res): Promise<void> => {
+    const userId = currentUserId(req);
+    const params = GenerateSettlementNpcDetailsParams.safeParse(req.params);
+    if (!params.success) {
+      res.status(400).json({ error: params.error.message });
+      return;
+    }
+    const [settlement] = await db
+      .select()
+      .from(settlementsTable)
+      .where(eq(settlementsTable.id, params.data.settlementId));
+    if (!settlement) {
+      res.status(404).json({ error: "Settlement not found" });
+      return;
+    }
+    // Dual ownership: library settlements are owned directly; session
+    // settlements are owned by the session DM.
+    const ownsLibrary = settlement.ownerUserId === userId;
+    const { isDm } = await loadDmSession(settlement.sessionId, userId);
+    if (!ownsLibrary && !isDm) {
+      res.status(404).json({ error: "Settlement not found" });
+      return;
+    }
+    const npcs = settlement.npcs ?? [];
+    const index = params.data.npcIndex;
+    if (!Number.isInteger(index) || index < 0 || index >= npcs.length) {
+      res.status(404).json({ error: "Settlement NPC not found" });
+      return;
+    }
+    const npc = npcs[index];
+    if (npc.details) {
+      res.json(
+        GenerateSettlementNpcDetailsResponse.parse(toApiSettlement(settlement)),
+      );
+      return;
+    }
+
+    const prompt = `${npc.name}, a ${npc.race} ${npc.role}. ${npc.description}`;
+    const context = `${settlement.name} (${settlement.size})`;
+    let generated;
+    try {
+      generated = await generateNpc(prompt, context);
+    } catch (err) {
+      const { status, message } = aiErrorResponse(err);
+      res.status(status).json({ error: message });
+      return;
+    }
+
+    const details = {
+      challengeRating: generated.challengeRating,
+      abilityScores: generated.abilityScores,
+      inventory: generated.inventory,
+      personality: generated.personality,
+      background: generated.background,
+      wares: generated.wares,
+      services: generated.services,
+    };
+    const nextNpcs = npcs.map((n, i) =>
+      i === index ? { ...n, details } : n,
+    );
+    const [updated] = await db
+      .update(settlementsTable)
+      .set({ npcs: nextNpcs })
+      .where(eq(settlementsTable.id, settlement.id))
+      .returning();
+    res.json(
+      GenerateSettlementNpcDetailsResponse.parse(toApiSettlement(updated)),
     );
   },
 );

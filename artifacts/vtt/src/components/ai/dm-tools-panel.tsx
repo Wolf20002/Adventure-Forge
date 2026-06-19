@@ -62,6 +62,7 @@ import {
   useGenerateMagicItem,
   useGenerateLibraryNpcPortrait,
   useGenerateSettlementNpcPortrait,
+  useGenerateSettlementNpcDetails,
   useGenerateEncounterMonsterArt,
   useCreateCompendiumEntry,
   getListCompendiumQueryKey,
@@ -1372,6 +1373,7 @@ function LibrarySettlementDetails({
   const generateLocation = useGenerateLibraryLocationDetail();
   const save = useSaveLibraryNpc();
   const npcPortrait = useGenerateSettlementNpcPortrait();
+  const npcDetails = useGenerateSettlementNpcDetails();
   const [promotingIndex, setPromotingIndex] = useState<number | null>(null);
 
   const settlementContext = `${settlement.name} (${settlement.size})`;
@@ -1445,7 +1447,23 @@ function LibrarySettlementDetails({
 
   const generateNpcDetails = async (
     npc: GeneratedSettlement["npcs"][number],
+    index: number,
   ): Promise<GeneratedNpc> => {
+    // Saved library settlements have an id: persist details on the record so
+    // re-expanding never regenerates. Unsaved drafts fall back to in-memory.
+    if (settlementId) {
+      const updated = await npcDetails.mutateAsync({
+        settlementId,
+        npcIndex: index,
+      });
+      queryClient.invalidateQueries({
+        queryKey: getListLibrarySettlementsQueryKey(),
+      });
+      const saved = updated.npcs[index]?.details;
+      if (saved) {
+        return { name: npc.name, race: npc.race, role: npc.role, ...saved };
+      }
+    }
     const generated = await generateForView.mutateAsync({
       data: {
         prompt: npcPrompt(npc),
