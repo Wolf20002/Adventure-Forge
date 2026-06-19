@@ -67,6 +67,7 @@ import {
   useCreateCompendiumEntry,
   getListCompendiumQueryKey,
   type GeneratedMagicItem,
+  type Npc,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -210,6 +211,94 @@ export function DmToolsPanel() {
 }
 
 // --- NPC Generator + personal library ------------------------------------
+
+const NPC_COLLAPSE_STORAGE_KEY = "realms:npc-library:collapsed";
+
+function readNpcCollapsed(id: string): boolean {
+  try {
+    const raw = localStorage.getItem(NPC_COLLAPSE_STORAGE_KEY);
+    if (!raw) return false;
+    const map = JSON.parse(raw) as Record<string, boolean>;
+    return !!map[id];
+  } catch {
+    return false;
+  }
+}
+
+function writeNpcCollapsed(id: string, collapsed: boolean) {
+  try {
+    const raw = localStorage.getItem(NPC_COLLAPSE_STORAGE_KEY);
+    const map = raw ? (JSON.parse(raw) as Record<string, boolean>) : {};
+    if (collapsed) {
+      map[id] = true;
+    } else {
+      delete map[id];
+    }
+    localStorage.setItem(NPC_COLLAPSE_STORAGE_KEY, JSON.stringify(map));
+  } catch {
+    // Ignore storage errors (e.g. disabled localStorage); collapse stays in-memory.
+  }
+}
+
+function NpcLibraryCard({
+  npc,
+  portraitPending,
+  onGeneratePortrait,
+  onDelete,
+}: {
+  npc: Npc;
+  portraitPending: boolean;
+  onGeneratePortrait: () => void;
+  onDelete: () => void;
+}) {
+  const [collapsed, setCollapsed] = useState(() => readNpcCollapsed(npc.id));
+
+  useEffect(() => {
+    writeNpcCollapsed(npc.id, collapsed);
+  }, [npc.id, collapsed]);
+
+  return (
+    <div className="bg-card border border-border rounded-xl p-4 shadow-sm space-y-3">
+      <div className="flex items-start justify-between gap-2">
+        <button
+          type="button"
+          className="flex items-start gap-2 text-left min-w-0 flex-1 hover:text-foreground"
+          onClick={() => setCollapsed((c) => !c)}
+          aria-expanded={!collapsed}
+        >
+          {collapsed ? (
+            <ChevronRight className="w-5 h-5 mt-0.5 shrink-0 text-muted-foreground" />
+          ) : (
+            <ChevronDown className="w-5 h-5 mt-0.5 shrink-0 text-muted-foreground" />
+          )}
+          <h3 className="font-serif font-bold text-lg truncate">
+            {npc.name}{" "}
+            <span className="text-sm font-normal text-muted-foreground">
+              {npc.race} {npc.role}
+            </span>
+          </h3>
+        </button>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="w-8 h-8 text-muted-foreground hover:text-destructive shrink-0"
+          onClick={onDelete}
+        >
+          <Trash className="w-4 h-4" />
+        </Button>
+      </div>
+      <div className={collapsed ? "hidden" : "flex items-start gap-3 min-w-0"}>
+        <ArtThumb
+          url={npc.portraitUrl}
+          pending={portraitPending}
+          onGenerate={onGeneratePortrait}
+          label="portrait"
+        />
+        <NpcDetails npc={npc as GeneratedNpc} source={npc.source} />
+      </div>
+    </div>
+  );
+}
 
 function NpcGenerator() {
   const queryClient = useQueryClient();
@@ -392,45 +481,30 @@ function NpcGenerator() {
           </p>
         )}
         {npcs?.map((npc) => (
-          <div
+          <NpcLibraryCard
             key={npc.id}
-            className="bg-card border border-border rounded-xl p-4 shadow-sm flex items-start justify-between gap-2"
-          >
-            <div className="flex items-start gap-3 min-w-0">
-              <ArtThumb
-                url={npc.portraitUrl}
-                pending={
-                  portrait.isPending && portrait.variables?.npcId === npc.id
-                }
-                onGenerate={() =>
-                  portrait.mutate(
-                    { npcId: npc.id },
-                    {
-                      onSuccess: invalidate,
-                      onError: (err) =>
-                        toast({
-                          title: "Could not generate portrait",
-                          description: aiErrorMessage(err),
-                          variant: "destructive",
-                        }),
-                    },
-                  )
-                }
-                label="portrait"
-              />
-              <NpcDetails npc={npc as GeneratedNpc} source={npc.source} />
-            </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="w-8 h-8 text-muted-foreground hover:text-destructive shrink-0"
-              onClick={() =>
-                remove.mutate({ npcId: npc.id }, { onSuccess: invalidate })
-              }
-            >
-              <Trash className="w-4 h-4" />
-            </Button>
-          </div>
+            npc={npc}
+            portraitPending={
+              portrait.isPending && portrait.variables?.npcId === npc.id
+            }
+            onGeneratePortrait={() =>
+              portrait.mutate(
+                { npcId: npc.id },
+                {
+                  onSuccess: invalidate,
+                  onError: (err) =>
+                    toast({
+                      title: "Could not generate portrait",
+                      description: aiErrorMessage(err),
+                      variant: "destructive",
+                    }),
+                },
+              )
+            }
+            onDelete={() =>
+              remove.mutate({ npcId: npc.id }, { onSuccess: invalidate })
+            }
+          />
         ))}
       </div>
     </div>
